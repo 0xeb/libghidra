@@ -32,7 +32,7 @@ fn main() {
     }
     let binary = &args[1];
     let address = parse_address(&args[2]).unwrap_or_else(|e| {
-        eprintln!("could not parse address {:?}: {}", &args[2], e);
+        eprintln!("could not parse address {:?}: {}", args[2], e);
         std::process::exit(2);
     });
 

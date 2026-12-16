@@ -14,6 +14,7 @@
 
 #include "libghidra/api.hpp"
 #include "libghidra/headless.hpp"
+#include "libghidra/gui.hpp"
 #include "libghidra/http.hpp"
 #include "libghidra/local.hpp"
 
@@ -48,6 +49,13 @@ inline HeadlessClient launch_headless_project(HeadlessProjectOptions opts) {
   return libghidra::client::LaunchHeadlessProject(std::move(opts));
 }
 
+// --- GUI (independent lifetime) ---
+using GuiProjectOptions = libghidra::client::GuiProjectOptions;
+using GuiClient = libghidra::client::GuiClient;
+inline GuiClient launch_gui_project(GuiProjectOptions opts) {
+  return libghidra::client::LaunchGuiProject(std::move(opts));
+}
+
 // --- Options ---
 using ConnectOptions = libghidra::client::HttpClientOptions;
 using LocalClientOptions = libghidra::client::LocalClientOptions;
@@ -55,6 +63,32 @@ using OpenProgramRequest = libghidra::client::OpenProgramRequest;
 using OpenProjectRequest = libghidra::client::OpenProjectRequest;
 using ListProjectFilesRequest = libghidra::client::ListProjectFilesRequest;
 using ImportProgramRequest = libghidra::client::ImportProgramRequest;
+using ExpectedProgramContext = libghidra::client::ExpectedProgramContext;
+using QualifiedFunctionEntry = libghidra::client::QualifiedFunctionEntry;
+using DeleteFunctionDefinitionRequest = libghidra::client::DeleteFunctionDefinitionRequest;
+using FunctionDeletionReport = libghidra::client::FunctionDeletionReport;
+using FunctionDeletionPreflight = libghidra::client::FunctionDeletionPreflight;
+using FunctionDeletionSubject = libghidra::client::FunctionDeletionSubject;
+using FunctionDeletionObservation = libghidra::client::FunctionDeletionObservation;
+using FunctionDeletionCompletion = libghidra::client::FunctionDeletionCompletion;
+using FunctionDeletionOutcome = libghidra::client::FunctionDeletionOutcome;
+using FunctionDeletionReason = libghidra::client::FunctionDeletionReason;
+using FunctionDeletionCancellation = libghidra::client::FunctionDeletionCancellation;
+using RpcErrorDetails = libghidra::client::RpcErrorDetails;
+
+// --- Dynamic Java ---
+using JavaValue = libghidra::client::JavaValue;
+using JavaSnippet = libghidra::client::JavaSnippet;
+using JavaSourceFile = libghidra::client::JavaSourceFile;
+using JavaScriptSource = libghidra::client::JavaScriptSource;
+using JavaExecutionRequest = libghidra::client::JavaExecutionRequest;
+using JavaExecutionReport = libghidra::client::JavaExecutionReport;
+using JavaTransactionMode = libghidra::client::JavaTransactionMode;
+using JavaSessionInfo = libghidra::client::JavaSessionInfo;
+using JavaDiagnostic = libghidra::client::JavaDiagnostic;
+using JavaException = libghidra::client::JavaException;
+using CloseJavaSessionResponse = libghidra::client::CloseJavaSessionResponse;
+using libghidra::client::JavaValueToJson;
 
 // --- Enums ---
 using ShutdownPolicy = libghidra::client::ShutdownPolicy;

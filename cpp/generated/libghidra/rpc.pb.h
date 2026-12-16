@@ -221,6 +221,7 @@ class RpcResponse final : public ::google::protobuf::Message
     kErrorCodeFieldNumber = 2,
     kErrorMessageFieldNumber = 3,
     kPayloadFieldNumber = 4,
+    kErrorDetailsFieldNumber = 6,
     kRevisionFieldNumber = 5,
     kSuccessFieldNumber = 1,
   };
@@ -271,6 +272,21 @@ class RpcResponse final : public ::google::protobuf::Message
   ::google::protobuf::Any* _internal_mutable_payload();
 
   public:
+  // .google.protobuf.Any error_details = 6;
+  bool has_error_details() const;
+  void clear_error_details() ;
+  const ::google::protobuf::Any& error_details() const;
+  PROTOBUF_NODISCARD ::google::protobuf::Any* release_error_details();
+  ::google::protobuf::Any* mutable_error_details();
+  void set_allocated_error_details(::google::protobuf::Any* value);
+  void unsafe_arena_set_allocated_error_details(::google::protobuf::Any* value);
+  ::google::protobuf::Any* unsafe_arena_release_error_details();
+
+  private:
+  const ::google::protobuf::Any& _internal_error_details() const;
+  ::google::protobuf::Any* _internal_mutable_error_details();
+
+  public:
   // uint64 revision = 5;
   void clear_revision() ;
   ::uint64_t revision() const;
@@ -296,7 +312,7 @@ class RpcResponse final : public ::google::protobuf::Message
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 5, 1,
+      3, 6, 2,
       53, 2>
       _table_;
 
@@ -319,6 +335,7 @@ class RpcResponse final : public ::google::protobuf::Message
     ::google::protobuf::internal::ArenaStringPtr error_code_;
     ::google::protobuf::internal::ArenaStringPtr error_message_;
     ::google::protobuf::Any* payload_;
+    ::google::protobuf::Any* error_details_;
     ::uint64_t revision_;
     bool success_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -929,6 +946,97 @@ inline ::uint64_t RpcResponse::_internal_revision() const {
 inline void RpcResponse::_internal_set_revision(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.revision_ = value;
+}
+
+// .google.protobuf.Any error_details = 6;
+inline bool RpcResponse::has_error_details() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000002u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.error_details_ != nullptr);
+  return value;
+}
+inline const ::google::protobuf::Any& RpcResponse::_internal_error_details() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::google::protobuf::Any* p = _impl_.error_details_;
+  return p != nullptr ? *p : reinterpret_cast<const ::google::protobuf::Any&>(::google::protobuf::_Any_default_instance_);
+}
+inline const ::google::protobuf::Any& RpcResponse::error_details() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:libghidra.RpcResponse.error_details)
+  return _internal_error_details();
+}
+inline void RpcResponse::unsafe_arena_set_allocated_error_details(::google::protobuf::Any* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_details_);
+  }
+  _impl_.error_details_ = reinterpret_cast<::google::protobuf::Any*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000002u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000002u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:libghidra.RpcResponse.error_details)
+}
+inline ::google::protobuf::Any* RpcResponse::release_error_details() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  _impl_._has_bits_[0] &= ~0x00000002u;
+  ::google::protobuf::Any* released = _impl_.error_details_;
+  _impl_.error_details_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::google::protobuf::Any* RpcResponse::unsafe_arena_release_error_details() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:libghidra.RpcResponse.error_details)
+
+  _impl_._has_bits_[0] &= ~0x00000002u;
+  ::google::protobuf::Any* temp = _impl_.error_details_;
+  _impl_.error_details_ = nullptr;
+  return temp;
+}
+inline ::google::protobuf::Any* RpcResponse::_internal_mutable_error_details() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_details_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::google::protobuf::Any>(GetArena());
+    _impl_.error_details_ = reinterpret_cast<::google::protobuf::Any*>(p);
+  }
+  return _impl_.error_details_;
+}
+inline ::google::protobuf::Any* RpcResponse::mutable_error_details() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  _impl_._has_bits_[0] |= 0x00000002u;
+  ::google::protobuf::Any* _msg = _internal_mutable_error_details();
+  // @@protoc_insertion_point(field_mutable:libghidra.RpcResponse.error_details)
+  return _msg;
+}
+inline void RpcResponse::set_allocated_error_details(::google::protobuf::Any* value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_details_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::MessageLite*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000002u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000002u;
+  }
+
+  _impl_.error_details_ = reinterpret_cast<::google::protobuf::Any*>(value);
+  // @@protoc_insertion_point(field_set_allocated:libghidra.RpcResponse.error_details)
 }
 
 #ifdef __GNUC__

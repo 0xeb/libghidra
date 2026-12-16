@@ -15,7 +15,7 @@ from typing import TypeVar
 
 import requests
 from google.protobuf import any_pb2
-from google.protobuf.message import Message
+from google.protobuf.message import Message, DecodeError
 
 from . import (
     analysis_pb2,
@@ -23,6 +23,7 @@ from . import (
     decompiler_pb2,
     functions_pb2,
     health_pb2,
+    java_pb2,
     listing_pb2,
     memory_pb2,
     rpc_pb2,
@@ -32,6 +33,17 @@ from . import (
     xrefs_pb2,
 )
 from .errors import ErrorCode, GhidraError
+from . import _function_deletion as _deletion
+from . import _function_annotations as _annotations
+from . import _java
+from .models import GetFunctionFactsRequest, SetFunctionNoReturnRequest, FunctionFactsReport, NoReturnMutationReport
+from .models import DeleteFunctionDefinitionRequest, FunctionDeletionReport
+from .models import (
+    CloseJavaSessionResponse,
+    JavaExecutionReport,
+    JavaExecutionRequest,
+    JavaSessionInfo,
+)
 from .models import (
     AnalysisJobRecord,
     AnalyzerPatternMatch,
@@ -74,6 +86,8 @@ from .models import (
     DeleteTypeResponse,
     DiscardProgramResponse,
     DominatorRecord,
+    AddressSpaceDescriptor,
+    FunctionMutationReceipt,
     FunctionRecord,
     FunctionSignatureRecord,
     FunctionTagMappingRecord,
@@ -147,6 +161,7 @@ from .models import (
     RenameTypeMemberResponse,
     RenameTypeResponse,
     RevisionResponse,
+    ExpectedProgramContext,
     SaveProgramResponse,
     SetBreakpointConditionResponse,
     SetBreakpointEnabledResponse,
@@ -257,12 +272,14 @@ class GhidraClient:
         rpc_req = rpc_pb2.RpcRequest(method=method, payload=payload_any)
         encoded = rpc_req.SerializeToString()
 
-        max_attempts = self._options.max_retries + 1
+        is_mutation = _annotations.mutation(method) or _java.mutation(method)
+        max_attempts = 1 if is_mutation else self._options.max_retries + 1
         last_err: GhidraError | None = None
 
         for attempt in range(max_attempts):
             try:
-                body = self._post_raw(encoded)
+                body = (self._post_raw(encoded, allow_redirects=False) if is_mutation
+                        else self._post_raw(encoded))
             except GhidraError as exc:
                 last_err = exc
                 if not exc.code.is_retryable() or attempt + 1 >= max_attempts:
@@ -274,7 +291,7 @@ class GhidraClient:
 
         raise last_err  # type: ignore[misc]
 
-    def _post_raw(self, body: bytes) -> bytes:
+    def _post_raw(self, body: bytes, *, allow_redirects: bool = True) -> bytes:
         headers = {"Content-Type": "application/x-protobuf"}
         if self._options.auth_token:
             headers["Authorization"] = f"Bearer {self._options.auth_token}"
@@ -285,6 +302,7 @@ class GhidraClient:
                 data=body,
                 headers=headers,
                 timeout=(self._options.connect_timeout, self._options.read_timeout),
+                allow_redirects=allow_redirects,
             )
         except requests.ConnectionError as exc:
             raise GhidraError(ErrorCode.CONNECTION_FAILED, str(exc)) from exc
@@ -302,7 +320,12 @@ class GhidraClient:
 
     def _parse_rpc_response(self, body: bytes, resp_class: type[T], method: str) -> T:
         rpc_resp = rpc_pb2.RpcResponse()
-        rpc_resp.ParseFromString(body)
+        try:
+            rpc_resp.ParseFromString(body)
+        except DecodeError as error:
+            if _annotations.strict(method):
+                raise GhidraError(ErrorCode.PARSE_ERROR, "invalid guarded function envelope; originating outcome unknown") from error
+            raise
 
         if not rpc_resp.success:
             code = (
@@ -311,11 +334,24 @@ class GhidraClient:
                 else ErrorCode.API_ERROR
             )
             message = rpc_resp.error_message or "RPC returned success=false"
-            raise GhidraError(code, message)
+            error = _annotations.error_from_envelope(rpc_resp, code, message)
+            _java.attach_error_details(rpc_resp, error)
+            raise error
 
         result = resp_class()
+        if _annotations.strict(method) and (rpc_resp.error_code or rpc_resp.error_message or rpc_resp.HasField("error_details")):
+            raise GhidraError(ErrorCode.PARSE_ERROR, "function success contradicts error envelope; originating outcome unknown")
+        if _annotations.strict(method) and not rpc_resp.HasField("payload"):
+            raise GhidraError(ErrorCode.PARSE_ERROR, "missing guarded function payload; originating outcome unknown")
         if rpc_resp.HasField("payload"):
-            rpc_resp.payload.Unpack(result)
+            try:
+                unpacked = rpc_resp.payload.Unpack(result)
+            except DecodeError as error:
+                if _annotations.strict(method):
+                    raise GhidraError(ErrorCode.PARSE_ERROR, "invalid guarded function payload; originating outcome unknown") from error
+                raise
+            if _annotations.strict(method) and not unpacked:
+                raise GhidraError(ErrorCode.PARSE_ERROR, "wrong guarded function payload type; originating outcome unknown")
         return result
 
     def _backoff(self, attempt: int) -> float:
@@ -494,6 +530,11 @@ class GhidraClient:
             md5=resp.md5,
             sha256=resp.sha256,
             executable_format=resp.executable_format,
+            default_address_space=_to_address_space(resp.default_address_space) if resp.HasField("default_address_space") else None,
+            pointer_size_bytes=resp.pointer_size_bytes if resp.HasField("pointer_size_bytes") else None,
+            language_size_bits=resp.language_size_bits if resp.HasField("language_size_bits") else None,
+            processor=resp.processor if resp.HasField("processor") else None,
+            endianness=resp.endianness if resp.HasField("endianness") else None,
             entry_point=resp.entry_point,
             has_entry_point=resp.has_entry_point,
         )
@@ -541,6 +582,7 @@ class GhidraClient:
             file_id=resp.file_id,
             file_version=resp.file_version,
             file_last_modified_time=resp.file_last_modified_time,
+            binding_id=resp.binding_id,
         )
 
     def shutdown(self, policy: ShutdownPolicy = ShutdownPolicy.UNSPECIFIED) -> ShutdownResponse:
@@ -696,10 +738,19 @@ class GhidraClient:
             patch_count=resp.patch_count, bytes_written=resp.bytes_written,
         )
 
-    def list_memory_blocks(self, limit: int = 0, offset: int = 0) -> ListMemoryBlocksResponse:
+    def list_memory_blocks(self, limit: int = 0, offset: int = 0, *,
+                                 contains_address: int | None = None, address_space: str | None = None) -> ListMemoryBlocksResponse:
+        if address_space is not None and (contains_address is None or address_space == ""):
+            raise GhidraError(ErrorCode.INVALID_ARGUMENT, "address_space requires contains_address and a nonempty name")
+        if contains_address is not None:
+            _require_block_lookup(self.get_capabilities())
         req = memory_pb2.ListMemoryBlocksRequest(
             page=self._pagination(limit, offset),
         )
+        if contains_address is not None:
+            req.contains_address = contains_address
+        if address_space is not None:
+            req.address_space = address_space
         resp = self._call_rpc(
             "libghidra.MemoryService/ListMemoryBlocks",
             req,
@@ -849,16 +900,44 @@ class GhidraClient:
             function=_to_function(resp.function) if resp.HasField("function") else None,
         )
 
-    def rename_function(self, address: int, new_name: str) -> RenameFunctionResponse:
+    def get_function_facts(self, request: GetFunctionFactsRequest) -> FunctionFactsReport:
+        wire = _annotations.encode(request)
+        _annotations.capability(self.get_capabilities(), False)
+        reply = self._call_rpc(_annotations.READ_METHOD, wire, functions_pb2.FunctionFactsReport)
+        return _annotations.require_facts(_annotations.decode(reply), wire)
+
+    def set_function_no_return(self, request: SetFunctionNoReturnRequest) -> NoReturnMutationReport:
+        wire = _annotations.encode(request)
+        _annotations.capability(self.get_capabilities(), True)
+        reply = self._call_rpc(_annotations.WRITE_METHOD, wire, functions_pb2.NoReturnMutationReport)
+        return _annotations.require_success(_annotations.decode(reply), wire)
+
+    def delete_function_definition(self, request: DeleteFunctionDefinitionRequest) -> FunctionDeletionReport:
+        """Attempt one exact guarded removal; dispatched mutations are never retried."""
+        wire = _deletion.encode_request(request)
+        expected = _deletion.request_snapshot(wire)
+        if not _deletion.capability_ready(self.get_capabilities()):
+            self.get_revision()  # Preserve not_loaded/busy/cancel/I/O; never replace the original E.
+            raise GhidraError(ErrorCode.ACCESS_CONFLICT, "deletion profile is temporarily unqualified")
+        reply = self._call_rpc(_deletion.METHOD, wire, functions_pb2.FunctionDeletionReport)
+        return _deletion.require_success(_deletion.decode_report(reply), expected)
+
+    def rename_function(self, address: int, new_name: str, *,
+                              expected_context: ExpectedProgramContext | None = None) -> RenameFunctionResponse:
         req = functions_pb2.RenameFunctionRequest(
             address=address, new_name=new_name,
         )
+        if expected_context is not None:
+            req.expected_context.binding_id = expected_context.binding_id
+            if expected_context.modification_number is not None:
+                req.expected_context.modification_number = expected_context.modification_number
         resp = self._call_rpc(
             "libghidra.FunctionsService/RenameFunction",
             req,
             functions_pb2.RenameFunctionResponse,
         )
-        return RenameFunctionResponse(renamed=resp.renamed, name=resp.name)
+        return RenameFunctionResponse(renamed=resp.renamed, name=resp.name,
+            receipt=_to_mutation_receipt(resp.receipt) if resp.HasField("receipt") else None)
 
     def list_basic_blocks(
         self, range_start: int = 0, range_end: int = 0, limit: int = 0, offset: int = 0,
@@ -2104,10 +2183,84 @@ class GhidraClient:
             for s in resp.strings
         ])
 
+    # =========================================================================
+    # Java Execution
+    # =========================================================================
+
+    def create_java_session(self) -> JavaSessionInfo:
+        req = java_pb2.CreateJavaSessionRequest()
+        resp = self._call_rpc(
+            "libghidra.JavaService/CreateJavaSession",
+            req,
+            java_pb2.CreateJavaSessionResponse,
+        )
+        return _java.decode_session(resp.session)
+
+    def list_java_sessions(self) -> list[JavaSessionInfo]:
+        req = java_pb2.ListJavaSessionsRequest()
+        resp = self._call_rpc(
+            "libghidra.JavaService/ListJavaSessions",
+            req,
+            java_pb2.ListJavaSessionsResponse,
+        )
+        return [_java.decode_session(s) for s in resp.sessions]
+
+    def reset_java_session(self, session_id: str) -> JavaSessionInfo:
+        req = java_pb2.ResetJavaSessionRequest(session_id=session_id)
+        resp = self._call_rpc(
+            "libghidra.JavaService/ResetJavaSession",
+            req,
+            java_pb2.ResetJavaSessionResponse,
+        )
+        return _java.decode_session(resp.session)
+
+    def close_java_session(self, session_id: str) -> CloseJavaSessionResponse:
+        req = java_pb2.CloseJavaSessionRequest(session_id=session_id)
+        resp = self._call_rpc(
+            "libghidra.JavaService/CloseJavaSession",
+            req,
+            java_pb2.CloseJavaSessionResponse,
+        )
+        return CloseJavaSessionResponse(closed=resp.closed)
+
+    def execute_java(self, request: JavaExecutionRequest) -> JavaExecutionReport:
+        req = _java.encode_request(request)
+        resp = self._call_rpc(
+            "libghidra.JavaService/ExecuteJava",
+            req,
+            java_pb2.JavaExecutionReport,
+        )
+        return _java.decode_report(resp)
+
 
 # ---------------------------------------------------------------------------
 # Proto → model conversion helpers
 # ---------------------------------------------------------------------------
+
+
+def _to_mutation_receipt(row) -> FunctionMutationReceipt:
+    return FunctionMutationReceipt(
+        effect_context=ExpectedProgramContext(row.effect_context.binding_id,
+            row.effect_context.modification_number if row.effect_context.HasField("modification_number") else None),
+        subject_symbol_id=row.subject_symbol_id, entry_address=row.entry_address,
+        address_space_name=row.address_space_name,
+    )
+
+
+def _require_block_lookup(capabilities):
+    feature = next((c for c in capabilities if c.id == "memory.block_lookup.v1"), None)
+    if feature is None or feature.status != "ready":
+        raise GhidraError(ErrorCode.NOT_LOADED if feature and feature.status == "degraded" else ErrorCode.NOT_SUPPORTED,
+                         "memory.block_lookup.v1 is not ready; no catalog fallback")
+
+
+def _to_address_space(row) -> AddressSpaceDescriptor:
+    return AddressSpaceDescriptor(
+        name=row.name, kind=row.kind, address_size_bits=row.address_size_bits,
+        addressable_unit_size_bytes=row.addressable_unit_size_bytes,
+        min_offset=row.min_offset, max_offset=row.max_offset, is_overlay=row.is_overlay,
+        physical_space_name=row.physical_space_name if row.HasField("physical_space_name") else None,
+    )
 
 
 def _to_memory_block(pb_block: memory_pb2.MemoryBlockRecord) -> MemoryBlockRecord:
@@ -2123,6 +2276,7 @@ def _to_memory_block(pb_block: memory_pb2.MemoryBlockRecord) -> MemoryBlockRecor
         is_initialized=pb_block.is_initialized,
         source_name=pb_block.source_name,
         comment=pb_block.comment,
+        address_space=_to_address_space(pb_block.address_space) if pb_block.HasField("address_space") else None,
     )
 
 
@@ -2227,6 +2381,10 @@ def _to_function(pb_func: functions_pb2.FunctionRecord) -> FunctionRecord:
         prototype=pb_func.prototype,
         is_thunk=pb_func.is_thunk,
         parameter_count=pb_func.parameter_count,
+        no_return=pb_func.no_return if pb_func.HasField("no_return") else None,
+        signature_source=pb_func.signature_source if pb_func.HasField("signature_source") else None,
+        entry_address_space_name=(pb_func.entry_address_space_name
+                                  if pb_func.HasField("entry_address_space_name") else None),
     )
 
 

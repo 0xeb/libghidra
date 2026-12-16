@@ -64,6 +64,8 @@ private:
     std::map<int32_t, uint64_t> base_addresses_;
     // Address space of each base id
     std::map<int32_t, std::string> base_spaces_;
+    // Overlay space name -> the space it overlays ("Overlay Spaces" table)
+    std::map<std::string, std::string> overlay_bases_;
     uint64_t image_base_offset_ = 0;
 };
 

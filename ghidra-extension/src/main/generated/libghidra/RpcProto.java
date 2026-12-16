@@ -47,13 +47,14 @@ public final class RpcProto {
       "\n\023libghidra/rpc.proto\022\tlibghidra\032\031google" +
       "/protobuf/any.proto\"C\n\nRpcRequest\022\016\n\006met" +
       "hod\030\001 \001(\t\022%\n\007payload\030\002 \001(\0132\024.google.prot" +
-      "obuf.Any\"\202\001\n\013RpcResponse\022\017\n\007success\030\001 \001(" +
+      "obuf.Any\"\257\001\n\013RpcResponse\022\017\n\007success\030\001 \001(" +
       "\010\022\022\n\nerror_code\030\002 \001(\t\022\025\n\rerror_message\030\003" +
       " \001(\t\022%\n\007payload\030\004 \001(\0132\024.google.protobuf." +
-      "Any\022\020\n\010revision\030\005 \001(\0042C\n\nRpcService\0225\n\004C" +
-      "all\022\025.libghidra.RpcRequest\032\026.libghidra.R" +
-      "pcResponseB\027\n\tlibghidraB\010RpcProtoP\001b\006pro" +
-      "to3"
+      "Any\022\020\n\010revision\030\005 \001(\004\022+\n\rerror_details\030\006" +
+      " \001(\0132\024.google.protobuf.Any2C\n\nRpcService" +
+      "\0225\n\004Call\022\025.libghidra.RpcRequest\032\026.libghi" +
+      "dra.RpcResponseB\027\n\tlibghidraB\010RpcProtoP\001" +
+      "b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -71,7 +72,7 @@ public final class RpcProto {
     internal_static_libghidra_RpcResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_RpcResponse_descriptor,
-        new java.lang.String[] { "Success", "ErrorCode", "ErrorMessage", "Payload", "Revision", });
+        new java.lang.String[] { "Success", "ErrorCode", "ErrorMessage", "Payload", "Revision", "ErrorDetails", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.AnyProto.getDescriptor();
   }

@@ -27,7 +27,13 @@ mod client;
 #[cfg(feature = "live")]
 mod convert;
 #[cfg(feature = "live")]
+mod function_annotations;
+#[cfg(feature = "live")]
+mod function_deletion;
+#[cfg(feature = "live")]
 pub mod headless;
+#[cfg(feature = "live")]
+mod java;
 #[cfg(feature = "live")]
 pub mod paginate;
 #[cfg(feature = "live")]
@@ -41,7 +47,7 @@ pub mod local;
 #[cfg(feature = "local")]
 mod local_ffi;
 
-pub use error::{Error, ErrorCode, Result};
+pub use error::{Error, ErrorCode, ErrorDetails, Result, RpcErrorDetails};
 pub use models::*;
 
 #[cfg(feature = "live")]

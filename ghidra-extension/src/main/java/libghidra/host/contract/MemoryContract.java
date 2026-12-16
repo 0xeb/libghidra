@@ -54,12 +54,15 @@ public final class MemoryContract {
 		boolean isVolatile,
 		boolean isInitialized,
 		String sourceName,
-		String comment) {
+		String comment,
+		CommonContract.AddressSpaceDescriptor addressSpace) {
 	}
 
 	public record ListMemoryBlocksRequest(
 		int limit,
-		int offset) {
+		int offset,
+		Long containsAddress,
+		String addressSpace) {
 	}
 
 	public record ListMemoryBlocksResponse(List<MemoryBlockRecord> blocks) {

@@ -51,7 +51,7 @@ public final class MemoryServiceHandler {
 		if (request == null) {
 			request = new MemoryContract.ListMemoryBlocksRequest(
 				0,
-				0);
+				0, null, null);
 		}
 		return runtime.listMemoryBlocks(request);
 	}

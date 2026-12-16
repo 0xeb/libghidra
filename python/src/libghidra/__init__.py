@@ -9,13 +9,22 @@
 from ._version import __version__
 
 from .client import ClientOptions, GhidraClient
-from .errors import ErrorCode, GhidraError
+from .errors import ErrorCode, GhidraError, RpcErrorDetails
+from .models import (
+    DeleteFunctionDefinitionRequest, QualifiedFunctionEntry, FunctionDeletionSubject,
+    FunctionDeletionReport, FunctionDeletionPreflight, FunctionDeletionObservation,
+    FunctionDeletionCompletion, FunctionDeletionOutcome, FunctionDeletionReason,
+    FunctionDeletionCancellation,
+)
 from .headless import HeadlessClient, HeadlessProjectOptions, launch_headless_project
 
 # Core type aliases (parity with C++ ghidra:: facade)
 Client = GhidraClient
 ConnectOptions = ClientOptions
 from .models import (
+    AddressSpaceDescriptor,
+    FunctionMutationReceipt,
+    ExpectedProgramContext,
     CommentKind,
     DecompileLocalKind,
     DecompileTokenKind,
@@ -82,6 +91,25 @@ from .models import (
     SaveProgramResponse,
     ShutdownResponse,
 )
+
+from .models import (
+    FunctionFactsGroup, FunctionFactsCoverage, FunctionPurgeState, NoReturnObservation, NoReturnPostcondition, NoReturnCompletion, NoReturnOutcome, FunctionAnnotationReason, NoReturnCancellation, FunctionAnnotationAnalysis, GetFunctionFactsRequest, SetFunctionNoReturnRequest, FunctionAnnotationSubject, FunctionAnnotationFacts, FunctionAbiScalars, FunctionGroupFacts, FunctionFactsReport, NoReturnChecks, NoReturnMutationReport
+)
+from .models import (
+    CloseJavaSessionResponse,
+    JavaDiagnostic,
+    JavaException,
+    JavaExecutionReport,
+    JavaExecutionRequest,
+    JavaScriptSource,
+    JavaSessionInfo,
+    JavaSnippet,
+    JavaSourceFile,
+    JavaTransactionMode,
+    JavaValue,
+    JavaValueKind,
+)
+
 
 def connect(url: str = "http://127.0.0.1:18080") -> GhidraClient:
     """Create a client for a libghidra host at the given URL.
@@ -194,6 +222,12 @@ __all__ = [
     "OpenProjectResponse",
     "ProjectFile",
     "RevisionResponse",
+    "ExpectedProgramContext", "AddressSpaceDescriptor", "FunctionMutationReceipt",
+    "DeleteFunctionDefinitionRequest", "QualifiedFunctionEntry", "FunctionDeletionSubject",
+    "FunctionDeletionReport", "FunctionDeletionPreflight", "FunctionDeletionObservation",
+    "FunctionDeletionCompletion", "FunctionDeletionOutcome", "FunctionDeletionReason",
+    "FunctionDeletionCancellation", "RpcErrorDetails",
     "SaveProgramResponse",
     "ShutdownResponse",
+    "FunctionFactsGroup", "FunctionFactsCoverage", "FunctionPurgeState", "NoReturnObservation", "NoReturnPostcondition", "NoReturnCompletion", "NoReturnOutcome", "FunctionAnnotationReason", "NoReturnCancellation", "FunctionAnnotationAnalysis", "GetFunctionFactsRequest", "SetFunctionNoReturnRequest", "FunctionAnnotationSubject", "FunctionAnnotationFacts", "FunctionAbiScalars", "FunctionGroupFacts", "FunctionFactsReport", "NoReturnChecks", "NoReturnMutationReport",
 ]

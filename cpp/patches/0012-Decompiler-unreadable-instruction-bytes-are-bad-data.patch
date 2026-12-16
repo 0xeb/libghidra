@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Elias Bachaalany <elias.bachaalany@gmail.com>
+Date: Fri, 20 Nov 2026 19:17:51 -0800
+Subject: [PATCH 12/13] Decompiler: unreadable instruction bytes are bad data
+
+When the load image has no bytes where Sleigh decodes an instruction (an
+ELF EXTERNAL block, uninitialized memory), Sleigh::resolve let the
+loader's DataUnavailError escape, and the flow, which catches
+BadDataError and UnimplError only, abandoned the whole decompilation.
+GhidraTranslate, the translator behind Ghidra's own decompiler, reports
+the same case as BadDataError, so the function decompiles to a
+halt_baddata() with its warnings. Report it the same way.
+---
+ Ghidra/Features/Decompiler/src/decompile/cpp/sleigh.cc | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/Ghidra/Features/Decompiler/src/decompile/cpp/sleigh.cc b/Ghidra/Features/Decompiler/src/decompile/cpp/sleigh.cc
+index f6b718d6e0..f7bc88d546 100644
+--- a/Ghidra/Features/Decompiler/src/decompile/cpp/sleigh.cc
++++ b/Ghidra/Features/Decompiler/src/decompile/cpp/sleigh.cc
+@@ -609,7 +609,14 @@ ParserContext *Sleigh::obtainContext(const Address &addr,ParserContext::parse_st
+ void Sleigh::resolve(ParserContext &pos) const
+ 
+ {
+-  loader->loadFill(pos.getBuffer(),16,pos.getAddr());
++  try {
++    loader->loadFill(pos.getBuffer(),16,pos.getAddr());
++  }
++  catch(DataUnavailError &err) {
++    // No bytes to decode (e.g. an ELF EXTERNAL block): bad instruction data
++    // to the flow, as GhidraTranslate reports it, not a failed decompilation
++    throw BadDataError("Unable to read instruction bytes: " + err.explain);
++  }
+   ParserWalkerChange walker(&pos);
+   pos.deallocateState(walker);	// Clear the previous resolve and initialize the walker
+   Constructor *ct,*subct;

@@ -62,12 +62,46 @@ pub struct ErrorDetail {
     #[prost(string, tag = "3")]
     pub source: ::prost::alloc::string::String,
 }
+/// A conditional mutation guard. Both fields are required when this message is present.
+/// binding_id is opaque and changes across source binding/reopen and host restart.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExpectedProgramContext {
+    #[prost(string, tag = "1")]
+    pub binding_id: ::prost::alloc::string::String,
+    #[prost(uint64, optional, tag = "2")]
+    pub modification_number: ::core::option::Option<u64>,
+}
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Pagination {
     #[prost(uint32, tag = "1")]
     pub limit: u32,
     #[prost(uint32, tag = "2")]
     pub offset: u32,
+}
+/// Source/revision-scoped space identity. Offsets use native byte offsets, not
+/// display word offsets. Presence of this message means all scalar facts are known.
+/// Names (especially overlays) are not persistent identities across revisions.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AddressSpaceDescriptor {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Native space kind: ram/code/other/external/register/stack/constant/unique/
+    /// join/symbol/variable/deleted/unknown/none.
+    #[prost(string, tag = "2")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "3")]
+    pub address_size_bits: u32,
+    #[prost(uint32, tag = "4")]
+    pub addressable_unit_size_bytes: u32,
+    #[prost(uint64, tag = "5")]
+    pub min_offset: u64,
+    #[prost(uint64, tag = "6")]
+    pub max_offset: u64,
+    #[prost(bool, tag = "7")]
+    pub is_overlay: bool,
+    /// Present for overlays; descriptive only, never an alias for containment joins.
+    #[prost(string, optional, tag = "8")]
+    pub physical_space_name: ::core::option::Option<::prost::alloc::string::String>,
 }
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct AddressRange {
@@ -401,6 +435,20 @@ pub struct FunctionRecord {
     pub is_thunk: bool,
     #[prost(uint32, tag = "9")]
     pub parameter_count: u32,
+    /// Effective native annotation (including thunk inheritance), not path proof.
+    /// Absent when unsupported/unknown; present false must remain distinct.
+    #[prost(bool, optional, tag = "10")]
+    pub no_return: ::core::option::Option<bool>,
+    /// Native SourceType name, independent of the function symbol's name source.
+    #[prost(string, optional, tag = "11")]
+    pub signature_source: ::core::option::Option<::prost::alloc::string::String>,
+    /// Actual native space of the same captured entry_address. Absence means
+    /// unavailable; never infer a default/physical space from an absent value.
+    /// This qualifies only the native entry offset, not body/start/end addresses,
+    /// default-space membership, mappedness, operation eligibility or the original
+    /// segment:offset spelling. Native names are exact strict UTF-8, <=256 bytes.
+    #[prost(string, optional, tag = "12")]
+    pub entry_address_space_name: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// Field 1 reserved for future common request context.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
@@ -418,6 +466,8 @@ pub struct GetFunctionResponse {
     pub function: ::core::option::Option<FunctionRecord>,
 }
 /// Field 1 reserved for future common request context.
+/// Entries in the default memory address space only, unsigned entry order.
+/// Range endpoints are inclusive; offset skips matches and is not a rank seek.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct ListFunctionsRequest {
     #[prost(message, optional, tag = "2")]
@@ -430,9 +480,12 @@ pub struct ListFunctionsResponse {
     #[prost(message, repeated, tag = "1")]
     pub functions: ::prost::alloc::vec::Vec<FunctionRecord>,
 }
-/// Field 1 reserved for future common request context.
+/// With expected_context, mismatch fails with access_conflict before changing the name.
+/// Unsupported backends must reject the guard, never perform an unconditional rename.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RenameFunctionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub expected_context: ::core::option::Option<ExpectedProgramContext>,
     #[prost(uint64, tag = "2")]
     pub address: u64,
     #[prost(string, tag = "3")]
@@ -444,6 +497,233 @@ pub struct RenameFunctionResponse {
     pub renamed: bool,
     #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
+    /// Guarded calls only. Captured after the write under writer/binding exclusion;
+    /// returned only after independent transaction completion. Not latest state.
+    #[prost(message, optional, tag = "3")]
+    pub receipt: ::core::option::Option<FunctionMutationReceipt>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FunctionMutationReceipt {
+    #[prost(message, optional, tag = "1")]
+    pub effect_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(uint64, tag = "2")]
+    pub subject_symbol_id: u64,
+    #[prost(uint64, tag = "3")]
+    pub entry_address: u64,
+    #[prost(string, tag = "4")]
+    pub address_space_name: ::prost::alloc::string::String,
+}
+/// One exact definition under a required original source fence. No implicit cascade.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QualifiedFunctionEntry {
+    /// Exact native name, at most 256 UTF-8 bytes. No alias/default inference.
+    #[prost(string, tag = "1")]
+    pub address_space_name: ::prost::alloc::string::String,
+    #[prost(uint64, optional, tag = "2")]
+    pub entry_address: ::core::option::Option<u64>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteFunctionDefinitionRequest {
+    /// Required full E; binding ID at most 1,024 UTF-8 bytes. Whole request <=8 KiB.
+    #[prost(message, optional, tag = "1")]
+    pub expected_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<QualifiedFunctionEntry>,
+    #[prost(uint64, optional, tag = "3")]
+    pub expected_symbol_id: ::core::option::Option<u64>,
+    #[prost(string, tag = "4")]
+    pub preflight_profile_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FunctionDeletionSubject {
+    #[prost(message, optional, tag = "1")]
+    pub entry: ::core::option::Option<QualifiedFunctionEntry>,
+    #[prost(uint64, optional, tag = "2")]
+    pub symbol_id: ::core::option::Option<u64>,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct FunctionDeletionPreflight {
+    #[prost(uint32, optional, tag = "1")]
+    pub children_examined: ::core::option::Option<u32>,
+    /// Bounded lower bound from per-address counts, saturated at 65 on rejection.
+    /// This is not a total fanout or a count of enumerated reference records.
+    #[prost(uint32, optional, tag = "2")]
+    pub references_counted: ::core::option::Option<u32>,
+    #[prost(uint32, optional, tag = "3")]
+    pub body_records_examined: ::core::option::Option<u32>,
+    #[prost(uint32, optional, tag = "4")]
+    pub tag_mappings_examined: ::core::option::Option<u32>,
+    #[prost(uint32, optional, tag = "5")]
+    pub address_symbols_examined: ::core::option::Option<u32>,
+    #[prost(bool, optional, tag = "6")]
+    pub incoming_thunk_present: ::core::option::Option<bool>,
+}
+/// Historical observations only. Errors carry this same type in error_details;
+/// favorable error details are never a successful receipt. Missing facts stay absent.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FunctionDeletionReport {
+    #[prost(string, optional, tag = "1")]
+    pub profile_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "2")]
+    pub validated_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(message, optional, tag = "3")]
+    pub original_subject: ::core::option::Option<FunctionDeletionSubject>,
+    #[prost(bool, optional, tag = "4")]
+    pub mutation_started: ::core::option::Option<bool>,
+    #[prost(enumeration = "FunctionDeletionObservation", tag = "5")]
+    pub target_observation: i32,
+    #[prost(message, optional, tag = "6")]
+    pub observed_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(uint64, optional, tag = "7")]
+    pub observed_function_id: ::core::option::Option<u64>,
+    #[prost(enumeration = "FunctionDeletionCompletion", tag = "8")]
+    pub shared_completion: i32,
+    #[prost(enumeration = "FunctionDeletionOutcome", tag = "9")]
+    pub outcome: i32,
+    #[prost(enumeration = "FunctionDeletionReason", tag = "10")]
+    pub reason: i32,
+    #[prost(message, optional, tag = "11")]
+    pub preflight: ::core::option::Option<FunctionDeletionPreflight>,
+    #[prost(enumeration = "FunctionDeletionCancellation", optional, tag = "12")]
+    pub cancellation: ::core::option::Option<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FunctionAnnotationSubject {
+    #[prost(message, optional, tag = "1")]
+    pub entry: ::core::option::Option<QualifiedFunctionEntry>,
+    #[prost(uint64, optional, tag = "2")]
+    pub symbol_id: ::core::option::Option<u64>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetFunctionFactsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub expected_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<QualifiedFunctionEntry>,
+    #[prost(uint64, optional, tag = "3")]
+    pub expected_symbol_id: ::core::option::Option<u64>,
+    #[prost(string, tag = "4")]
+    pub profile_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "FunctionFactsGroup", repeated, tag = "5")]
+    pub groups: ::prost::alloc::vec::Vec<i32>,
+    #[prost(enumeration = "FunctionFactsGroup", repeated, tag = "6")]
+    pub required_groups: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct FunctionAnnotationFacts {
+    #[prost(bool, optional, tag = "1")]
+    pub no_return: ::core::option::Option<bool>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FunctionAbiScalars {
+    #[prost(int32, optional, tag = "1")]
+    pub raw_stack_purge: ::core::option::Option<i32>,
+    #[prost(bool, optional, tag = "2")]
+    pub native_is_valid: ::core::option::Option<bool>,
+    #[prost(enumeration = "FunctionPurgeState", tag = "3")]
+    pub purge_state: i32,
+    #[prost(bool, optional, tag = "4")]
+    pub custom_variable_storage: ::core::option::Option<bool>,
+    #[prost(bool, optional, tag = "5")]
+    pub var_args: ::core::option::Option<bool>,
+    #[prost(string, optional, tag = "6")]
+    pub calling_convention_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "7")]
+    pub signature_source: ::core::option::Option<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FunctionGroupFacts {
+    #[prost(enumeration = "FunctionFactsGroup", tag = "1")]
+    pub group: i32,
+    #[prost(enumeration = "FunctionFactsCoverage", tag = "2")]
+    pub coverage: i32,
+    #[prost(message, optional, tag = "3")]
+    pub annotations: ::core::option::Option<FunctionAnnotationFacts>,
+    #[prost(message, optional, tag = "4")]
+    pub abi_scalars: ::core::option::Option<FunctionAbiScalars>,
+}
+/// Historical coherent observation under original E, not a committed/saved-state claim.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FunctionFactsReport {
+    #[prost(string, optional, tag = "1")]
+    pub profile_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "2")]
+    pub validated_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(message, optional, tag = "3")]
+    pub subject: ::core::option::Option<FunctionAnnotationSubject>,
+    #[prost(message, optional, tag = "4")]
+    pub effective_owner: ::core::option::Option<FunctionAnnotationSubject>,
+    #[prost(message, optional, tag = "5")]
+    pub observed_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(message, repeated, tag = "6")]
+    pub groups: ::prost::alloc::vec::Vec<FunctionGroupFacts>,
+    #[prost(enumeration = "FunctionAnnotationReason", tag = "7")]
+    pub reason: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetFunctionNoReturnRequest {
+    #[prost(message, optional, tag = "1")]
+    pub expected_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<QualifiedFunctionEntry>,
+    #[prost(uint64, optional, tag = "3")]
+    pub expected_symbol_id: ::core::option::Option<u64>,
+    #[prost(string, tag = "4")]
+    pub profile_id: ::prost::alloc::string::String,
+    #[prost(bool, optional, tag = "5")]
+    pub desired_no_return: ::core::option::Option<bool>,
+    #[prost(bool, optional, tag = "6")]
+    pub expected_no_return: ::core::option::Option<bool>,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct NoReturnChecks {
+    #[prost(enumeration = "FunctionFactsCoverage", tag = "1")]
+    pub identity_profile: i32,
+    #[prost(enumeration = "FunctionFactsCoverage", tag = "2")]
+    pub dependency_admission: i32,
+    #[prost(enumeration = "FunctionFactsCoverage", tag = "3")]
+    pub prior_annotation: i32,
+    #[prost(enumeration = "FunctionFactsCoverage", tag = "4")]
+    pub postcondition: i32,
+}
+/// Historical originating outcome, also carried on error. Never interpret an error as success.
+/// Unchanged opens no own transaction. Changed completion can include foreign changes/grouped undo.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NoReturnMutationReport {
+    #[prost(string, optional, tag = "1")]
+    pub profile_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "2")]
+    pub validated_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(message, optional, tag = "3")]
+    pub subject: ::core::option::Option<FunctionAnnotationSubject>,
+    #[prost(message, optional, tag = "4")]
+    pub effective_owner: ::core::option::Option<FunctionAnnotationSubject>,
+    #[prost(bool, optional, tag = "5")]
+    pub before_no_return: ::core::option::Option<bool>,
+    #[prost(bool, optional, tag = "6")]
+    pub mutation_started: ::core::option::Option<bool>,
+    #[prost(enumeration = "NoReturnObservation", tag = "7")]
+    pub observation: i32,
+    #[prost(message, optional, tag = "8")]
+    pub observed_context: ::core::option::Option<ExpectedProgramContext>,
+    #[prost(uint64, optional, tag = "9")]
+    pub observed_function_id: ::core::option::Option<u64>,
+    #[prost(bool, optional, tag = "10")]
+    pub observed_no_return: ::core::option::Option<bool>,
+    #[prost(enumeration = "NoReturnPostcondition", tag = "11")]
+    pub postcondition: i32,
+    #[prost(message, optional, tag = "12")]
+    pub checks: ::core::option::Option<NoReturnChecks>,
+    #[prost(enumeration = "NoReturnCompletion", tag = "13")]
+    pub completion: i32,
+    #[prost(enumeration = "NoReturnOutcome", tag = "14")]
+    pub outcome: i32,
+    #[prost(enumeration = "FunctionAnnotationReason", tag = "15")]
+    pub reason: i32,
+    #[prost(enumeration = "NoReturnCancellation", tag = "16")]
+    pub cancellation: i32,
+    #[prost(enumeration = "FunctionAnnotationAnalysis", tag = "17")]
+    pub analysis: i32,
 }
 /// Define a new function whose entry is `address`, optionally naming it. An
 /// absent `name` takes the backend's default, e.g. FUN_00401000.
@@ -776,6 +1056,617 @@ pub struct ListFunctionFramesResponse {
     #[prost(message, repeated, tag = "1")]
     pub frames: ::prost::alloc::vec::Vec<FunctionFrameRecord>,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionDeletionObservation {
+    Unobserved = 0,
+    Present = 1,
+    Absent = 2,
+}
+impl FunctionDeletionObservation {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unobserved => "FUNCTION_DELETION_OBSERVATION_UNOBSERVED",
+            Self::Present => "FUNCTION_DELETION_OBSERVATION_PRESENT",
+            Self::Absent => "FUNCTION_DELETION_OBSERVATION_ABSENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_DELETION_OBSERVATION_UNOBSERVED" => Some(Self::Unobserved),
+            "FUNCTION_DELETION_OBSERVATION_PRESENT" => Some(Self::Present),
+            "FUNCTION_DELETION_OBSERVATION_ABSENT" => Some(Self::Absent),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionDeletionCompletion {
+    Unknown = 0,
+    NotStarted = 1,
+    Finalized = 2,
+    Pending = 3,
+    RolledBack = 4,
+}
+impl FunctionDeletionCompletion {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "FUNCTION_DELETION_COMPLETION_UNKNOWN",
+            Self::NotStarted => "FUNCTION_DELETION_COMPLETION_NOT_STARTED",
+            Self::Finalized => "FUNCTION_DELETION_COMPLETION_FINALIZED",
+            Self::Pending => "FUNCTION_DELETION_COMPLETION_PENDING",
+            Self::RolledBack => "FUNCTION_DELETION_COMPLETION_ROLLED_BACK",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_DELETION_COMPLETION_UNKNOWN" => Some(Self::Unknown),
+            "FUNCTION_DELETION_COMPLETION_NOT_STARTED" => Some(Self::NotStarted),
+            "FUNCTION_DELETION_COMPLETION_FINALIZED" => Some(Self::Finalized),
+            "FUNCTION_DELETION_COMPLETION_PENDING" => Some(Self::Pending),
+            "FUNCTION_DELETION_COMPLETION_ROLLED_BACK" => Some(Self::RolledBack),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionDeletionOutcome {
+    Unknown = 0,
+    RejectedBeforeMutation = 1,
+    CancelledBeforeMutation = 2,
+    Removed = 3,
+    Unconfirmed = 4,
+    RolledBack = 5,
+    PartialOrUnknown = 6,
+}
+impl FunctionDeletionOutcome {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "FUNCTION_DELETION_OUTCOME_UNKNOWN",
+            Self::RejectedBeforeMutation => {
+                "FUNCTION_DELETION_OUTCOME_REJECTED_BEFORE_MUTATION"
+            }
+            Self::CancelledBeforeMutation => {
+                "FUNCTION_DELETION_OUTCOME_CANCELLED_BEFORE_MUTATION"
+            }
+            Self::Removed => "FUNCTION_DELETION_OUTCOME_REMOVED",
+            Self::Unconfirmed => "FUNCTION_DELETION_OUTCOME_UNCONFIRMED",
+            Self::RolledBack => "FUNCTION_DELETION_OUTCOME_ROLLED_BACK",
+            Self::PartialOrUnknown => "FUNCTION_DELETION_OUTCOME_PARTIAL_OR_UNKNOWN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_DELETION_OUTCOME_UNKNOWN" => Some(Self::Unknown),
+            "FUNCTION_DELETION_OUTCOME_REJECTED_BEFORE_MUTATION" => {
+                Some(Self::RejectedBeforeMutation)
+            }
+            "FUNCTION_DELETION_OUTCOME_CANCELLED_BEFORE_MUTATION" => {
+                Some(Self::CancelledBeforeMutation)
+            }
+            "FUNCTION_DELETION_OUTCOME_REMOVED" => Some(Self::Removed),
+            "FUNCTION_DELETION_OUTCOME_UNCONFIRMED" => Some(Self::Unconfirmed),
+            "FUNCTION_DELETION_OUTCOME_ROLLED_BACK" => Some(Self::RolledBack),
+            "FUNCTION_DELETION_OUTCOME_PARTIAL_OR_UNKNOWN" => {
+                Some(Self::PartialOrUnknown)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionDeletionReason {
+    Unknown = 0,
+    ProfileUnsupported = 1,
+    DependencyPresent = 2,
+    PreflightLimit = 3,
+    ContextMismatch = 4,
+    ExpectedIdMismatch = 5,
+    NativeFailure = 6,
+    Busy = 7,
+    InvalidRequest = 8,
+    Cancelled = 9,
+    MissingTarget = 10,
+}
+impl FunctionDeletionReason {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "FUNCTION_DELETION_REASON_UNKNOWN",
+            Self::ProfileUnsupported => "FUNCTION_DELETION_REASON_PROFILE_UNSUPPORTED",
+            Self::DependencyPresent => "FUNCTION_DELETION_REASON_DEPENDENCY_PRESENT",
+            Self::PreflightLimit => "FUNCTION_DELETION_REASON_PREFLIGHT_LIMIT",
+            Self::ContextMismatch => "FUNCTION_DELETION_REASON_CONTEXT_MISMATCH",
+            Self::ExpectedIdMismatch => "FUNCTION_DELETION_REASON_EXPECTED_ID_MISMATCH",
+            Self::NativeFailure => "FUNCTION_DELETION_REASON_NATIVE_FAILURE",
+            Self::Busy => "FUNCTION_DELETION_REASON_BUSY",
+            Self::InvalidRequest => "FUNCTION_DELETION_REASON_INVALID_REQUEST",
+            Self::Cancelled => "FUNCTION_DELETION_REASON_CANCELLED",
+            Self::MissingTarget => "FUNCTION_DELETION_REASON_MISSING_TARGET",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_DELETION_REASON_UNKNOWN" => Some(Self::Unknown),
+            "FUNCTION_DELETION_REASON_PROFILE_UNSUPPORTED" => {
+                Some(Self::ProfileUnsupported)
+            }
+            "FUNCTION_DELETION_REASON_DEPENDENCY_PRESENT" => {
+                Some(Self::DependencyPresent)
+            }
+            "FUNCTION_DELETION_REASON_PREFLIGHT_LIMIT" => Some(Self::PreflightLimit),
+            "FUNCTION_DELETION_REASON_CONTEXT_MISMATCH" => Some(Self::ContextMismatch),
+            "FUNCTION_DELETION_REASON_EXPECTED_ID_MISMATCH" => {
+                Some(Self::ExpectedIdMismatch)
+            }
+            "FUNCTION_DELETION_REASON_NATIVE_FAILURE" => Some(Self::NativeFailure),
+            "FUNCTION_DELETION_REASON_BUSY" => Some(Self::Busy),
+            "FUNCTION_DELETION_REASON_INVALID_REQUEST" => Some(Self::InvalidRequest),
+            "FUNCTION_DELETION_REASON_CANCELLED" => Some(Self::Cancelled),
+            "FUNCTION_DELETION_REASON_MISSING_TARGET" => Some(Self::MissingTarget),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionDeletionCancellation {
+    Unobserved = 0,
+    HonoredBeforeMutation = 1,
+    Deferred = 2,
+}
+impl FunctionDeletionCancellation {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unobserved => "FUNCTION_DELETION_CANCELLATION_UNOBSERVED",
+            Self::HonoredBeforeMutation => {
+                "FUNCTION_DELETION_CANCELLATION_HONORED_BEFORE_MUTATION"
+            }
+            Self::Deferred => "FUNCTION_DELETION_CANCELLATION_DEFERRED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_DELETION_CANCELLATION_UNOBSERVED" => Some(Self::Unobserved),
+            "FUNCTION_DELETION_CANCELLATION_HONORED_BEFORE_MUTATION" => {
+                Some(Self::HonoredBeforeMutation)
+            }
+            "FUNCTION_DELETION_CANCELLATION_DEFERRED" => Some(Self::Deferred),
+            _ => None,
+        }
+    }
+}
+/// Scalar-only qualified observations. No frame/storage acquisition or implicit thunk owner.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionFactsGroup {
+    Unknown = 0,
+    Annotations = 1,
+    AbiScalars = 2,
+    FrameExtents = 3,
+    SignatureStorage = 4,
+}
+impl FunctionFactsGroup {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "FUNCTION_FACTS_GROUP_UNKNOWN",
+            Self::Annotations => "FUNCTION_FACTS_GROUP_ANNOTATIONS",
+            Self::AbiScalars => "FUNCTION_FACTS_GROUP_ABI_SCALARS",
+            Self::FrameExtents => "FUNCTION_FACTS_GROUP_FRAME_EXTENTS",
+            Self::SignatureStorage => "FUNCTION_FACTS_GROUP_SIGNATURE_STORAGE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_FACTS_GROUP_UNKNOWN" => Some(Self::Unknown),
+            "FUNCTION_FACTS_GROUP_ANNOTATIONS" => Some(Self::Annotations),
+            "FUNCTION_FACTS_GROUP_ABI_SCALARS" => Some(Self::AbiScalars),
+            "FUNCTION_FACTS_GROUP_FRAME_EXTENTS" => Some(Self::FrameExtents),
+            "FUNCTION_FACTS_GROUP_SIGNATURE_STORAGE" => Some(Self::SignatureStorage),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionFactsCoverage {
+    Unknown = 0,
+    NotRequested = 1,
+    Complete = 2,
+    UnavailableProfile = 3,
+}
+impl FunctionFactsCoverage {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "FUNCTION_FACTS_COVERAGE_UNKNOWN",
+            Self::NotRequested => "FUNCTION_FACTS_COVERAGE_NOT_REQUESTED",
+            Self::Complete => "FUNCTION_FACTS_COVERAGE_COMPLETE",
+            Self::UnavailableProfile => "FUNCTION_FACTS_COVERAGE_UNAVAILABLE_PROFILE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_FACTS_COVERAGE_UNKNOWN" => Some(Self::Unknown),
+            "FUNCTION_FACTS_COVERAGE_NOT_REQUESTED" => Some(Self::NotRequested),
+            "FUNCTION_FACTS_COVERAGE_COMPLETE" => Some(Self::Complete),
+            "FUNCTION_FACTS_COVERAGE_UNAVAILABLE_PROFILE" => {
+                Some(Self::UnavailableProfile)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionPurgeState {
+    Unknown = 0,
+    Known = 1,
+    Invalid = 2,
+}
+impl FunctionPurgeState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "FUNCTION_PURGE_STATE_UNKNOWN",
+            Self::Known => "FUNCTION_PURGE_STATE_KNOWN",
+            Self::Invalid => "FUNCTION_PURGE_STATE_INVALID",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_PURGE_STATE_UNKNOWN" => Some(Self::Unknown),
+            "FUNCTION_PURGE_STATE_KNOWN" => Some(Self::Known),
+            "FUNCTION_PURGE_STATE_INVALID" => Some(Self::Invalid),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum NoReturnObservation {
+    Unobserved = 0,
+    Present = 1,
+    Absent = 2,
+}
+impl NoReturnObservation {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unobserved => "NO_RETURN_OBSERVATION_UNOBSERVED",
+            Self::Present => "NO_RETURN_OBSERVATION_PRESENT",
+            Self::Absent => "NO_RETURN_OBSERVATION_ABSENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "NO_RETURN_OBSERVATION_UNOBSERVED" => Some(Self::Unobserved),
+            "NO_RETURN_OBSERVATION_PRESENT" => Some(Self::Present),
+            "NO_RETURN_OBSERVATION_ABSENT" => Some(Self::Absent),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum NoReturnPostcondition {
+    Unobserved = 0,
+    Satisfied = 1,
+    Mismatched = 2,
+}
+impl NoReturnPostcondition {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unobserved => "NO_RETURN_POSTCONDITION_UNOBSERVED",
+            Self::Satisfied => "NO_RETURN_POSTCONDITION_SATISFIED",
+            Self::Mismatched => "NO_RETURN_POSTCONDITION_MISMATCHED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "NO_RETURN_POSTCONDITION_UNOBSERVED" => Some(Self::Unobserved),
+            "NO_RETURN_POSTCONDITION_SATISFIED" => Some(Self::Satisfied),
+            "NO_RETURN_POSTCONDITION_MISMATCHED" => Some(Self::Mismatched),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum NoReturnCompletion {
+    Unknown = 0,
+    NotEntered = 1,
+    PendingShared = 2,
+    FinalizedShared = 3,
+}
+impl NoReturnCompletion {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "NO_RETURN_COMPLETION_UNKNOWN",
+            Self::NotEntered => "NO_RETURN_COMPLETION_NOT_ENTERED",
+            Self::PendingShared => "NO_RETURN_COMPLETION_PENDING_SHARED",
+            Self::FinalizedShared => "NO_RETURN_COMPLETION_FINALIZED_SHARED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "NO_RETURN_COMPLETION_UNKNOWN" => Some(Self::Unknown),
+            "NO_RETURN_COMPLETION_NOT_ENTERED" => Some(Self::NotEntered),
+            "NO_RETURN_COMPLETION_PENDING_SHARED" => Some(Self::PendingShared),
+            "NO_RETURN_COMPLETION_FINALIZED_SHARED" => Some(Self::FinalizedShared),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum NoReturnOutcome {
+    Unknown = 0,
+    UnchangedObserved = 1,
+    ChangedFinalized = 2,
+    RejectedBeforeMutation = 3,
+    CancelledBeforeDecision = 4,
+    Unconfirmed = 5,
+    PartialOrUnknown = 6,
+}
+impl NoReturnOutcome {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "NO_RETURN_OUTCOME_UNKNOWN",
+            Self::UnchangedObserved => "NO_RETURN_OUTCOME_UNCHANGED_OBSERVED",
+            Self::ChangedFinalized => "NO_RETURN_OUTCOME_CHANGED_FINALIZED",
+            Self::RejectedBeforeMutation => "NO_RETURN_OUTCOME_REJECTED_BEFORE_MUTATION",
+            Self::CancelledBeforeDecision => {
+                "NO_RETURN_OUTCOME_CANCELLED_BEFORE_DECISION"
+            }
+            Self::Unconfirmed => "NO_RETURN_OUTCOME_UNCONFIRMED",
+            Self::PartialOrUnknown => "NO_RETURN_OUTCOME_PARTIAL_OR_UNKNOWN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "NO_RETURN_OUTCOME_UNKNOWN" => Some(Self::Unknown),
+            "NO_RETURN_OUTCOME_UNCHANGED_OBSERVED" => Some(Self::UnchangedObserved),
+            "NO_RETURN_OUTCOME_CHANGED_FINALIZED" => Some(Self::ChangedFinalized),
+            "NO_RETURN_OUTCOME_REJECTED_BEFORE_MUTATION" => {
+                Some(Self::RejectedBeforeMutation)
+            }
+            "NO_RETURN_OUTCOME_CANCELLED_BEFORE_DECISION" => {
+                Some(Self::CancelledBeforeDecision)
+            }
+            "NO_RETURN_OUTCOME_UNCONFIRMED" => Some(Self::Unconfirmed),
+            "NO_RETURN_OUTCOME_PARTIAL_OR_UNKNOWN" => Some(Self::PartialOrUnknown),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionAnnotationReason {
+    Unknown = 0,
+    InvalidRequest = 1,
+    ProfileUnsupported = 2,
+    UnmappedTarget = 3,
+    MissingExactTarget = 4,
+    ContextMismatch = 5,
+    IdMismatch = 6,
+    ExpectedValueMismatch = 7,
+    OutgoingThunk = 8,
+    IncomingDependency = 9,
+    CoverageUnavailable = 10,
+    LimitExceeded = 11,
+    Busy = 12,
+    InconsistentState = 13,
+    Cancelled = 14,
+    NativeFailure = 15,
+    PostconditionFailed = 16,
+    CompletionUnconfirmed = 17,
+}
+impl FunctionAnnotationReason {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "FUNCTION_ANNOTATION_REASON_UNKNOWN",
+            Self::InvalidRequest => "FUNCTION_ANNOTATION_REASON_INVALID_REQUEST",
+            Self::ProfileUnsupported => "FUNCTION_ANNOTATION_REASON_PROFILE_UNSUPPORTED",
+            Self::UnmappedTarget => "FUNCTION_ANNOTATION_REASON_UNMAPPED_TARGET",
+            Self::MissingExactTarget => "FUNCTION_ANNOTATION_REASON_MISSING_EXACT_TARGET",
+            Self::ContextMismatch => "FUNCTION_ANNOTATION_REASON_CONTEXT_MISMATCH",
+            Self::IdMismatch => "FUNCTION_ANNOTATION_REASON_ID_MISMATCH",
+            Self::ExpectedValueMismatch => {
+                "FUNCTION_ANNOTATION_REASON_EXPECTED_VALUE_MISMATCH"
+            }
+            Self::OutgoingThunk => "FUNCTION_ANNOTATION_REASON_OUTGOING_THUNK",
+            Self::IncomingDependency => "FUNCTION_ANNOTATION_REASON_INCOMING_DEPENDENCY",
+            Self::CoverageUnavailable => {
+                "FUNCTION_ANNOTATION_REASON_COVERAGE_UNAVAILABLE"
+            }
+            Self::LimitExceeded => "FUNCTION_ANNOTATION_REASON_LIMIT_EXCEEDED",
+            Self::Busy => "FUNCTION_ANNOTATION_REASON_BUSY",
+            Self::InconsistentState => "FUNCTION_ANNOTATION_REASON_INCONSISTENT_STATE",
+            Self::Cancelled => "FUNCTION_ANNOTATION_REASON_CANCELLED",
+            Self::NativeFailure => "FUNCTION_ANNOTATION_REASON_NATIVE_FAILURE",
+            Self::PostconditionFailed => {
+                "FUNCTION_ANNOTATION_REASON_POSTCONDITION_FAILED"
+            }
+            Self::CompletionUnconfirmed => {
+                "FUNCTION_ANNOTATION_REASON_COMPLETION_UNCONFIRMED"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_ANNOTATION_REASON_UNKNOWN" => Some(Self::Unknown),
+            "FUNCTION_ANNOTATION_REASON_INVALID_REQUEST" => Some(Self::InvalidRequest),
+            "FUNCTION_ANNOTATION_REASON_PROFILE_UNSUPPORTED" => {
+                Some(Self::ProfileUnsupported)
+            }
+            "FUNCTION_ANNOTATION_REASON_UNMAPPED_TARGET" => Some(Self::UnmappedTarget),
+            "FUNCTION_ANNOTATION_REASON_MISSING_EXACT_TARGET" => {
+                Some(Self::MissingExactTarget)
+            }
+            "FUNCTION_ANNOTATION_REASON_CONTEXT_MISMATCH" => Some(Self::ContextMismatch),
+            "FUNCTION_ANNOTATION_REASON_ID_MISMATCH" => Some(Self::IdMismatch),
+            "FUNCTION_ANNOTATION_REASON_EXPECTED_VALUE_MISMATCH" => {
+                Some(Self::ExpectedValueMismatch)
+            }
+            "FUNCTION_ANNOTATION_REASON_OUTGOING_THUNK" => Some(Self::OutgoingThunk),
+            "FUNCTION_ANNOTATION_REASON_INCOMING_DEPENDENCY" => {
+                Some(Self::IncomingDependency)
+            }
+            "FUNCTION_ANNOTATION_REASON_COVERAGE_UNAVAILABLE" => {
+                Some(Self::CoverageUnavailable)
+            }
+            "FUNCTION_ANNOTATION_REASON_LIMIT_EXCEEDED" => Some(Self::LimitExceeded),
+            "FUNCTION_ANNOTATION_REASON_BUSY" => Some(Self::Busy),
+            "FUNCTION_ANNOTATION_REASON_INCONSISTENT_STATE" => {
+                Some(Self::InconsistentState)
+            }
+            "FUNCTION_ANNOTATION_REASON_CANCELLED" => Some(Self::Cancelled),
+            "FUNCTION_ANNOTATION_REASON_NATIVE_FAILURE" => Some(Self::NativeFailure),
+            "FUNCTION_ANNOTATION_REASON_POSTCONDITION_FAILED" => {
+                Some(Self::PostconditionFailed)
+            }
+            "FUNCTION_ANNOTATION_REASON_COMPLETION_UNCONFIRMED" => {
+                Some(Self::CompletionUnconfirmed)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum NoReturnCancellation {
+    Unknown = 0,
+    NotObservedAtDecision = 1,
+    HonoredBeforeDecision = 2,
+    DeferredAfterDecision = 3,
+}
+impl NoReturnCancellation {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "NO_RETURN_CANCELLATION_UNKNOWN",
+            Self::NotObservedAtDecision => {
+                "NO_RETURN_CANCELLATION_NOT_OBSERVED_AT_DECISION"
+            }
+            Self::HonoredBeforeDecision => {
+                "NO_RETURN_CANCELLATION_HONORED_BEFORE_DECISION"
+            }
+            Self::DeferredAfterDecision => {
+                "NO_RETURN_CANCELLATION_DEFERRED_AFTER_DECISION"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "NO_RETURN_CANCELLATION_UNKNOWN" => Some(Self::Unknown),
+            "NO_RETURN_CANCELLATION_NOT_OBSERVED_AT_DECISION" => {
+                Some(Self::NotObservedAtDecision)
+            }
+            "NO_RETURN_CANCELLATION_HONORED_BEFORE_DECISION" => {
+                Some(Self::HonoredBeforeDecision)
+            }
+            "NO_RETURN_CANCELLATION_DEFERRED_AFTER_DECISION" => {
+                Some(Self::DeferredAfterDecision)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionAnnotationAnalysis {
+    Unknown = 0,
+    NotAwaited = 1,
+}
+impl FunctionAnnotationAnalysis {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "FUNCTION_ANNOTATION_ANALYSIS_UNKNOWN",
+            Self::NotAwaited => "FUNCTION_ANNOTATION_ANALYSIS_NOT_AWAITED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTION_ANNOTATION_ANALYSIS_UNKNOWN" => Some(Self::Unknown),
+            "FUNCTION_ANNOTATION_ANALYSIS_NOT_AWAITED" => Some(Self::NotAwaited),
+            _ => None,
+        }
+    }
+}
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct HealthStatusRequest {}
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -808,6 +1699,214 @@ pub struct Capability {
 pub struct CapabilityResponse {
     #[prost(message, repeated, tag = "1")]
     pub capabilities: ::prost::alloc::vec::Vec<Capability>,
+}
+/// Lossless values. Absence of a result differs from an explicit null_value.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaValue {
+    #[prost(oneof = "java_value::Kind", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9")]
+    pub kind: ::core::option::Option<java_value::Kind>,
+}
+/// Nested message and enum types in `JavaValue`.
+pub mod java_value {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Kind {
+        #[prost(bool, tag = "1")]
+        NullValue(bool),
+        #[prost(bool, tag = "2")]
+        BoolValue(bool),
+        #[prost(sint64, tag = "3")]
+        IntValue(i64),
+        #[prost(uint64, tag = "4")]
+        UintValue(u64),
+        #[prost(double, tag = "5")]
+        DoubleValue(f64),
+        #[prost(string, tag = "6")]
+        StringValue(::prost::alloc::string::String),
+        #[prost(bytes, tag = "7")]
+        BytesValue(::prost::alloc::vec::Vec<u8>),
+        #[prost(message, tag = "8")]
+        ListValue(super::JavaValueList),
+        #[prost(message, tag = "9")]
+        ObjectValue(super::JavaValueObject),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaValueList {
+    #[prost(message, repeated, tag = "1")]
+    pub values: ::prost::alloc::vec::Vec<JavaValue>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaValueObject {
+    #[prost(map = "string, message", tag = "1")]
+    pub values: ::std::collections::HashMap<::prost::alloc::string::String, JavaValue>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaSnippet {
+    #[prost(string, tag = "1")]
+    pub source: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaSourceFile {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub source: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaScriptSource {
+    #[prost(string, tag = "1")]
+    pub entry_class: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "2")]
+    pub files: ::prost::alloc::vec::Vec<JavaSourceFile>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaExecutionRequest {
+    /// Empty: independent interpreter. Nonempty: a session bound to this open program.
+    #[prost(string, tag = "3")]
+    pub session_id: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "4")]
+    pub arguments: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        JavaValue,
+    >,
+    #[prost(string, repeated, tag = "5")]
+    pub script_args: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(enumeration = "JavaTransactionMode", tag = "6")]
+    pub transaction_mode: i32,
+    /// Cooperative deadline; zero means none. HTTP timeouts do not stop Java.
+    #[prost(uint64, tag = "7")]
+    pub timeout_ms: u64,
+    #[prost(oneof = "java_execution_request::Input", tags = "1, 2")]
+    pub input: ::core::option::Option<java_execution_request::Input>,
+}
+/// Nested message and enum types in `JavaExecutionRequest`.
+pub mod java_execution_request {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Input {
+        #[prost(message, tag = "1")]
+        Snippet(super::JavaSnippet),
+        #[prost(message, tag = "2")]
+        Script(super::JavaScriptSource),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaDiagnostic {
+    #[prost(string, tag = "1")]
+    pub source_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub severity: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub message: ::prost::alloc::string::String,
+    #[prost(int64, tag = "4")]
+    pub line: i64,
+    #[prost(int64, tag = "5")]
+    pub column: i64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaException {
+    #[prost(string, tag = "1")]
+    pub r#type: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub message: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub stack_trace: ::prost::alloc::string::String,
+}
+/// Success payload, or RpcResponse.error_details on failure (success=false).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaExecutionReport {
+    #[prost(message, optional, tag = "1")]
+    pub result: ::core::option::Option<JavaValue>,
+    #[prost(string, tag = "2")]
+    pub stdout_text: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub stderr_text: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "4")]
+    pub diagnostics: ::prost::alloc::vec::Vec<JavaDiagnostic>,
+    #[prost(message, optional, tag = "5")]
+    pub exception: ::core::option::Option<JavaException>,
+    #[prost(string, tag = "6")]
+    pub phase: ::prost::alloc::string::String,
+    /// not_started | committed | rolled_back
+    #[prost(string, tag = "7")]
+    pub transaction: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "8")]
+    pub elapsed_ms: u64,
+    #[prost(bool, tag = "9")]
+    pub stdout_truncated: bool,
+    #[prost(bool, tag = "10")]
+    pub stderr_truncated: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JavaSessionInfo {
+    #[prost(string, tag = "1")]
+    pub session_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub program_id: u64,
+    #[prost(int64, tag = "3")]
+    pub created_unix_ms: i64,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct CreateJavaSessionRequest {}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateJavaSessionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub session: ::core::option::Option<JavaSessionInfo>,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct ListJavaSessionsRequest {}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListJavaSessionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub sessions: ::prost::alloc::vec::Vec<JavaSessionInfo>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResetJavaSessionRequest {
+    #[prost(string, tag = "1")]
+    pub session_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResetJavaSessionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub session: ::core::option::Option<JavaSessionInfo>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CloseJavaSessionRequest {
+    #[prost(string, tag = "1")]
+    pub session_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct CloseJavaSessionResponse {
+    #[prost(bool, tag = "1")]
+    pub closed: bool,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum JavaTransactionMode {
+    Unspecified = 0,
+    Commit = 1,
+    Preview = 2,
+}
+impl JavaTransactionMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "JAVA_TRANSACTION_MODE_UNSPECIFIED",
+            Self::Commit => "JAVA_TRANSACTION_MODE_COMMIT",
+            Self::Preview => "JAVA_TRANSACTION_MODE_PREVIEW",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "JAVA_TRANSACTION_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "JAVA_TRANSACTION_MODE_COMMIT" => Some(Self::Commit),
+            "JAVA_TRANSACTION_MODE_PREVIEW" => Some(Self::Preview),
+            _ => None,
+        }
+    }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InstructionRecord {
@@ -1314,12 +2413,23 @@ pub struct MemoryBlockRecord {
     pub source_name: ::prost::alloc::string::String,
     #[prost(string, tag = "11")]
     pub comment: ::prost::alloc::string::String,
+    /// Actual block space; overlays must retain their identity during joins.
+    #[prost(message, optional, tag = "12")]
+    pub address_space: ::core::option::Option<AddressSpaceDescriptor>,
 }
 /// Field 1 reserved for future common request context.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListMemoryBlocksRequest {
     #[prost(message, optional, tag = "2")]
     pub page: ::core::option::Option<Pagination>,
+    /// Negotiate memory.block_lookup.v1 before sending these constraints: older
+    /// hosts ignore unknown fields. Returns at most one containing block, no scan.
+    #[prost(uint64, optional, tag = "3")]
+    pub contains_address: ::core::option::Option<u64>,
+    /// Exact native space name; absent means default. Requires contains_address.
+    /// Empty/unknown space or an out-of-space offset is invalid_argument.
+    #[prost(string, optional, tag = "4")]
+    pub address_space: ::core::option::Option<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListMemoryBlocksResponse {
@@ -1461,6 +2571,7 @@ pub struct RpcResponse {
     ///    unknown_method        the method name is not an RPC
     ///    invalid_payload       the payload does not decode as the method's request
     ///    config_error          the host or client is misconfigured
+    ///    execution_error       Java code or result conversion failed
     ///    unknown_type          a type named as an argument (a member, parameter or
     ///                          local type, an alias target) does not resolve; a
     ///                          missing target type is not_found
@@ -1474,6 +2585,9 @@ pub struct RpcResponse {
     pub payload: ::core::option::Option<::prost_types::Any>,
     #[prost(uint64, tag = "5")]
     pub revision: u64,
+    /// Optional typed diagnostic report; error responses still have success=false.
+    #[prost(message, optional, tag = "6")]
+    pub error_details: ::core::option::Option<::prost_types::Any>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OpenProgramRequest {
@@ -1518,6 +2632,17 @@ pub struct OpenProgramResponse {
     pub entry_point: u64,
     #[prost(bool, tag = "10")]
     pub has_entry_point: bool,
+    #[prost(message, optional, tag = "11")]
+    pub default_address_space: ::core::option::Option<AddressSpaceDescriptor>,
+    #[prost(uint32, optional, tag = "12")]
+    pub pointer_size_bytes: ::core::option::Option<u32>,
+    #[prost(uint32, optional, tag = "13")]
+    pub language_size_bits: ::core::option::Option<u32>,
+    #[prost(string, optional, tag = "14")]
+    pub processor: ::core::option::Option<::prost::alloc::string::String>,
+    /// "little" or "big", directly from the native language description.
+    #[prost(string, optional, tag = "15")]
+    pub endianness: ::core::option::Option<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OpenProjectRequest {
@@ -1675,6 +2800,9 @@ pub struct GetRevisionResponse {
     pub file_version: i32,
     #[prost(int64, tag = "6")]
     pub file_last_modified_time: i64,
+    /// Opaque live source binding; empty means conditional mutations are unsupported.
+    #[prost(string, tag = "7")]
+    pub binding_id: ::prost::alloc::string::String,
 }
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct ShutdownRequest {
@@ -2600,9 +3728,12 @@ pub struct XrefRecord {
     /// Populated for the exact reads (exact_to_address, exact_from_function,
     /// exact_to_function); empty in a range listing. These fields let clients
     /// enrich a bounded call graph without issuing one function lookup per
-    /// reference. With no function at the destination, to_function_address is the
-    /// raw destination offset and to_function_name its primary symbol's name (an
-    /// external destination's name is the import's).
+    /// reference. to_function_address is the entry of the function containing the
+    /// destination; with no function there it falls back to the destination
+    /// offset itself, so it is the same value as for a call to a function's entry:
+    /// a client that must know whether the destination is in a function resolves
+    /// it (GetFunction). to_function_name is then the destination's primary
+    /// symbol name (an external destination's name is the import's).
     #[prost(uint64, tag = "11")]
     pub from_function_address: u64,
     #[prost(string, tag = "12")]

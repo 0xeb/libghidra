@@ -52,6 +52,8 @@ pub enum ErrorCode {
     InvalidPayload,
     /// A type named as an argument does not resolve (`unknown_type`).
     UnknownType,
+    /// Java code or result conversion failed (`execution_error`).
+    ExecutionError,
     Other(String),
 }
 
@@ -103,6 +105,7 @@ impl ErrorCode {
             "unknown_method" => Self::UnknownMethod,
             "invalid_payload" => Self::InvalidPayload,
             "unknown_type" => Self::UnknownType,
+            "execution_error" => Self::ExecutionError,
             other => Self::Other(other.to_string()),
         }
     }
@@ -139,6 +142,7 @@ impl ErrorCode {
             Self::UnknownMethod => "unknown_method",
             Self::InvalidPayload => "invalid_payload",
             Self::UnknownType => "unknown_type",
+            Self::ExecutionError => "execution_error",
             Self::Other(s) => s.as_str(),
         }
     }
@@ -167,6 +171,24 @@ impl fmt::Display for ErrorCode {
 pub struct Error {
     pub code: ErrorCode,
     pub message: String,
+    pub details: Option<ErrorDetails>,
+    pub raw_details: Option<Box<RpcErrorDetails>>,
+    pub details_error: Option<String>,
+}
+
+/// Exact bytes for known or future typed RPC error details.
+#[derive(Debug, Clone)]
+pub struct RpcErrorDetails {
+    pub type_url: String,
+    pub value: Vec<u8>,
+}
+
+#[derive(Debug, Clone)]
+pub enum ErrorDetails {
+    FunctionDeletion(Box<crate::models::FunctionDeletionReport>),
+    NoReturn(Box<crate::models::NoReturnMutationReport>),
+    FunctionFacts(Box<crate::models::FunctionFactsReport>),
+    JavaExecution(Box<crate::models::JavaExecutionReport>),
 }
 
 impl fmt::Display for Error {
@@ -182,6 +204,9 @@ impl Error {
         Self {
             code,
             message: message.into(),
+            details: None,
+            raw_details: None,
+            details_error: None,
         }
     }
 }

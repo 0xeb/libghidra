@@ -29,6 +29,26 @@ automatic save or discard action. An owning application that wants persistence
 must pass `shutdown=save` explicitly; `SaveProgram` remains available as an
 independent checkpoint at any time.
 
+## Automatic GUI startup
+
+The C++ `LaunchGuiProject()` factory and `ghidrasql --gui` invoke the extension's
+`libghidra.host.LibGhidraGuiLauncher` distribution entry point. It delegates GUI
+initialization to `GhidraRun`, opens the selected existing program in its actual
+tool, and starts one host without menu dialogs. A transient tool template enables
+LibGhidraHost for fresh configurations; the saved tool template is not rewritten.
+Existing tools retain their previous configuration-dirty state.
+
+Automatic startup defaults to loopback and port `0`; the factory reports the
+actual endpoint after verifying GUI mode and program identity. Binding runs off
+Swing. The manual Start/Stop/Status menu remains available, and stopping the host
+or closing its tool never triggers an automatic restart. Caller exit only
+disconnects. GUI saves, discards, and Ghidra exit remain normal user actions.
+
+Configuration and readiness use private UTF-8 Properties files with a launch ID
+and atomic result publication. Until verification is acknowledged, cancellation
+or timeout stops unfinished automatic host startup. Launch output goes directly
+to the log returned by the C++ wrapper, independent of the launching process.
+
 ## Responsibilities
 
 - Host typed API operations defined in `libghidra/proto`
@@ -55,9 +75,9 @@ GUI plugin / headless host entrypoint
 
 - **Contract mirrors** — `src/main/java/libghidra/host/contract`
 - **Runtime layer** — `RuntimeBundle`, `HostState`, and the domain runtimes (`SessionRuntime`, `MemoryRuntime`, `TypesRuntime`, ...)
-- **Service handlers** — typed handlers for health, session, memory, functions, symbols, xrefs, types, decompiler, and listing services
+- **Service handlers** — typed handlers for health, session, memory, functions, symbols, xrefs, types, decompiler, listing, analysis, and Java execution services
 - **HTTP host** — `LibGhidraHttpServer` with protobuf RPC endpoint (`POST /rpc`)
-- **Entry points** — `LibGhidraHostPlugin` (GUI), `LibGhidraHeadlessServer.java` (headless script), and `LibGhidraHeadlessHost` (headless host)
+- **Entry points** — `LibGhidraGuiLauncher` (automatic GUI), `LibGhidraHostPlugin` (GUI), `LibGhidraHeadlessServer.java` (headless script), and `LibGhidraHeadlessHost` (headless host)
 - **RPC services** via `RpcDispatcher`:
   - Health / session lifecycle
   - Memory / functions / symbols / xrefs
@@ -70,7 +90,7 @@ GUI plugin / headless host entrypoint
 - `MemoryServiceHandler`, `FunctionsServiceHandler`
 - `SymbolsServiceHandler`, `XrefsServiceHandler`
 - `TypesServiceHandler`, `DecompilerServiceHandler`
-- `ListingServiceHandler`
+- `ListingServiceHandler`, `AnalysisServiceHandler`, `JavaServiceHandler`
 
 ## Runtime Map
 
@@ -84,6 +104,7 @@ GUI plugin / headless host entrypoint
 - `XrefsRuntime`: cross-reference enumeration.
 - `TypesRuntime`: type catalog, function signatures, locals/params, and type authoring flows.
 - `DecompilerRuntime`: decompilation queries and decompiler-backed local metadata.
+- `JavaRuntime`: in-process snippet sessions and complete-source execution, typed values and failure reports, cooperative cancellation, and commit/preview transactions. See [the C++ execution guide](../cpp/README.md#dynamic-java-on-a-live-host).
 - `ListingRuntime`: instructions, comments, data items, bookmarks, breakpoints, and strings.
 - `RuntimeSupport`, `RuntimeMappers`, `DataTypeSupport`, `DecompilerSupport`, `FunctionPrototypeSupport`, `FunctionVariableMutationSupport`, and `ManagedProgramSupport`: shared helpers kept out of the domain files.
 

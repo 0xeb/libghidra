@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Elias Bachaalany <elias.bachaalany@gmail.com>
 Date: Thu, 1 Oct 2026 18:00:00 -0700
-Subject: [PATCH 05/11] Decompiler: edit a structure and rename a function in
+Subject: [PATCH 05/13] Decompiler: edit a structure and rename a function in
  place
 
 A client that keeps one Architecture for a whole session (an offline

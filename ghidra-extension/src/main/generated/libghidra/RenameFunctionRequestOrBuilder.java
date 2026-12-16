@@ -10,6 +10,21 @@ public interface RenameFunctionRequestOrBuilder extends
     com.google.protobuf.MessageOrBuilder {
 
   /**
+   * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+   * @return Whether the expectedContext field is set.
+   */
+  boolean hasExpectedContext();
+  /**
+   * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+   * @return The expectedContext.
+   */
+  libghidra.ExpectedProgramContext getExpectedContext();
+  /**
+   * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+   */
+  libghidra.ExpectedProgramContextOrBuilder getExpectedContextOrBuilder();
+
+  /**
    * <code>uint64 address = 2;</code>
    * @return The address.
    */

@@ -44,6 +44,18 @@ struct HealthStatus {
   std::vector<std::string> warnings;
 };
 
+// Space names and offsets are scoped to a live binding and revision.
+struct AddressSpaceDescriptor {
+  std::string name;
+  std::string kind;
+  std::uint32_t address_size_bits = 0;
+  std::uint32_t addressable_unit_size_bytes = 0;
+  std::uint64_t min_offset = 0;
+  std::uint64_t max_offset = 0;
+  bool is_overlay = false;
+  std::optional<std::string> physical_space_name;
+};
+
 struct OpenProgramResponse {
   std::string program_name;
   std::string language_id;
@@ -58,6 +70,11 @@ struct OpenProgramResponse {
   // address, so presence needs its own flag).
   std::uint64_t entry_point = 0;
   bool has_entry_point = false;
+  std::optional<AddressSpaceDescriptor> default_address_space;
+  std::optional<std::uint32_t> pointer_size_bytes;
+  std::optional<std::uint32_t> language_size_bits;
+  std::optional<std::string> processor;
+  std::optional<std::string> endianness;
 };
 
 struct OpenProjectResponse {
@@ -110,6 +127,11 @@ struct DiscardProgramResponse {
   bool discarded = false;
 };
 
+struct ExpectedProgramContext {
+  std::string binding_id;
+  std::optional<std::uint64_t> modification_number;
+};
+
 struct RevisionResponse {
   std::uint64_t program_id = 0;
   std::uint64_t modification_number = 0;
@@ -117,6 +139,7 @@ struct RevisionResponse {
   std::string file_id;
   std::int32_t file_version = 0;
   std::int64_t file_last_modified_time = 0;
+  std::string binding_id;
 };
 
 struct ShutdownResponse {
@@ -242,6 +265,12 @@ struct MemoryBlockRecord {
   bool is_initialized = false;
   std::string source_name;
   std::string comment;
+  std::optional<AddressSpaceDescriptor> address_space;
+};
+
+struct MemoryBlockLookup {
+  std::uint64_t contains_address = 0;
+  std::optional<std::string> address_space;
 };
 
 struct ListMemoryBlocksResponse {
@@ -290,6 +319,10 @@ struct FunctionRecord {
   std::string prototype;
   bool is_thunk = false;
   std::uint32_t parameter_count = 0;
+  std::optional<bool> no_return;
+  std::optional<std::string> signature_source;
+  // Actual native space for entry_address only; absent is unqualified.
+  std::optional<std::string> entry_address_space_name;
 };
 
 struct GetFunctionResponse {
@@ -300,9 +333,68 @@ struct ListFunctionsResponse {
   std::vector<FunctionRecord> functions;
 };
 
+// Historical after-write observation, scoped to its exact effect context.
+struct FunctionMutationReceipt {
+  ExpectedProgramContext effect_context;
+  std::uint64_t subject_symbol_id = 0;
+  std::uint64_t entry_address = 0;
+  std::string address_space_name;
+};
+
 struct RenameFunctionResponse {
   bool renamed = false;
   std::string name;
+  std::optional<FunctionMutationReceipt> receipt;
+};
+
+inline constexpr const char* kSingleFunctionDeletionProfile = "programdb.delete.single.shared.p1";
+inline constexpr const char* kSingleFunctionDeletionCapability = "functions.delete.single.shared.v1";
+
+struct QualifiedFunctionEntry {
+  std::string address_space_name;
+  std::optional<std::uint64_t> entry_address;
+};
+struct DeleteFunctionDefinitionRequest {
+  ExpectedProgramContext expected_context;
+  QualifiedFunctionEntry target;
+  std::optional<std::uint64_t> expected_symbol_id;
+  std::string preflight_profile_id = kSingleFunctionDeletionProfile;
+};
+enum class FunctionDeletionObservation { kUnobserved = 0, kPresent = 1, kAbsent = 2 };
+enum class FunctionDeletionCompletion { kUnknown = 0, kNotStarted = 1, kFinalized = 2, kPending = 3, kRolledBack = 4 };
+enum class FunctionDeletionOutcome {
+  kUnknown = 0, kRejectedBeforeMutation = 1, kCancelledBeforeMutation = 2,
+  kRemoved = 3, kUnconfirmed = 4, kRolledBack = 5, kPartialOrUnknown = 6,
+};
+enum class FunctionDeletionReason {
+  kUnknown = 0, kProfileUnsupported = 1, kDependencyPresent = 2, kPreflightLimit = 3,
+  kContextMismatch = 4, kExpectedIdMismatch = 5, kNativeFailure = 6, kBusy = 7,
+  kInvalidRequest = 8, kCancelled = 9, kMissingTarget = 10,
+};
+enum class FunctionDeletionCancellation { kUnobserved = 0, kHonoredBeforeMutation = 1, kDeferred = 2 };
+struct FunctionDeletionSubject {
+  QualifiedFunctionEntry entry;
+  std::uint64_t symbol_id = 0;
+};
+struct FunctionDeletionPreflight {
+  std::optional<std::uint32_t> children_examined, references_counted, body_records_examined,
+      tag_mappings_examined, address_symbols_examined;
+  std::optional<bool> incoming_thunk_present;
+};
+// Exact historical observations; an error detail is never a successful receipt.
+struct FunctionDeletionReport {
+  std::optional<std::string> profile_id;
+  std::optional<ExpectedProgramContext> validated_context;
+  std::optional<FunctionDeletionSubject> original_subject;
+  std::optional<bool> mutation_started;
+  FunctionDeletionObservation target_observation = FunctionDeletionObservation::kUnobserved;
+  std::optional<ExpectedProgramContext> observed_context;
+  std::optional<std::uint64_t> observed_function_id;
+  FunctionDeletionCompletion shared_completion = FunctionDeletionCompletion::kUnknown;
+  FunctionDeletionOutcome outcome = FunctionDeletionOutcome::kUnknown;
+  FunctionDeletionReason reason = FunctionDeletionReason::kUnknown;
+  std::optional<FunctionDeletionPreflight> preflight;
+  std::optional<FunctionDeletionCancellation> cancellation;
 };
 
 struct CreateFunctionResponse {
@@ -973,6 +1065,74 @@ struct DefinedStringRecord {
 
 struct ListDefinedStringsResponse {
   std::vector<DefinedStringRecord> strings;
+};
+
+
+// Guarded scalar facts and annotation writes; absent fields are unobserved.
+enum class FunctionFactsGroup { kUnknown = 0, kAnnotations = 1, kAbiScalars = 2, kFrameExtents = 3, kSignatureStorage = 4 };
+enum class FunctionFactsCoverage { kUnknown = 0, kNotRequested = 1, kComplete = 2, kUnavailableProfile = 3 };
+enum class FunctionPurgeState { kUnknown = 0, kKnown = 1, kInvalid = 2 };
+enum class NoReturnObservation { kUnobserved = 0, kPresent = 1, kAbsent = 2 };
+enum class NoReturnPostcondition { kUnobserved = 0, kSatisfied = 1, kMismatched = 2 };
+enum class NoReturnCompletion { kUnknown = 0, kNotEntered = 1, kPendingShared = 2, kFinalizedShared = 3 };
+enum class NoReturnOutcome { kUnknown = 0, kUnchangedObserved = 1, kChangedFinalized = 2, kRejectedBeforeMutation = 3, kCancelledBeforeDecision = 4, kUnconfirmed = 5, kPartialOrUnknown = 6 };
+enum class FunctionAnnotationReason { kUnknown = 0, kInvalidRequest = 1, kProfileUnsupported = 2, kUnmappedTarget = 3, kMissingExactTarget = 4, kContextMismatch = 5, kIdMismatch = 6, kExpectedValueMismatch = 7, kOutgoingThunk = 8, kIncomingDependency = 9, kCoverageUnavailable = 10, kLimitExceeded = 11, kBusy = 12, kInconsistentState = 13, kCancelled = 14, kNativeFailure = 15, kPostconditionFailed = 16, kCompletionUnconfirmed = 17 };
+enum class NoReturnCancellation { kUnknown = 0, kNotObservedAtDecision = 1, kHonoredBeforeDecision = 2, kDeferredAfterDecision = 3 };
+enum class FunctionAnnotationAnalysis { kUnknown = 0, kNotAwaited = 1 };
+inline constexpr const char* kFunctionFactsProfile = "programdb.function.scalar.p1";
+inline constexpr const char* kFunctionNoReturnProfile = "programdb.function.no_return.shared.p1";
+inline constexpr const char* kFunctionFactsCapability = "functions.facts.scalar.v1";
+inline constexpr const char* kFunctionNoReturnCapability = "functions.no_return.guarded.shared.v1";
+struct FunctionAnnotationSubject { QualifiedFunctionEntry entry; std::optional<std::uint64_t> symbol_id; };
+struct GetFunctionFactsRequest {
+  ExpectedProgramContext expected_context; QualifiedFunctionEntry target;
+  std::optional<std::uint64_t> expected_symbol_id; std::string profile_id = kFunctionFactsProfile;
+  std::vector<FunctionFactsGroup> groups; std::vector<FunctionFactsGroup> required_groups;
+};
+struct SetFunctionNoReturnRequest {
+  ExpectedProgramContext expected_context; QualifiedFunctionEntry target;
+  std::optional<std::uint64_t> expected_symbol_id; std::string profile_id = kFunctionNoReturnProfile;
+  std::optional<bool> desired_no_return; std::optional<bool> expected_no_return;
+};
+struct FunctionAnnotationFacts { std::optional<bool> no_return; };
+struct FunctionAbiScalars {
+  std::optional<std::int32_t> raw_stack_purge; std::optional<bool> native_is_valid;
+  FunctionPurgeState purge_state = FunctionPurgeState::kUnknown;
+  std::optional<bool> custom_variable_storage, var_args;
+  std::optional<std::string> calling_convention_name, signature_source;
+};
+struct FunctionGroupFacts {
+  FunctionFactsGroup group = FunctionFactsGroup::kUnknown;
+  FunctionFactsCoverage coverage = FunctionFactsCoverage::kUnknown;
+  std::optional<FunctionAnnotationFacts> annotations; std::optional<FunctionAbiScalars> abi_scalars;
+};
+struct FunctionFactsReport {
+  std::optional<std::string> profile_id;
+  std::optional<ExpectedProgramContext> validated_context, observed_context;
+  std::optional<FunctionAnnotationSubject> subject, effective_owner;
+  std::vector<FunctionGroupFacts> groups;
+  FunctionAnnotationReason reason = FunctionAnnotationReason::kUnknown;
+};
+struct NoReturnChecks {
+  FunctionFactsCoverage identity_profile = FunctionFactsCoverage::kUnknown;
+  FunctionFactsCoverage dependency_admission = FunctionFactsCoverage::kUnknown;
+  FunctionFactsCoverage prior_annotation = FunctionFactsCoverage::kUnknown;
+  FunctionFactsCoverage postcondition = FunctionFactsCoverage::kUnknown;
+};
+struct NoReturnMutationReport {
+  std::optional<std::string> profile_id;
+  std::optional<ExpectedProgramContext> validated_context, observed_context;
+  std::optional<FunctionAnnotationSubject> subject, effective_owner;
+  std::optional<bool> before_no_return, mutation_started, observed_no_return;
+  NoReturnObservation observation = NoReturnObservation::kUnobserved;
+  std::optional<std::uint64_t> observed_function_id;
+  NoReturnPostcondition postcondition = NoReturnPostcondition::kUnobserved;
+  std::optional<NoReturnChecks> checks;
+  NoReturnCompletion completion = NoReturnCompletion::kUnknown;
+  NoReturnOutcome outcome = NoReturnOutcome::kUnknown;
+  FunctionAnnotationReason reason = FunctionAnnotationReason::kUnknown;
+  NoReturnCancellation cancellation = NoReturnCancellation::kUnknown;
+  FunctionAnnotationAnalysis analysis = FunctionAnnotationAnalysis::kUnknown;
 };
 
 }  // namespace libghidra::client

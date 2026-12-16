@@ -1,0 +1,98 @@
+// Copyright (c) 2024-2026 Elias Bachaalany
+// SPDX-License-Identifier: LicenseRef-Human-Origin-Source-1.0
+//
+// This file is licensed under the Human-Origin Source License v1.0.
+// See LICENSE.
+
+syntax = "proto3";
+package libghidra;
+option java_multiple_files = true;
+option java_package = "libghidra";
+option java_outer_classname = "JavaProto";
+
+// Lossless values. Absence of a result differs from an explicit null_value.
+message JavaValue {
+  oneof kind {
+    bool null_value = 1;
+    bool bool_value = 2;
+    sint64 int_value = 3;
+    uint64 uint_value = 4;
+    double double_value = 5;
+    string string_value = 6;
+    bytes bytes_value = 7;
+    JavaValueList list_value = 8;
+    JavaValueObject object_value = 9;
+  }
+}
+message JavaValueList { repeated JavaValue values = 1; }
+message JavaValueObject { map<string, JavaValue> values = 1; }
+message JavaSnippet { string source = 1; }
+message JavaSourceFile { string name = 1; string source = 2; }
+message JavaScriptSource {
+  string entry_class = 1;
+  repeated JavaSourceFile files = 2;
+}
+enum JavaTransactionMode {
+  JAVA_TRANSACTION_MODE_UNSPECIFIED = 0;
+  JAVA_TRANSACTION_MODE_COMMIT = 1;
+  JAVA_TRANSACTION_MODE_PREVIEW = 2;
+}
+message JavaExecutionRequest {
+  oneof input {
+    JavaSnippet snippet = 1;
+    JavaScriptSource script = 2;
+  }
+  // Empty: independent interpreter. Nonempty: a session bound to this open program.
+  string session_id = 3;
+  map<string, JavaValue> arguments = 4;
+  repeated string script_args = 5;
+  JavaTransactionMode transaction_mode = 6;
+  // Cooperative deadline; zero means none. HTTP timeouts do not stop Java.
+  uint64 timeout_ms = 7;
+}
+message JavaDiagnostic {
+  string source_name = 1;
+  string severity = 2;
+  string message = 3;
+  int64 line = 4;
+  int64 column = 5;
+}
+message JavaException {
+  string type = 1;
+  string message = 2;
+  string stack_trace = 3;
+}
+// Success payload, or RpcResponse.error_details on failure (success=false).
+message JavaExecutionReport {
+  JavaValue result = 1;
+  string stdout_text = 2;
+  string stderr_text = 3;
+  repeated JavaDiagnostic diagnostics = 4;
+  JavaException exception = 5;
+  string phase = 6;
+  // not_started | committed | rolled_back
+  string transaction = 7;
+  uint64 elapsed_ms = 8;
+  bool stdout_truncated = 9;
+  bool stderr_truncated = 10;
+}
+message JavaSessionInfo {
+  string session_id = 1;
+  uint64 program_id = 2;
+  int64 created_unix_ms = 3;
+}
+message CreateJavaSessionRequest {}
+message CreateJavaSessionResponse { JavaSessionInfo session = 1; }
+message ListJavaSessionsRequest {}
+message ListJavaSessionsResponse { repeated JavaSessionInfo sessions = 1; }
+message ResetJavaSessionRequest { string session_id = 1; }
+message ResetJavaSessionResponse { JavaSessionInfo session = 1; }
+message CloseJavaSessionRequest { string session_id = 1; }
+message CloseJavaSessionResponse { bool closed = 1; }
+service JavaService {
+  rpc CreateJavaSession(CreateJavaSessionRequest) returns (CreateJavaSessionResponse);
+  rpc ListJavaSessions(ListJavaSessionsRequest) returns (ListJavaSessionsResponse);
+  rpc ResetJavaSession(ResetJavaSessionRequest) returns (ResetJavaSessionResponse);
+  rpc CloseJavaSession(CloseJavaSessionRequest) returns (CloseJavaSessionResponse);
+  rpc ExecuteJava(JavaExecutionRequest) returns (JavaExecutionReport);
+}

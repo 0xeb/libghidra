@@ -43,6 +43,12 @@ message OpenProgramResponse {
   // (0 is a valid address, so presence needs its own flag).
   uint64 entry_point = 9;
   bool has_entry_point = 10;
+  AddressSpaceDescriptor default_address_space = 11;
+  optional uint32 pointer_size_bytes = 12;
+  optional uint32 language_size_bits = 13;
+  optional string processor = 14;
+  // "little" or "big", directly from the native language description.
+  optional string endianness = 15;
 }
 
 message OpenProjectRequest {
@@ -152,6 +158,8 @@ message GetRevisionResponse {
   string file_id = 4;
   int32 file_version = 5;
   int64 file_last_modified_time = 6;
+  // Opaque live source binding; empty means conditional mutations are unsupported.
+  string binding_id = 7;
 }
 
 message ShutdownRequest {

@@ -5,6 +5,9 @@
 // See LICENSE.
 
 #include "libghidra/http.hpp"
+#include "java_wire.hpp"
+#include "function_deletion_wire.hpp"
+#include "function_annotation_wire.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -22,10 +25,12 @@
 #include <string_view>
 #include <system_error>
 #include <thread>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
 #include <google/protobuf/any.pb.h>
+#include <google/protobuf/io/coded_stream.h>
 
 #include <httplib.h>
 
@@ -45,6 +50,16 @@
 namespace libghidra::client {
 
 namespace {
+
+bool unpack_java_report(const google::protobuf::Any& payload,
+                        libghidra::JavaExecutionReport* report) {
+  if (!payload.Is<libghidra::JavaExecutionReport>()) return false;
+  google::protobuf::io::CodedInputStream input(
+      reinterpret_cast<const std::uint8_t*>(payload.value().data()),
+      static_cast<int>(payload.value().size()));
+  input.SetRecursionLimit(256);
+  return report->ParseFromCodedStream(&input) && input.ConsumedEntireMessage();
+}
 
 struct ParsedBaseUrl {
   std::string host;
@@ -266,6 +281,19 @@ FunctionSignatureRecord from_proto_signature_record(const libghidra::FunctionSig
   return out;
 }
 
+AddressSpaceDescriptor from_proto_address_space(const libghidra::AddressSpaceDescriptor& row) {
+  AddressSpaceDescriptor out;
+  out.name = row.name();
+  out.kind = row.kind();
+  out.address_size_bits = row.address_size_bits();
+  out.addressable_unit_size_bytes = row.addressable_unit_size_bytes();
+  out.min_offset = row.min_offset();
+  out.max_offset = row.max_offset();
+  out.is_overlay = row.is_overlay();
+  if (row.has_physical_space_name()) out.physical_space_name = row.physical_space_name();
+  return out;
+}
+
 FunctionRecord from_proto_function_record(const libghidra::FunctionRecord& row) {
   FunctionRecord out;
   out.entry_address = row.entry_address();
@@ -277,6 +305,9 @@ FunctionRecord from_proto_function_record(const libghidra::FunctionRecord& row) 
   out.prototype = row.prototype();
   out.is_thunk = row.is_thunk();
   out.parameter_count = row.parameter_count();
+  if (row.has_no_return()) out.no_return = row.no_return();
+  if (row.has_signature_source()) out.signature_source = row.signature_source();
+  if (row.has_entry_address_space_name()) out.entry_address_space_name = row.entry_address_space_name();
   return out;
 }
 
@@ -738,7 +769,9 @@ class HttpClient::Impl {
     // guarantee. kReadRetryDefault=2 (=> 3 attempts) with the existing backoff
     // keeps added latency bounded (<= ~1.5s worst case under the 100ms/5s knobs).
     constexpr int kReadRetryDefault = 2;
-    const int effective_retries =
+    const bool java_mutation = method.rfind("libghidra.JavaService/", 0) == 0 &&
+                               method != "libghidra.JavaService/ListJavaSessions";
+    const int effective_retries = (java_mutation || method == deletion_wire::kMethod || method == annotation_wire::kWriteMethod) ? 0 :
         (options_.max_retries == 0 && is_idempotent_method(method))
             ? kReadRetryDefault
             : options_.max_retries;
@@ -773,7 +806,7 @@ class HttpClient::Impl {
           attempt, options_.initial_backoff, options_.max_backoff, options_.jitter));
     }
     if (!raw.ok()) {
-      return StatusOr<TResponse>::FromError(raw.status.code, raw.status.message);
+      return StatusOr<TResponse>::FromError(std::move(raw.status));
     }
 
     if (!parsed) {
@@ -783,12 +816,65 @@ class HttpClient::Impl {
       const std::string message =
           rpc_response.error_message().empty() ? "RPC returned success=false"
                                                : rpc_response.error_message();
-      return StatusOr<TResponse>::FromError(
-          rpc_response.error_code().empty() ? "api_error" : rpc_response.error_code(),
-          message);
+      auto status = Status::Error(
+          rpc_response.error_code().empty() ? "api_error" : rpc_response.error_code(), message);
+      if (rpc_response.has_error_details()) {
+        status.raw_details = RpcErrorDetails{rpc_response.error_details().type_url(),
+                                            rpc_response.error_details().value()};
+      }
+      if (rpc_response.has_error_details() &&
+          rpc_response.error_details().Is<libghidra::JavaExecutionReport>()) {
+        libghidra::JavaExecutionReport details;
+        if (!unpack_java_report(rpc_response.error_details(), &details)) {
+          return StatusOr<TResponse>::FromError(error_codes::kInvalidPayload, "invalid Java error details");
+        }
+        try { status.details = java_wire::report(details); }
+        catch (const std::exception& error) {
+          return StatusOr<TResponse>::FromError(error_codes::kInvalidPayload, error.what());
+        }
+      }
+      if (rpc_response.has_error_details() &&
+          rpc_response.error_details().Is<libghidra::FunctionDeletionReport>()) {
+        libghidra::FunctionDeletionReport details;
+        if (!rpc_response.error_details().UnpackTo(&details)) {
+          status.details_error = "invalid deletion error details";
+        } else {
+          auto decoded = deletion_wire::report(details);
+          if (decoded.ok()) status.details = std::move(*decoded.value);
+          else status.details_error = decoded.status.message;
+        }
+      }
+      if(rpc_response.has_error_details() && rpc_response.error_details().Is<libghidra::NoReturnMutationReport>()) {
+        libghidra::NoReturnMutationReport details;
+        if(!rpc_response.error_details().UnpackTo(&details))status.details_error="invalid annotation error details";
+        else {auto decoded=annotation_wire::report(details); if(decoded.ok())status.details=std::move(*decoded.value); else status.details_error=decoded.status.message;}
+      }
+      if(rpc_response.has_error_details() && rpc_response.error_details().Is<libghidra::FunctionFactsReport>()) {
+        libghidra::FunctionFactsReport details;
+        if(!rpc_response.error_details().UnpackTo(&details))status.details_error="invalid annotation error details";
+        else {auto decoded=annotation_wire::report(details); if(decoded.ok())status.details=std::move(*decoded.value); else status.details_error=decoded.status.message;}
+      }
+      return StatusOr<TResponse>::FromError(std::move(status));
     }
     TResponse response;
-    if (rpc_response.has_payload() && !rpc_response.payload().UnpackTo(&response)) {
+    if constexpr (std::is_same_v<TResponse, libghidra::FunctionDeletionReport> ||
+                  std::is_same_v<TResponse, libghidra::NoReturnMutationReport> ||
+                  std::is_same_v<TResponse, libghidra::FunctionFactsReport>) {
+      if (!rpc_response.error_code().empty() || !rpc_response.error_message().empty() || rpc_response.has_error_details())
+        return StatusOr<TResponse>::FromError(error_codes::kParseError,
+            "function success contradicts error envelope; originating outcome unknown");
+      if (!rpc_response.has_payload())
+        return StatusOr<TResponse>::FromError(error_codes::kParseError,
+            "missing guarded function payload; originating outcome unknown");
+    }
+    bool unpacked = true;
+    if (rpc_response.has_payload()) {
+      if constexpr (std::is_same_v<TResponse, libghidra::JavaExecutionReport>)
+        unpacked = unpack_java_report(rpc_response.payload(), &response);
+      else
+        unpacked = rpc_response.payload().UnpackTo(&response);
+    }
+    if (!unpacked) {
       return StatusOr<TResponse>::FromError(
           "parse_error",
           "failed to unpack RPC payload for method " + method);
@@ -906,7 +992,7 @@ StatusOr<HealthStatus> HttpClient::GetStatus() {
       "libghidra.HealthService/GetStatus",
       libghidra::HealthStatusRequest{});
   if (!rpc.ok()) {
-    return StatusOr<HealthStatus>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<HealthStatus>::FromError(std::move(rpc.status));
   }
   HealthStatus out;
   out.ok = rpc.value->ok();
@@ -926,7 +1012,7 @@ StatusOr<std::vector<Capability>> HttpClient::GetCapabilities() {
       "libghidra.HealthService/GetCapabilities",
       libghidra::CapabilityRequest{});
   if (!rpc.ok()) {
-    return StatusOr<std::vector<Capability>>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<std::vector<Capability>>::FromError(std::move(rpc.status));
   }
   std::vector<Capability> out;
   out.reserve(static_cast<std::size_t>(rpc.value->capabilities_size()));
@@ -951,7 +1037,7 @@ StatusOr<OpenProjectResponse> HttpClient::OpenProject(const OpenProjectRequest& 
       "libghidra.SessionService/OpenProject",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<OpenProjectResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<OpenProjectResponse>::FromError(std::move(rpc.status));
   }
   OpenProjectResponse out;
   out.project_path = rpc.value->project_path();
@@ -967,7 +1053,7 @@ StatusOr<CloseProjectResponse> HttpClient::CloseProject(ShutdownPolicy policy) {
       "libghidra.SessionService/CloseProject",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CloseProjectResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CloseProjectResponse>::FromError(std::move(rpc.status));
   }
   CloseProjectResponse out;
   out.closed = rpc.value->closed();
@@ -984,7 +1070,7 @@ StatusOr<ListProjectFilesResponse> HttpClient::ListProjectFiles(
           "libghidra.SessionService/ListProjectFiles",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListProjectFilesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListProjectFilesResponse>::FromError(std::move(rpc.status));
   }
   ListProjectFilesResponse out;
   out.files.reserve(static_cast<std::size_t>(rpc.value->files_size()));
@@ -1028,7 +1114,7 @@ StatusOr<ImportProgramResponse> HttpClient::ImportProgram(
       "libghidra.SessionService/ImportProgram",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ImportProgramResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ImportProgramResponse>::FromError(std::move(rpc.status));
   }
   ImportProgramResponse out;
   out.primary_program_path = rpc.value->primary_program_path();
@@ -1061,7 +1147,7 @@ StatusOr<OpenProgramResponse> HttpClient::OpenProgram(const OpenProgramRequest& 
       "libghidra.SessionService/OpenProgram",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<OpenProgramResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<OpenProgramResponse>::FromError(std::move(rpc.status));
   }
 
   OpenProgramResponse out;
@@ -1074,6 +1160,11 @@ StatusOr<OpenProgramResponse> HttpClient::OpenProgram(const OpenProgramRequest& 
   out.executable_format = rpc.value->executable_format();
   out.entry_point = rpc.value->entry_point();
   out.has_entry_point = rpc.value->has_entry_point();
+  if (rpc.value->has_default_address_space()) out.default_address_space = from_proto_address_space(rpc.value->default_address_space());
+  if (rpc.value->has_pointer_size_bytes()) out.pointer_size_bytes = rpc.value->pointer_size_bytes();
+  if (rpc.value->has_language_size_bits()) out.language_size_bits = rpc.value->language_size_bits();
+  if (rpc.value->has_processor()) out.processor = rpc.value->processor();
+  if (rpc.value->has_endianness()) out.endianness = rpc.value->endianness();
   return StatusOr<OpenProgramResponse>::FromValue(std::move(out));
 }
 
@@ -1085,7 +1176,7 @@ StatusOr<CloseProgramResponse> HttpClient::CloseProgram(ShutdownPolicy policy) {
       "libghidra.SessionService/CloseProgram",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CloseProgramResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CloseProgramResponse>::FromError(std::move(rpc.status));
   }
   CloseProgramResponse out;
   out.closed = rpc.value->closed();
@@ -1098,7 +1189,7 @@ StatusOr<SaveProgramResponse> HttpClient::SaveProgram() {
       "libghidra.SessionService/SaveProgram",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SaveProgramResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SaveProgramResponse>::FromError(std::move(rpc.status));
   }
   SaveProgramResponse out;
   out.saved = rpc.value->saved();
@@ -1112,7 +1203,7 @@ StatusOr<DiscardProgramResponse> HttpClient::DiscardProgram() {
           "libghidra.SessionService/DiscardProgram",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DiscardProgramResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DiscardProgramResponse>::FromError(std::move(rpc.status));
   }
   DiscardProgramResponse out;
   out.discarded = rpc.value->discarded();
@@ -1125,7 +1216,7 @@ StatusOr<RevisionResponse> HttpClient::GetRevision() {
       "libghidra.SessionService/GetRevision",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RevisionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RevisionResponse>::FromError(std::move(rpc.status));
   }
   RevisionResponse out;
   out.program_id = rpc.value->program_id();
@@ -1134,6 +1225,7 @@ StatusOr<RevisionResponse> HttpClient::GetRevision() {
   out.file_id = rpc.value->file_id();
   out.file_version = rpc.value->file_version();
   out.file_last_modified_time = rpc.value->file_last_modified_time();
+  out.binding_id = rpc.value->binding_id();
   return StatusOr<RevisionResponse>::FromValue(out);
 }
 
@@ -1144,7 +1236,7 @@ StatusOr<ShutdownResponse> HttpClient::Shutdown(ShutdownPolicy policy) {
       "libghidra.SessionService/Shutdown",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ShutdownResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ShutdownResponse>::FromError(std::move(rpc.status));
   }
   ShutdownResponse out;
   out.accepted = rpc.value->accepted();
@@ -1170,7 +1262,7 @@ StatusOr<AddPerfBenchmarkResponse> HttpClient::AddPerfBenchmark(
       "libghidra.SessionService/AddPerfBenchmark",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<AddPerfBenchmarkResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<AddPerfBenchmarkResponse>::FromError(std::move(rpc.status));
   }
   AddPerfBenchmarkResponse out;
   out.added = rpc.value->added();
@@ -1184,7 +1276,7 @@ StatusOr<ListPerfBenchmarksResponse> HttpClient::ListPerfBenchmarks() {
       "libghidra.SessionService/ListPerfBenchmarks",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListPerfBenchmarksResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListPerfBenchmarksResponse>::FromError(std::move(rpc.status));
   }
   ListPerfBenchmarksResponse out;
   out.records.reserve(static_cast<std::size_t>(rpc.value->records_size()));
@@ -1218,7 +1310,7 @@ StatusOr<DeletePerfBenchmarkResponse> HttpClient::DeletePerfBenchmark(
       "libghidra.SessionService/DeletePerfBenchmark",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeletePerfBenchmarkResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeletePerfBenchmarkResponse>::FromError(std::move(rpc.status));
   }
   DeletePerfBenchmarkResponse out;
   out.deleted = rpc.value->deleted();
@@ -1241,7 +1333,7 @@ StatusOr<ListProgramOptionsResponse> HttpClient::ListProgramOptions(
       "libghidra.SessionService/ListProgramOptions",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListProgramOptionsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListProgramOptionsResponse>::FromError(std::move(rpc.status));
   }
   ListProgramOptionsResponse out;
   out.options.reserve(static_cast<std::size_t>(rpc.value->options_size()));
@@ -1272,7 +1364,7 @@ StatusOr<SetProgramOptionResponse> HttpClient::SetProgramOption(const std::strin
       "libghidra.SessionService/SetProgramOption",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetProgramOptionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetProgramOptionResponse>::FromError(std::move(rpc.status));
   }
   SetProgramOptionResponse out;
   out.applied = rpc.value->applied();
@@ -1287,7 +1379,7 @@ StatusOr<ListTransactionsResponse> HttpClient::ListTransactions() {
       "libghidra.SessionService/ListTransactions",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListTransactionsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListTransactionsResponse>::FromError(std::move(rpc.status));
   }
   ListTransactionsResponse out;
   out.transactions.reserve(static_cast<std::size_t>(rpc.value->transactions_size()));
@@ -1319,6 +1411,71 @@ AnalysisJobRecord analysis_job_from_proto(const libghidra::AnalysisJobRecord& pr
 
 }  // namespace
 
+StatusOr<JavaSessionInfo> HttpClient::CreateJavaSession() {
+  libghidra::CreateJavaSessionRequest request;
+  auto rpc = impl_->call_rpc<libghidra::CreateJavaSessionRequest, libghidra::CreateJavaSessionResponse>(
+      "libghidra.JavaService/CreateJavaSession", request);
+  if (!rpc.ok()) return StatusOr<JavaSessionInfo>::FromError(rpc.status);
+  return StatusOr<JavaSessionInfo>::FromValue(java_wire::session(rpc.value->session()));
+}
+
+StatusOr<JavaSessionInfo> HttpClient::ResetJavaSession(const std::string& session_id) {
+  libghidra::ResetJavaSessionRequest request;
+  request.set_session_id(session_id);
+  auto rpc = impl_->call_rpc<libghidra::ResetJavaSessionRequest, libghidra::ResetJavaSessionResponse>(
+      "libghidra.JavaService/ResetJavaSession", request);
+  if (!rpc.ok()) return StatusOr<JavaSessionInfo>::FromError(rpc.status);
+  return StatusOr<JavaSessionInfo>::FromValue(java_wire::session(rpc.value->session()));
+}
+
+StatusOr<CloseJavaSessionResponse> HttpClient::CloseJavaSession(const std::string& session_id) {
+  libghidra::CloseJavaSessionRequest request;
+  request.set_session_id(session_id);
+  auto rpc = impl_->call_rpc<libghidra::CloseJavaSessionRequest, libghidra::CloseJavaSessionResponse>(
+      "libghidra.JavaService/CloseJavaSession", request);
+  if (!rpc.ok()) return StatusOr<CloseJavaSessionResponse>::FromError(rpc.status);
+  return StatusOr<CloseJavaSessionResponse>::FromValue(CloseJavaSessionResponse{rpc.value->closed()});
+}
+
+StatusOr<std::vector<JavaSessionInfo>> HttpClient::ListJavaSessions() {
+  auto rpc = impl_->call_rpc<libghidra::ListJavaSessionsRequest, libghidra::ListJavaSessionsResponse>(
+      "libghidra.JavaService/ListJavaSessions", {});
+  if (!rpc.ok()) return StatusOr<std::vector<JavaSessionInfo>>::FromError(rpc.status);
+  std::vector<JavaSessionInfo> out;
+  for (const auto& item : rpc.value->sessions()) out.push_back(java_wire::session(item));
+  return StatusOr<std::vector<JavaSessionInfo>>::FromValue(std::move(out));
+}
+
+StatusOr<JavaExecutionReport> HttpClient::ExecuteJava(const JavaExecutionRequest& spec) {
+  try {
+    libghidra::JavaExecutionRequest request;
+    if (const auto* snippet = std::get_if<JavaSnippet>(&spec.input)) {
+      request.mutable_snippet()->set_source(snippet->source);
+    } else {
+      const auto& source = std::get<JavaScriptSource>(spec.input);
+      auto* script = request.mutable_script();
+      script->set_entry_class(source.entry_class);
+      for (const auto& file : source.files) {
+        auto* item = script->add_files(); item->set_name(file.name); item->set_source(file.source);
+      }
+    }
+    request.set_session_id(spec.session_id);
+    request.set_transaction_mode(static_cast<libghidra::JavaTransactionMode>(spec.transaction_mode));
+    request.set_timeout_ms(spec.timeout_ms);
+    for (const auto& arg : spec.script_args) request.add_script_args(arg);
+    for (const auto& [key, value] : spec.arguments)
+      java_wire::encode(value, &(*request.mutable_arguments())[key]);
+    if (request.ByteSizeLong() > 8 * 1024 * 1024)
+      return StatusOr<JavaExecutionReport>::FromError(error_codes::kInvalidArgument, "Java request exceeds 8 MiB");
+    auto rpc = impl_->call_rpc<libghidra::JavaExecutionRequest, libghidra::JavaExecutionReport>(
+        "libghidra.JavaService/ExecuteJava", request);
+    if (!rpc.ok()) return StatusOr<JavaExecutionReport>::FromError(rpc.status);
+    return StatusOr<JavaExecutionReport>::FromValue(java_wire::report(*rpc.value));
+  } catch (const std::exception& error) {
+    return StatusOr<JavaExecutionReport>::FromError(error_codes::kInvalidArgument, error.what());
+  }
+}
+
 StatusOr<StartAnalysisResponse> HttpClient::StartAnalysis(const std::string& mode) {
   libghidra::StartAnalysisRequest rpc_request;
   rpc_request.set_mode(mode);
@@ -1327,7 +1484,7 @@ StatusOr<StartAnalysisResponse> HttpClient::StartAnalysis(const std::string& mod
       "libghidra.AnalysisService/StartAnalysis",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<StartAnalysisResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<StartAnalysisResponse>::FromError(std::move(rpc.status));
   }
   StartAnalysisResponse out;
   out.job = analysis_job_from_proto(rpc.value->job());
@@ -1341,7 +1498,7 @@ StatusOr<ListAnalysisJobsResponse> HttpClient::ListAnalysisJobs() {
       "libghidra.AnalysisService/ListAnalysisJobs",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListAnalysisJobsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListAnalysisJobsResponse>::FromError(std::move(rpc.status));
   }
   ListAnalysisJobsResponse out;
   out.jobs.reserve(static_cast<std::size_t>(rpc.value->jobs_size()));
@@ -1359,7 +1516,7 @@ StatusOr<CancelAnalysisResponse> HttpClient::CancelAnalysis(std::uint64_t job_id
       "libghidra.AnalysisService/CancelAnalysis",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CancelAnalysisResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CancelAnalysisResponse>::FromError(std::move(rpc.status));
   }
   CancelAnalysisResponse out;
   out.cancelled = rpc.value->cancelled();
@@ -1373,7 +1530,7 @@ StatusOr<ClearPerfBenchmarksResponse> HttpClient::ClearPerfBenchmarks() {
       "libghidra.SessionService/ClearPerfBenchmarks",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ClearPerfBenchmarksResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ClearPerfBenchmarksResponse>::FromError(std::move(rpc.status));
   }
   ClearPerfBenchmarksResponse out;
   out.cleared = rpc.value->cleared();
@@ -1389,7 +1546,7 @@ StatusOr<ReadBytesResponse> HttpClient::ReadBytes(std::uint64_t address, std::ui
       "libghidra.MemoryService/ReadBytes",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ReadBytesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ReadBytesResponse>::FromError(std::move(rpc.status));
   }
   ReadBytesResponse out;
   out.data.assign(rpc.value->data().begin(), rpc.value->data().end());
@@ -1407,7 +1564,7 @@ StatusOr<WriteBytesResponse> HttpClient::WriteBytes(std::uint64_t address,
       "libghidra.MemoryService/WriteBytes",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<WriteBytesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<WriteBytesResponse>::FromError(std::move(rpc.status));
   }
   WriteBytesResponse out;
   out.bytes_written = rpc.value->bytes_written();
@@ -1430,7 +1587,7 @@ StatusOr<PatchBytesBatchResponse> HttpClient::PatchBytesBatch(
       "libghidra.MemoryService/PatchBytesBatch",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<PatchBytesBatchResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<PatchBytesBatchResponse>::FromError(std::move(rpc.status));
   }
   PatchBytesBatchResponse out;
   out.patch_count = rpc.value->patch_count();
@@ -1438,16 +1595,34 @@ StatusOr<PatchBytesBatchResponse> HttpClient::PatchBytesBatch(
   return StatusOr<PatchBytesBatchResponse>::FromValue(out);
 }
 
-StatusOr<ListMemoryBlocksResponse> HttpClient::ListMemoryBlocks(int limit, int offset) {
+StatusOr<ListMemoryBlocksResponse> HttpClient::ListMemoryBlocks(int limit, int offset,
+    std::optional<MemoryBlockLookup> lookup) {
+  if (lookup) {
+    if (lookup->address_space && lookup->address_space->empty())
+      return StatusOr<ListMemoryBlocksResponse>::FromError("invalid_argument", "empty address_space");
+    auto caps = GetCapabilities();
+    if (!caps.ok()) return StatusOr<ListMemoryBlocksResponse>::FromError(std::move(caps.status));
+    auto feature = std::find_if(caps.value->begin(), caps.value->end(), [](const Capability& c) {
+      return c.id == "memory.block_lookup.v1";
+    });
+    if (feature == caps.value->end() || feature->status != "ready")
+      return StatusOr<ListMemoryBlocksResponse>::FromError(
+          feature != caps.value->end() && feature->status == "degraded" ? "not_loaded" : "not_supported",
+          "memory.block_lookup.v1 is not ready; filtered reads never fall back to catalog scans");
+  }
   libghidra::ListMemoryBlocksRequest rpc_request;
   rpc_request.mutable_page()->set_limit(limit > 0 ? static_cast<std::uint32_t>(limit) : 0);
   rpc_request.mutable_page()->set_offset(offset > 0 ? static_cast<std::uint32_t>(offset) : 0);
+  if (lookup) {
+    rpc_request.set_contains_address(lookup->contains_address);
+    if (lookup->address_space) rpc_request.set_address_space(*lookup->address_space);
+  }
   auto rpc = impl_->call_rpc<libghidra::ListMemoryBlocksRequest,
                              libghidra::ListMemoryBlocksResponse>(
       "libghidra.MemoryService/ListMemoryBlocks",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListMemoryBlocksResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListMemoryBlocksResponse>::FromError(std::move(rpc.status));
   }
   ListMemoryBlocksResponse out;
   out.blocks.reserve(static_cast<std::size_t>(rpc.value->blocks_size()));
@@ -1464,6 +1639,7 @@ StatusOr<ListMemoryBlocksResponse> HttpClient::ListMemoryBlocks(int limit, int o
     rec.is_initialized = row.is_initialized();
     rec.source_name = row.source_name();
     rec.comment = row.comment();
+    if (row.has_address_space()) rec.address_space = from_proto_address_space(row.address_space());
     out.blocks.push_back(std::move(rec));
   }
   return StatusOr<ListMemoryBlocksResponse>::FromValue(std::move(out));
@@ -1482,6 +1658,7 @@ void copy_block_record(const libghidra::MemoryBlockRecord& row, MemoryBlockRecor
   rec.is_initialized = row.is_initialized();
   rec.source_name = row.source_name();
   rec.comment = row.comment();
+  if (row.has_address_space()) rec.address_space = from_proto_address_space(row.address_space());
 }
 }  // namespace
 
@@ -1500,7 +1677,7 @@ StatusOr<CreateMemoryBlockResponse> HttpClient::CreateMemoryBlock(
                              libghidra::CreateMemoryBlockResponse>(
       "libghidra.MemoryService/CreateMemoryBlock", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CreateMemoryBlockResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CreateMemoryBlockResponse>::FromError(std::move(rpc.status));
   }
   CreateMemoryBlockResponse out;
   out.created = rpc.value->created();
@@ -1517,7 +1694,7 @@ StatusOr<RemoveMemoryBlockResponse> HttpClient::RemoveMemoryBlock(std::uint64_t 
                              libghidra::RemoveMemoryBlockResponse>(
       "libghidra.MemoryService/RemoveMemoryBlock", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RemoveMemoryBlockResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RemoveMemoryBlockResponse>::FromError(std::move(rpc.status));
   }
   RemoveMemoryBlockResponse out;
   out.removed = rpc.value->removed();
@@ -1533,7 +1710,7 @@ StatusOr<MoveMemoryBlockResponse> HttpClient::MoveMemoryBlock(
                              libghidra::MoveMemoryBlockResponse>(
       "libghidra.MemoryService/MoveMemoryBlock", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<MoveMemoryBlockResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<MoveMemoryBlockResponse>::FromError(std::move(rpc.status));
   }
   MoveMemoryBlockResponse out;
   out.moved = rpc.value->moved();
@@ -1568,8 +1745,7 @@ StatusOr<SetMemoryBlockAttributesResponse> HttpClient::SetMemoryBlockAttributes(
                              libghidra::SetMemoryBlockAttributesResponse>(
       "libghidra.MemoryService/SetMemoryBlockAttributes", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetMemoryBlockAttributesResponse>::FromError(rpc.status.code,
-                                                                 rpc.status.message);
+    return StatusOr<SetMemoryBlockAttributesResponse>::FromError(std::move(rpc.status));
   }
   SetMemoryBlockAttributesResponse out;
   out.updated = rpc.value->updated();
@@ -1586,7 +1762,7 @@ StatusOr<GetFunctionResponse> HttpClient::GetFunction(std::uint64_t address) {
       "libghidra.FunctionsService/GetFunction",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<GetFunctionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<GetFunctionResponse>::FromError(std::move(rpc.status));
   }
   GetFunctionResponse out;
   if (rpc.value->has_function()) {
@@ -1621,7 +1797,7 @@ StatusOr<ListFunctionsResponse> HttpClient::ListFunctions(std::uint64_t range_st
       "libghidra.FunctionsService/ListFunctions",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListFunctionsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListFunctionsResponse>::FromError(std::move(rpc.status));
   }
   ListFunctionsResponse out;
   out.functions.reserve(static_cast<std::size_t>(rpc.value->functions_size()));
@@ -1644,7 +1820,7 @@ StatusOr<ListFunctionsResponse> HttpClient::ListLeafFunctions(std::uint64_t rang
       "libghidra.FunctionsService/ListLeafFunctions",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListFunctionsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListFunctionsResponse>::FromError(std::move(rpc.status));
   }
   ListFunctionsResponse out;
   out.functions.reserve(static_cast<std::size_t>(rpc.value->functions_size()));
@@ -1666,7 +1842,7 @@ StatusOr<CreateFunctionResponse> HttpClient::CreateFunction(
       "libghidra.FunctionsService/CreateFunction",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CreateFunctionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CreateFunctionResponse>::FromError(std::move(rpc.status));
   }
   CreateFunctionResponse out;
   out.created = rpc.value->created();
@@ -1677,21 +1853,113 @@ StatusOr<CreateFunctionResponse> HttpClient::CreateFunction(
 }
 
 StatusOr<RenameFunctionResponse> HttpClient::RenameFunction(std::uint64_t address,
-                                                            const std::string& new_name) {
+                                                            const std::string& new_name,
+    const std::optional<ExpectedProgramContext>& expected_context) {
   libghidra::RenameFunctionRequest rpc_request;
   rpc_request.set_address(address);
   rpc_request.set_new_name(new_name);
+  if (expected_context) {
+    auto* context = rpc_request.mutable_expected_context();
+    context->set_binding_id(expected_context->binding_id);
+    if (expected_context->modification_number)
+      context->set_modification_number(*expected_context->modification_number);
+  }
   auto rpc = impl_->call_rpc<libghidra::RenameFunctionRequest,
                              libghidra::RenameFunctionResponse>(
       "libghidra.FunctionsService/RenameFunction",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RenameFunctionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RenameFunctionResponse>::FromError(std::move(rpc.status));
   }
   RenameFunctionResponse out;
   out.renamed = rpc.value->renamed();
   out.name = rpc.value->name();
+  if (rpc.value->has_receipt()) {
+    const auto& row = rpc.value->receipt();
+    FunctionMutationReceipt receipt;
+    receipt.effect_context.binding_id = row.effect_context().binding_id();
+    if (row.effect_context().has_modification_number())
+      receipt.effect_context.modification_number = row.effect_context().modification_number();
+    receipt.subject_symbol_id = row.subject_symbol_id();
+    receipt.entry_address = row.entry_address();
+    receipt.address_space_name = row.address_space_name();
+    out.receipt = std::move(receipt);
+  }
   return StatusOr<RenameFunctionResponse>::FromValue(std::move(out));
+}
+
+StatusOr<FunctionFactsReport> HttpClient::GetFunctionFacts(const GetFunctionFactsRequest& request) {
+  auto encoded=annotation_wire::request(request);
+  if(!encoded.ok())return StatusOr<FunctionFactsReport>::FromError(std::move(encoded.status));
+  auto caps=GetCapabilities();
+  if(!caps.ok())return StatusOr<FunctionFactsReport>::FromError(std::move(caps.status));
+  const Capability* found=nullptr;
+  for(const auto& cap:*caps.value)if(cap.id==kFunctionFactsCapability) {
+    if(found)return StatusOr<FunctionFactsReport>::FromError(error_codes::kNotSupported,"ambiguous annotation capability");
+    found=&cap;
+  }
+  if(found && found->status=="degraded")return StatusOr<FunctionFactsReport>::FromError(error_codes::kAccessConflict,"annotation profile temporarily unqualified");
+  if(!found || found->status!="ready")return StatusOr<FunctionFactsReport>::FromError(error_codes::kNotSupported,"positive annotation capability required");
+  auto rpc=impl_->call_rpc<libghidra::GetFunctionFactsRequest,libghidra::FunctionFactsReport>("libghidra.FunctionsService/GetFunctionFacts",*encoded.value);
+  if(!rpc.ok())return StatusOr<FunctionFactsReport>::FromError(std::move(rpc.status));
+  auto decoded=annotation_wire::report(*rpc.value);
+  if(!decoded.ok())return decoded;
+  auto status=annotation_wire::valid(*decoded.value,request);
+  if(!status.ok())return StatusOr<FunctionFactsReport>::FromError(std::move(status));
+  return decoded;
+}
+
+StatusOr<NoReturnMutationReport> HttpClient::SetFunctionNoReturn(const SetFunctionNoReturnRequest& request) {
+  auto encoded=annotation_wire::request(request);
+  if(!encoded.ok())return StatusOr<NoReturnMutationReport>::FromError(std::move(encoded.status));
+  auto caps=GetCapabilities();
+  if(!caps.ok())return StatusOr<NoReturnMutationReport>::FromError(std::move(caps.status));
+  const Capability* found=nullptr;
+  for(const auto& cap:*caps.value)if(cap.id==kFunctionNoReturnCapability) {
+    if(found)return StatusOr<NoReturnMutationReport>::FromError(error_codes::kNotSupported,"ambiguous annotation capability");
+    found=&cap;
+  }
+  if(found && found->status=="degraded")return StatusOr<NoReturnMutationReport>::FromError(error_codes::kAccessConflict,"annotation profile temporarily unqualified");
+  if(!found || found->status!="ready")return StatusOr<NoReturnMutationReport>::FromError(error_codes::kNotSupported,"positive annotation capability required");
+  auto rpc=impl_->call_rpc<libghidra::SetFunctionNoReturnRequest,libghidra::NoReturnMutationReport>("libghidra.FunctionsService/SetFunctionNoReturn",*encoded.value);
+  if(!rpc.ok())return StatusOr<NoReturnMutationReport>::FromError(std::move(rpc.status));
+  auto decoded=annotation_wire::report(*rpc.value);
+  if(!decoded.ok())return decoded;
+  auto status=annotation_wire::valid(*decoded.value,&request);
+  if(!status.ok())return StatusOr<NoReturnMutationReport>::FromError(std::move(status));
+  return decoded;
+}
+
+StatusOr<FunctionDeletionReport> HttpClient::DeleteFunctionDefinition(
+    const DeleteFunctionDefinitionRequest& request) {
+  auto encoded = deletion_wire::request(request);
+  if (!encoded.ok()) return StatusOr<FunctionDeletionReport>::FromError(std::move(encoded.status));
+  auto capabilities = GetCapabilities();
+  if (!capabilities.ok()) return StatusOr<FunctionDeletionReport>::FromError(std::move(capabilities.status));
+  const Capability* feature = nullptr;
+  for (const auto& cap : *capabilities.value) {
+    if (cap.id != kSingleFunctionDeletionCapability) continue;
+    if (feature) return StatusOr<FunctionDeletionReport>::FromError(error_codes::kNotSupported,
+        "ambiguous single-deletion capability");
+    feature = &cap;
+  }
+  if (feature && feature->status == "degraded") {
+    auto current = GetRevision();
+    if (!current.ok()) return StatusOr<FunctionDeletionReport>::FromError(std::move(current.status));
+    return StatusOr<FunctionDeletionReport>::FromError(error_codes::kAccessConflict,
+        "deletion profile is temporarily unqualified");
+  }
+  if (!feature || feature->status != "ready")
+    return StatusOr<FunctionDeletionReport>::FromError(error_codes::kNotSupported,
+        "positive single-deletion capability is required");
+  auto rpc = impl_->call_rpc<libghidra::DeleteFunctionDefinitionRequest, libghidra::FunctionDeletionReport>(
+      "libghidra.FunctionsService/DeleteFunctionDefinition", *encoded.value);
+  if (!rpc.ok()) return StatusOr<FunctionDeletionReport>::FromError(std::move(rpc.status));
+  auto decoded = deletion_wire::report(*rpc.value);
+  if (!decoded.ok()) return decoded;
+  auto valid = deletion_wire::validate_success(*decoded.value, &request);
+  if (!valid.ok()) return StatusOr<FunctionDeletionReport>::FromError(std::move(valid));
+  return decoded;
 }
 
 StatusOr<ListBasicBlocksResponse> HttpClient::ListBasicBlocks(std::uint64_t range_start,
@@ -1708,7 +1976,7 @@ StatusOr<ListBasicBlocksResponse> HttpClient::ListBasicBlocks(std::uint64_t rang
       "libghidra.FunctionsService/ListBasicBlocks",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListBasicBlocksResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListBasicBlocksResponse>::FromError(std::move(rpc.status));
   }
   ListBasicBlocksResponse out;
   out.blocks.reserve(static_cast<std::size_t>(rpc.value->blocks_size()));
@@ -1738,7 +2006,7 @@ StatusOr<ListCFGEdgesResponse> HttpClient::ListCFGEdges(std::uint64_t range_star
       "libghidra.FunctionsService/ListCFGEdges",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListCFGEdgesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListCFGEdgesResponse>::FromError(std::move(rpc.status));
   }
   ListCFGEdgesResponse out;
   out.edges.reserve(static_cast<std::size_t>(rpc.value->edges_size()));
@@ -1767,7 +2035,7 @@ StatusOr<ListSwitchTablesResponse> HttpClient::ListSwitchTables(std::uint64_t ra
       "libghidra.FunctionsService/ListSwitchTables",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListSwitchTablesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListSwitchTablesResponse>::FromError(std::move(rpc.status));
   }
   ListSwitchTablesResponse out;
   out.switch_tables.reserve(static_cast<std::size_t>(rpc.value->switch_tables_size()));
@@ -1803,7 +2071,7 @@ StatusOr<ListDominatorsResponse> HttpClient::ListDominators(std::uint64_t range_
       "libghidra.FunctionsService/ListDominators",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListDominatorsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListDominatorsResponse>::FromError(std::move(rpc.status));
   }
   ListDominatorsResponse out;
   out.dominators.reserve(static_cast<std::size_t>(rpc.value->dominators_size()));
@@ -1833,7 +2101,7 @@ StatusOr<ListPostDominatorsResponse> HttpClient::ListPostDominators(std::uint64_
       "libghidra.FunctionsService/ListPostDominators",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListPostDominatorsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListPostDominatorsResponse>::FromError(std::move(rpc.status));
   }
   ListPostDominatorsResponse out;
   out.post_dominators.reserve(static_cast<std::size_t>(rpc.value->post_dominators_size()));
@@ -1863,7 +2131,7 @@ StatusOr<ListLoopsResponse> HttpClient::ListLoops(std::uint64_t range_start,
       "libghidra.FunctionsService/ListLoops",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListLoopsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListLoopsResponse>::FromError(std::move(rpc.status));
   }
   ListLoopsResponse out;
   out.loops.reserve(static_cast<std::size_t>(rpc.value->loops_size()));
@@ -1894,7 +2162,7 @@ StatusOr<ListFunctionFramesResponse> HttpClient::ListFunctionFrames(std::uint64_
       "libghidra.FunctionsService/ListFunctionFrames",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListFunctionFramesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListFunctionFramesResponse>::FromError(std::move(rpc.status));
   }
   ListFunctionFramesResponse out;
   out.frames.reserve(static_cast<std::size_t>(rpc.value->frames_size()));
@@ -1934,7 +2202,7 @@ StatusOr<ListFunctionTagsResponse> HttpClient::ListFunctionTags() {
                              libghidra::ListFunctionTagsResponse>(
       "libghidra.FunctionsService/ListFunctionTags", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListFunctionTagsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListFunctionTagsResponse>::FromError(std::move(rpc.status));
   }
   ListFunctionTagsResponse out;
   out.tags.reserve(static_cast<std::size_t>(rpc.value->tags_size()));
@@ -1956,7 +2224,7 @@ StatusOr<CreateFunctionTagResponse> HttpClient::CreateFunctionTag(
                              libghidra::CreateFunctionTagResponse>(
       "libghidra.FunctionsService/CreateFunctionTag", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CreateFunctionTagResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CreateFunctionTagResponse>::FromError(std::move(rpc.status));
   }
   CreateFunctionTagResponse out;
   out.created = rpc.value->created();
@@ -1970,7 +2238,7 @@ StatusOr<DeleteFunctionTagResponse> HttpClient::DeleteFunctionTag(const std::str
                              libghidra::DeleteFunctionTagResponse>(
       "libghidra.FunctionsService/DeleteFunctionTag", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteFunctionTagResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteFunctionTagResponse>::FromError(std::move(rpc.status));
   }
   DeleteFunctionTagResponse out;
   out.deleted = rpc.value->deleted();
@@ -1985,8 +2253,7 @@ StatusOr<ListFunctionTagMappingsResponse> HttpClient::ListFunctionTagMappings(
                              libghidra::ListFunctionTagMappingsResponse>(
       "libghidra.FunctionsService/ListFunctionTagMappings", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListFunctionTagMappingsResponse>::FromError(rpc.status.code,
-                                                                 rpc.status.message);
+    return StatusOr<ListFunctionTagMappingsResponse>::FromError(std::move(rpc.status));
   }
   ListFunctionTagMappingsResponse out;
   out.mappings.reserve(static_cast<std::size_t>(rpc.value->mappings_size()));
@@ -2008,7 +2275,7 @@ StatusOr<TagFunctionResponse> HttpClient::TagFunction(std::uint64_t function_ent
                              libghidra::TagFunctionResponse>(
       "libghidra.FunctionsService/TagFunction", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<TagFunctionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<TagFunctionResponse>::FromError(std::move(rpc.status));
   }
   TagFunctionResponse out;
   out.updated = rpc.value->updated();
@@ -2024,7 +2291,7 @@ StatusOr<UntagFunctionResponse> HttpClient::UntagFunction(std::uint64_t function
                              libghidra::UntagFunctionResponse>(
       "libghidra.FunctionsService/UntagFunction", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<UntagFunctionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<UntagFunctionResponse>::FromError(std::move(rpc.status));
   }
   UntagFunctionResponse out;
   out.updated = rpc.value->updated();
@@ -2038,7 +2305,7 @@ StatusOr<GetSymbolResponse> HttpClient::GetSymbol(std::uint64_t address) {
       "libghidra.SymbolsService/GetSymbol",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<GetSymbolResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<GetSymbolResponse>::FromError(std::move(rpc.status));
   }
   GetSymbolResponse out;
   if (rpc.value->has_symbol()) {
@@ -2060,7 +2327,7 @@ StatusOr<ListSymbolsResponse> HttpClient::ListSymbols(std::uint64_t range_start,
       "libghidra.SymbolsService/ListSymbols",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListSymbolsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListSymbolsResponse>::FromError(std::move(rpc.status));
   }
   ListSymbolsResponse out;
   out.symbols.reserve(static_cast<std::size_t>(rpc.value->symbols_size()));
@@ -2079,7 +2346,7 @@ StatusOr<CreateLabelResponse> HttpClient::CreateLabel(std::uint64_t address,
       "libghidra.SymbolsService/CreateLabel",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CreateLabelResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CreateLabelResponse>::FromError(std::move(rpc.status));
   }
   CreateLabelResponse out;
   out.created = rpc.value->created();
@@ -2102,7 +2369,7 @@ StatusOr<RenameSymbolResponse> HttpClient::RenameSymbol(
       "libghidra.SymbolsService/RenameSymbol",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RenameSymbolResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RenameSymbolResponse>::FromError(std::move(rpc.status));
   }
   RenameSymbolResponse out;
   out.renamed = rpc.value->renamed();
@@ -2119,7 +2386,7 @@ StatusOr<DeleteSymbolResponse> HttpClient::DeleteSymbol(std::uint64_t address,
       "libghidra.SymbolsService/DeleteSymbol",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteSymbolResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteSymbolResponse>::FromError(std::move(rpc.status));
   }
   DeleteSymbolResponse out;
   out.deleted = rpc.value->deleted();
@@ -2140,7 +2407,7 @@ StatusOr<ListXrefsResponse> HttpClient::ListXrefs(std::uint64_t range_start,
       "libghidra.XrefsService/ListXrefs",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListXrefsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListXrefsResponse>::FromError(std::move(rpc.status));
   }
   ListXrefsResponse out;
   out.xrefs.reserve(static_cast<std::size_t>(rpc.value->xrefs_size()));
@@ -2164,7 +2431,7 @@ StatusOr<ListXrefsResponse> HttpClient::ListXrefsTo(std::uint64_t to_address,
       "libghidra.XrefsService/ListXrefs",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListXrefsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListXrefsResponse>::FromError(std::move(rpc.status));
   }
   ListXrefsResponse out;
   out.xrefs.reserve(static_cast<std::size_t>(rpc.value->xrefs_size()));
@@ -2189,7 +2456,7 @@ StatusOr<ListXrefsResponse> HttpClient::ListXrefsToExternal(std::uint64_t extern
       "libghidra.XrefsService/ListXrefs",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListXrefsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListXrefsResponse>::FromError(std::move(rpc.status));
   }
   ListXrefsResponse out;
   out.xrefs.reserve(static_cast<std::size_t>(rpc.value->xrefs_size()));
@@ -2214,7 +2481,7 @@ StatusOr<ListXrefsResponse> HttpClient::ListXrefsFromFunction(
       "libghidra.XrefsService/ListXrefs",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListXrefsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListXrefsResponse>::FromError(std::move(rpc.status));
   }
   ListXrefsResponse out;
   out.xrefs.reserve(static_cast<std::size_t>(rpc.value->xrefs_size()));
@@ -2239,7 +2506,7 @@ StatusOr<ListXrefsResponse> HttpClient::ListXrefsToFunction(
       "libghidra.XrefsService/ListXrefs",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListXrefsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListXrefsResponse>::FromError(std::move(rpc.status));
   }
   ListXrefsResponse out;
   out.xrefs.reserve(static_cast<std::size_t>(rpc.value->xrefs_size()));
@@ -2256,7 +2523,7 @@ StatusOr<GetTypeResponse> HttpClient::GetType(const std::string& path_value) {
       "libghidra.TypesService/GetType",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<GetTypeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<GetTypeResponse>::FromError(std::move(rpc.status));
   }
   GetTypeResponse out;
   if (rpc.value->has_type()) {
@@ -2276,7 +2543,7 @@ StatusOr<ListTypesResponse> HttpClient::ListTypes(const std::string& query,
       "libghidra.TypesService/ListTypes",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListTypesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListTypesResponse>::FromError(std::move(rpc.status));
   }
   ListTypesResponse out;
   out.types.reserve(static_cast<std::size_t>(rpc.value->types_size()));
@@ -2298,7 +2565,7 @@ StatusOr<ListTypeAliasesResponse> HttpClient::ListTypeAliases(const std::string&
           "libghidra.TypesService/ListTypeAliases",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListTypeAliasesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListTypeAliasesResponse>::FromError(std::move(rpc.status));
   }
   ListTypeAliasesResponse out;
   out.aliases.reserve(static_cast<std::size_t>(rpc.value->aliases_size()));
@@ -2320,7 +2587,7 @@ StatusOr<ListTypeUnionsResponse> HttpClient::ListTypeUnions(const std::string& q
           "libghidra.TypesService/ListTypeUnions",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListTypeUnionsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListTypeUnionsResponse>::FromError(std::move(rpc.status));
   }
   ListTypeUnionsResponse out;
   out.unions.reserve(static_cast<std::size_t>(rpc.value->unions_size()));
@@ -2342,7 +2609,7 @@ StatusOr<ListTypeEnumsResponse> HttpClient::ListTypeEnums(const std::string& que
           "libghidra.TypesService/ListTypeEnums",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListTypeEnumsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListTypeEnumsResponse>::FromError(std::move(rpc.status));
   }
   ListTypeEnumsResponse out;
   out.enums.reserve(static_cast<std::size_t>(rpc.value->enums_size()));
@@ -2366,7 +2633,7 @@ StatusOr<ListTypeEnumMembersResponse> HttpClient::ListTypeEnumMembers(
                      "libghidra.TypesService/ListTypeEnumMembers",
                      rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListTypeEnumMembersResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListTypeEnumMembersResponse>::FromError(std::move(rpc.status));
   }
   ListTypeEnumMembersResponse out;
   out.members.reserve(static_cast<std::size_t>(rpc.value->members_size()));
@@ -2388,7 +2655,7 @@ StatusOr<ListTypeMembersResponse> HttpClient::ListTypeMembers(const std::string&
           "libghidra.TypesService/ListTypeMembers",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListTypeMembersResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListTypeMembersResponse>::FromError(std::move(rpc.status));
   }
   ListTypeMembersResponse out;
   out.members.reserve(static_cast<std::size_t>(rpc.value->members_size()));
@@ -2406,7 +2673,7 @@ StatusOr<GetFunctionSignatureResponse> HttpClient::GetFunctionSignature(std::uin
       "libghidra.TypesService/GetFunctionSignature",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<GetFunctionSignatureResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<GetFunctionSignatureResponse>::FromError(std::move(rpc.status));
   }
   GetFunctionSignatureResponse out;
   if (rpc.value->has_signature()) {
@@ -2431,7 +2698,7 @@ StatusOr<ListFunctionSignaturesResponse> HttpClient::ListFunctionSignatures(
           "libghidra.TypesService/ListFunctionSignatures",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListFunctionSignaturesResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListFunctionSignaturesResponse>::FromError(std::move(rpc.status));
   }
   ListFunctionSignaturesResponse out;
   out.signatures.reserve(static_cast<std::size_t>(rpc.value->signatures_size()));
@@ -2452,7 +2719,7 @@ StatusOr<SetFunctionSignatureResponse> HttpClient::SetFunctionSignature(
       "libghidra.TypesService/SetFunctionSignature",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetFunctionSignatureResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetFunctionSignatureResponse>::FromError(std::move(rpc.status));
   }
   SetFunctionSignatureResponse out;
   out.updated = rpc.value->updated();
@@ -2474,7 +2741,7 @@ StatusOr<RenameFunctionParameterResponse> HttpClient::RenameFunctionParameter(
       "libghidra.TypesService/RenameFunctionParameter",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RenameFunctionParameterResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RenameFunctionParameterResponse>::FromError(std::move(rpc.status));
   }
   RenameFunctionParameterResponse out;
   out.updated = rpc.value->updated();
@@ -2495,7 +2762,7 @@ StatusOr<SetFunctionParameterTypeResponse> HttpClient::SetFunctionParameterType(
       "libghidra.TypesService/SetFunctionParameterType",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetFunctionParameterTypeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetFunctionParameterTypeResponse>::FromError(std::move(rpc.status));
   }
   SetFunctionParameterTypeResponse out;
   out.updated = rpc.value->updated();
@@ -2516,7 +2783,7 @@ StatusOr<RenameFunctionLocalResponse> HttpClient::RenameFunctionLocal(
       "libghidra.TypesService/RenameFunctionLocal",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RenameFunctionLocalResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RenameFunctionLocalResponse>::FromError(std::move(rpc.status));
   }
   RenameFunctionLocalResponse out;
   out.updated = rpc.value->updated();
@@ -2538,7 +2805,7 @@ StatusOr<SetFunctionLocalTypeResponse> HttpClient::SetFunctionLocalType(
       "libghidra.TypesService/SetFunctionLocalType",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetFunctionLocalTypeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetFunctionLocalTypeResponse>::FromError(std::move(rpc.status));
   }
   SetFunctionLocalTypeResponse out;
   out.updated = rpc.value->updated();
@@ -2557,7 +2824,7 @@ StatusOr<ApplyDataTypeResponse> HttpClient::ApplyDataType(std::uint64_t address,
           "libghidra.TypesService/ApplyDataType",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ApplyDataTypeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ApplyDataTypeResponse>::FromError(std::move(rpc.status));
   }
   ApplyDataTypeResponse out;
   out.updated = rpc.value->updated();
@@ -2576,7 +2843,7 @@ StatusOr<CreateTypeResponse> HttpClient::CreateType(const std::string& name,
       "libghidra.TypesService/CreateType",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CreateTypeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CreateTypeResponse>::FromError(std::move(rpc.status));
   }
   CreateTypeResponse out;
   out.updated = rpc.value->updated();
@@ -2590,7 +2857,7 @@ StatusOr<DeleteTypeResponse> HttpClient::DeleteType(const std::string& type_id_o
       "libghidra.TypesService/DeleteType",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteTypeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteTypeResponse>::FromError(std::move(rpc.status));
   }
   DeleteTypeResponse out;
   out.deleted = rpc.value->deleted();
@@ -2606,7 +2873,7 @@ StatusOr<RenameTypeResponse> HttpClient::RenameType(const std::string& type_id_o
       "libghidra.TypesService/RenameType",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RenameTypeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RenameTypeResponse>::FromError(std::move(rpc.status));
   }
   RenameTypeResponse out;
   out.updated = rpc.value->updated();
@@ -2624,7 +2891,7 @@ StatusOr<CreateTypeAliasResponse> HttpClient::CreateTypeAlias(const std::string&
           "libghidra.TypesService/CreateTypeAlias",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CreateTypeAliasResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CreateTypeAliasResponse>::FromError(std::move(rpc.status));
   }
   CreateTypeAliasResponse out;
   out.updated = rpc.value->updated();
@@ -2639,7 +2906,7 @@ StatusOr<DeleteTypeAliasResponse> HttpClient::DeleteTypeAlias(const std::string&
           "libghidra.TypesService/DeleteTypeAlias",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteTypeAliasResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteTypeAliasResponse>::FromError(std::move(rpc.status));
   }
   DeleteTypeAliasResponse out;
   out.deleted = rpc.value->deleted();
@@ -2657,7 +2924,7 @@ StatusOr<SetTypeAliasTargetResponse> HttpClient::SetTypeAliasTarget(
       "libghidra.TypesService/SetTypeAliasTarget",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetTypeAliasTargetResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetTypeAliasTargetResponse>::FromError(std::move(rpc.status));
   }
   SetTypeAliasTargetResponse out;
   out.updated = rpc.value->updated();
@@ -2675,7 +2942,7 @@ StatusOr<CreateTypeEnumResponse> HttpClient::CreateTypeEnum(const std::string& n
       "libghidra.TypesService/CreateTypeEnum",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<CreateTypeEnumResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<CreateTypeEnumResponse>::FromError(std::move(rpc.status));
   }
   CreateTypeEnumResponse out;
   out.updated = rpc.value->updated();
@@ -2690,7 +2957,7 @@ StatusOr<DeleteTypeEnumResponse> HttpClient::DeleteTypeEnum(const std::string& t
           "libghidra.TypesService/DeleteTypeEnum",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteTypeEnumResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteTypeEnumResponse>::FromError(std::move(rpc.status));
   }
   DeleteTypeEnumResponse out;
   out.deleted = rpc.value->deleted();
@@ -2709,7 +2976,7 @@ StatusOr<AddTypeEnumMemberResponse> HttpClient::AddTypeEnumMember(const std::str
       "libghidra.TypesService/AddTypeEnumMember",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<AddTypeEnumMemberResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<AddTypeEnumMemberResponse>::FromError(std::move(rpc.status));
   }
   AddTypeEnumMemberResponse out;
   out.updated = rpc.value->updated();
@@ -2727,7 +2994,7 @@ StatusOr<DeleteTypeEnumMemberResponse> HttpClient::DeleteTypeEnumMember(
       "libghidra.TypesService/DeleteTypeEnumMember",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteTypeEnumMemberResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteTypeEnumMemberResponse>::FromError(std::move(rpc.status));
   }
   DeleteTypeEnumMemberResponse out;
   out.deleted = rpc.value->deleted();
@@ -2747,7 +3014,7 @@ StatusOr<RenameTypeEnumMemberResponse> HttpClient::RenameTypeEnumMember(
       "libghidra.TypesService/RenameTypeEnumMember",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RenameTypeEnumMemberResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RenameTypeEnumMemberResponse>::FromError(std::move(rpc.status));
   }
   RenameTypeEnumMemberResponse out;
   out.updated = rpc.value->updated();
@@ -2767,7 +3034,7 @@ StatusOr<SetTypeEnumMemberValueResponse> HttpClient::SetTypeEnumMemberValue(
       "libghidra.TypesService/SetTypeEnumMemberValue",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetTypeEnumMemberValueResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetTypeEnumMemberValueResponse>::FromError(std::move(rpc.status));
   }
   SetTypeEnumMemberValueResponse out;
   out.updated = rpc.value->updated();
@@ -2789,7 +3056,7 @@ StatusOr<AddTypeMemberResponse> HttpClient::AddTypeMember(
           "libghidra.TypesService/AddTypeMember",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<AddTypeMemberResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<AddTypeMemberResponse>::FromError(std::move(rpc.status));
   }
   AddTypeMemberResponse out;
   out.updated = rpc.value->updated();
@@ -2807,7 +3074,7 @@ StatusOr<DeleteTypeMemberResponse> HttpClient::DeleteTypeMember(
           "libghidra.TypesService/DeleteTypeMember",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteTypeMemberResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteTypeMemberResponse>::FromError(std::move(rpc.status));
   }
   DeleteTypeMemberResponse out;
   out.deleted = rpc.value->deleted();
@@ -2827,7 +3094,7 @@ StatusOr<RenameTypeMemberResponse> HttpClient::RenameTypeMember(
           "libghidra.TypesService/RenameTypeMember",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RenameTypeMemberResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RenameTypeMemberResponse>::FromError(std::move(rpc.status));
   }
   RenameTypeMemberResponse out;
   out.updated = rpc.value->updated();
@@ -2847,7 +3114,7 @@ StatusOr<SetTypeMemberTypeResponse> HttpClient::SetTypeMemberType(
           "libghidra.TypesService/SetTypeMemberType",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetTypeMemberTypeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetTypeMemberTypeResponse>::FromError(std::move(rpc.status));
   }
   SetTypeMemberTypeResponse out;
   out.updated = rpc.value->updated();
@@ -2867,7 +3134,7 @@ StatusOr<SetTypeMemberCommentResponse> HttpClient::SetTypeMemberComment(
           "libghidra.TypesService/SetTypeMemberComment",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetTypeMemberCommentResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetTypeMemberCommentResponse>::FromError(std::move(rpc.status));
   }
   SetTypeMemberCommentResponse out;
   out.updated = rpc.value->updated();
@@ -2887,7 +3154,7 @@ StatusOr<SetTypeEnumMemberCommentResponse> HttpClient::SetTypeEnumMemberComment(
           "libghidra.TypesService/SetTypeEnumMemberComment",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetTypeEnumMemberCommentResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetTypeEnumMemberCommentResponse>::FromError(std::move(rpc.status));
   }
   SetTypeEnumMemberCommentResponse out;
   out.updated = rpc.value->updated();
@@ -2903,7 +3170,7 @@ StatusOr<ParseDeclarationsResponse> HttpClient::ParseDeclarations(
           "libghidra.TypesService/ParseDeclarations",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ParseDeclarationsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ParseDeclarationsResponse>::FromError(std::move(rpc.status));
   }
   ParseDeclarationsResponse out;
   out.types_created = rpc.value->types_created();
@@ -2928,7 +3195,7 @@ StatusOr<GetDecompilationResponse> HttpClient::GetDecompilation(std::uint64_t ad
           "libghidra.DecompilerService/DecompileFunction",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<GetDecompilationResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<GetDecompilationResponse>::FromError(std::move(rpc.status));
   }
   GetDecompilationResponse out;
   if (rpc.value->has_decompilation()) {
@@ -2948,7 +3215,7 @@ StatusOr<GetPcodeResponse> HttpClient::GetPcode(std::uint64_t address,
   auto rpc = impl_->call_rpc<libghidra::GetPcodeRequest, libghidra::GetPcodeResponse>(
       "libghidra.DecompilerService/GetPcode", rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<GetPcodeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<GetPcodeResponse>::FromError(std::move(rpc.status));
   }
   GetPcodeResponse out;
   if (rpc.value->has_pcode()) {
@@ -2973,7 +3240,7 @@ StatusOr<ListDecompilationsResponse> HttpClient::ListDecompilations(std::uint64_
       "libghidra.DecompilerService/ListDecompilations",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListDecompilationsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListDecompilationsResponse>::FromError(std::move(rpc.status));
   }
   ListDecompilationsResponse out;
   out.decompilations.reserve(static_cast<std::size_t>(rpc.value->decompilations_size()));
@@ -2990,7 +3257,7 @@ StatusOr<GetInstructionResponse> HttpClient::GetInstruction(std::uint64_t addres
       "libghidra.ListingService/GetInstruction",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<GetInstructionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<GetInstructionResponse>::FromError(std::move(rpc.status));
   }
   GetInstructionResponse out;
   if (rpc.value->has_instruction()) {
@@ -3012,7 +3279,7 @@ StatusOr<ListInstructionsResponse> HttpClient::ListInstructions(std::uint64_t ra
       "libghidra.ListingService/ListInstructions",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListInstructionsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListInstructionsResponse>::FromError(std::move(rpc.status));
   }
   ListInstructionsResponse out;
   out.instructions.reserve(static_cast<std::size_t>(rpc.value->instructions_size()));
@@ -3034,8 +3301,7 @@ StatusOr<ListInstructionOperandsResponse> HttpClient::ListInstructionOperands(
       "libghidra.ListingService/ListInstructionOperands",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListInstructionOperandsResponse>::FromError(rpc.status.code,
-                                                                rpc.status.message);
+    return StatusOr<ListInstructionOperandsResponse>::FromError(std::move(rpc.status));
   }
   ListInstructionOperandsResponse out;
   out.operands.reserve(static_cast<std::size_t>(rpc.value->operands_size()));
@@ -3064,7 +3330,7 @@ StatusOr<GetCommentsResponse> HttpClient::GetComments(std::uint64_t range_start,
       "libghidra.ListingService/GetComments",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<GetCommentsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<GetCommentsResponse>::FromError(std::move(rpc.status));
   }
   GetCommentsResponse out;
   out.comments.reserve(static_cast<std::size_t>(rpc.value->comments_size()));
@@ -3085,7 +3351,7 @@ StatusOr<SetCommentResponse> HttpClient::SetComment(std::uint64_t address,
       "libghidra.ListingService/SetComment",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetCommentResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetCommentResponse>::FromError(std::move(rpc.status));
   }
   SetCommentResponse out;
   out.updated = rpc.value->updated();
@@ -3100,7 +3366,7 @@ StatusOr<DeleteCommentResponse> HttpClient::DeleteComment(std::uint64_t address,
       "libghidra.ListingService/DeleteComment",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteCommentResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteCommentResponse>::FromError(std::move(rpc.status));
   }
   DeleteCommentResponse out;
   out.deleted = rpc.value->deleted();
@@ -3116,7 +3382,7 @@ StatusOr<RenameDataItemResponse> HttpClient::RenameDataItem(std::uint64_t addres
       "libghidra.ListingService/RenameDataItem",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<RenameDataItemResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<RenameDataItemResponse>::FromError(std::move(rpc.status));
   }
   RenameDataItemResponse out;
   out.updated = rpc.value->updated();
@@ -3131,7 +3397,7 @@ StatusOr<DeleteDataItemResponse> HttpClient::DeleteDataItem(std::uint64_t addres
       "libghidra.ListingService/DeleteDataItem",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteDataItemResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteDataItemResponse>::FromError(std::move(rpc.status));
   }
   DeleteDataItemResponse out;
   out.deleted = rpc.value->deleted();
@@ -3151,7 +3417,7 @@ StatusOr<ListDataItemsResponse> HttpClient::ListDataItems(std::uint64_t range_st
       "libghidra.ListingService/ListDataItems",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListDataItemsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListDataItemsResponse>::FromError(std::move(rpc.status));
   }
   ListDataItemsResponse out;
   out.data_items.reserve(static_cast<std::size_t>(rpc.value->data_items_size()));
@@ -3178,7 +3444,7 @@ StatusOr<ListBookmarksResponse> HttpClient::ListBookmarks(std::uint64_t range_st
       "libghidra.ListingService/ListBookmarks",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListBookmarksResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListBookmarksResponse>::FromError(std::move(rpc.status));
   }
   ListBookmarksResponse out;
   out.bookmarks.reserve(static_cast<std::size_t>(rpc.value->bookmarks_size()));
@@ -3201,7 +3467,7 @@ StatusOr<AddBookmarkResponse> HttpClient::AddBookmark(std::uint64_t address,
       "libghidra.ListingService/AddBookmark",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<AddBookmarkResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<AddBookmarkResponse>::FromError(std::move(rpc.status));
   }
   AddBookmarkResponse out;
   out.updated = rpc.value->updated();
@@ -3219,7 +3485,7 @@ StatusOr<DeleteBookmarkResponse> HttpClient::DeleteBookmark(std::uint64_t addres
       "libghidra.ListingService/DeleteBookmark",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteBookmarkResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteBookmarkResponse>::FromError(std::move(rpc.status));
   }
   DeleteBookmarkResponse out;
   out.deleted = rpc.value->deleted();
@@ -3244,7 +3510,7 @@ StatusOr<ListBreakpointsResponse> HttpClient::ListBreakpoints(std::uint64_t rang
           "libghidra.ListingService/ListBreakpoints",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListBreakpointsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListBreakpointsResponse>::FromError(std::move(rpc.status));
   }
   ListBreakpointsResponse out;
   out.breakpoints.reserve(static_cast<std::size_t>(rpc.value->breakpoints_size()));
@@ -3271,7 +3537,7 @@ StatusOr<AddBreakpointResponse> HttpClient::AddBreakpoint(std::uint64_t address,
       "libghidra.ListingService/AddBreakpoint",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<AddBreakpointResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<AddBreakpointResponse>::FromError(std::move(rpc.status));
   }
   AddBreakpointResponse out;
   out.updated = rpc.value->updated();
@@ -3289,7 +3555,7 @@ StatusOr<SetBreakpointEnabledResponse> HttpClient::SetBreakpointEnabled(std::uin
           "libghidra.ListingService/SetBreakpointEnabled",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetBreakpointEnabledResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetBreakpointEnabledResponse>::FromError(std::move(rpc.status));
   }
   SetBreakpointEnabledResponse out;
   out.updated = rpc.value->updated();
@@ -3306,7 +3572,7 @@ StatusOr<SetBreakpointKindResponse> HttpClient::SetBreakpointKind(std::uint64_t 
           "libghidra.ListingService/SetBreakpointKind",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetBreakpointKindResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetBreakpointKindResponse>::FromError(std::move(rpc.status));
   }
   SetBreakpointKindResponse out;
   out.updated = rpc.value->updated();
@@ -3323,7 +3589,7 @@ StatusOr<SetBreakpointSizeResponse> HttpClient::SetBreakpointSize(std::uint64_t 
           "libghidra.ListingService/SetBreakpointSize",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetBreakpointSizeResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetBreakpointSizeResponse>::FromError(std::move(rpc.status));
   }
   SetBreakpointSizeResponse out;
   out.updated = rpc.value->updated();
@@ -3341,7 +3607,7 @@ StatusOr<SetBreakpointConditionResponse> HttpClient::SetBreakpointCondition(
       "libghidra.ListingService/SetBreakpointCondition",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetBreakpointConditionResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetBreakpointConditionResponse>::FromError(std::move(rpc.status));
   }
   SetBreakpointConditionResponse out;
   out.updated = rpc.value->updated();
@@ -3358,7 +3624,7 @@ StatusOr<SetBreakpointGroupResponse> HttpClient::SetBreakpointGroup(std::uint64_
           "libghidra.ListingService/SetBreakpointGroup",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<SetBreakpointGroupResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<SetBreakpointGroupResponse>::FromError(std::move(rpc.status));
   }
   SetBreakpointGroupResponse out;
   out.updated = rpc.value->updated();
@@ -3373,7 +3639,7 @@ StatusOr<DeleteBreakpointResponse> HttpClient::DeleteBreakpoint(std::uint64_t ad
           "libghidra.ListingService/DeleteBreakpoint",
           rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<DeleteBreakpointResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<DeleteBreakpointResponse>::FromError(std::move(rpc.status));
   }
   DeleteBreakpointResponse out;
   out.deleted = rpc.value->deleted();
@@ -3395,7 +3661,7 @@ StatusOr<ListDefinedStringsResponse> HttpClient::ListDefinedStrings(
       "libghidra.ListingService/ListDefinedStrings",
       rpc_request);
   if (!rpc.ok()) {
-    return StatusOr<ListDefinedStringsResponse>::FromError(rpc.status.code, rpc.status.message);
+    return StatusOr<ListDefinedStringsResponse>::FromError(std::move(rpc.status));
   }
   ListDefinedStringsResponse out;
   out.strings.reserve(static_cast<std::size_t>(rpc.value->strings_size()));

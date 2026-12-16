@@ -19,7 +19,8 @@ static constexpr int TYPEDEF_DT_COL = 0, TYPEDEF_NAME_COL = 2, TYPEDEF_CAT_COL =
 static constexpr int COMPOSITE_NAME_COL = 0, COMPOSITE_UNION_COL = 2, COMPOSITE_CAT_COL = 3,
                      COMPOSITE_LENGTH_COL = 4;
 static constexpr int COMPONENT_PARENT_COL = 0, COMPONENT_OFFSET_COL = 1, COMPONENT_DT_COL = 2,
-                     COMPONENT_NAME_COL = 3, COMPONENT_SIZE_COL = 5, COMPONENT_ORDINAL_COL = 6;
+                     COMPONENT_NAME_COL = 3, COMPONENT_COMMENT_COL = 4, COMPONENT_SIZE_COL = 5,
+                     COMPONENT_ORDINAL_COL = 6;
 static constexpr int ARRAY_DT_COL = 0, ARRAY_DIM_COL = 1, ARRAY_LENGTH_COL = 2, ARRAY_CAT_COL = 3;
 static constexpr int FUNCDEF_NAME_COL = 0, FUNCDEF_CAT_COL = 2, FUNCDEF_RETURN_COL = 3,
                      FUNCDEF_FLAGS_COL = 4, FUNCDEF_CALLCONV_COL = 5;
@@ -154,6 +155,8 @@ void readProgramTypes(BufferFile& bf, const std::vector<MasterTableEntry>& table
         c.name = r.fields[COMPONENT_NAME_COL].asString();
         c.size = r.fields[COMPONENT_SIZE_COL].asInt();
         c.ordinal = r.fields[COMPONENT_ORDINAL_COL].asInt();
+        if (!r.fields[COMPONENT_COMMENT_COL].is_null)
+            c.comment = r.fields[COMPONENT_COMMENT_COL].asString();
         out.components[r.fields[COMPONENT_PARENT_COL].asLong()].push_back(std::move(c));
     });
     for (auto& [id, params] : out.funcdef_params)

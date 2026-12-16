@@ -198,16 +198,16 @@ struct StackVariableRecordDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 StackVariableRecordDefaultTypeInternal _StackVariableRecord_default_instance_;
 
-inline constexpr RenameFunctionResponse::Impl_::Impl_(
+inline constexpr QualifiedFunctionEntry::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
-      : name_(
+      : _cached_size_{0},
+        address_space_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        renamed_{false},
-        _cached_size_{0} {}
+        entry_address_{::uint64_t{0u}} {}
 
 template <typename>
-PROTOBUF_CONSTEXPR RenameFunctionResponse::RenameFunctionResponse(::_pbi::ConstantInitialized)
+PROTOBUF_CONSTEXPR QualifiedFunctionEntry::QualifiedFunctionEntry(::_pbi::ConstantInitialized)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
     : ::google::protobuf::Message(_class_data_.base()),
 #else   // PROTOBUF_CUSTOM_VTABLE
@@ -215,44 +215,16 @@ PROTOBUF_CONSTEXPR RenameFunctionResponse::RenameFunctionResponse(::_pbi::Consta
 #endif  // PROTOBUF_CUSTOM_VTABLE
       _impl_(::_pbi::ConstantInitialized()) {
 }
-struct RenameFunctionResponseDefaultTypeInternal {
-  PROTOBUF_CONSTEXPR RenameFunctionResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
-  ~RenameFunctionResponseDefaultTypeInternal() {}
+struct QualifiedFunctionEntryDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR QualifiedFunctionEntryDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~QualifiedFunctionEntryDefaultTypeInternal() {}
   union {
-    RenameFunctionResponse _instance;
+    QualifiedFunctionEntry _instance;
   };
 };
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
-    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RenameFunctionResponseDefaultTypeInternal _RenameFunctionResponse_default_instance_;
-
-inline constexpr RenameFunctionRequest::Impl_::Impl_(
-    ::_pbi::ConstantInitialized) noexcept
-      : new_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        address_{::uint64_t{0u}},
-        _cached_size_{0} {}
-
-template <typename>
-PROTOBUF_CONSTEXPR RenameFunctionRequest::RenameFunctionRequest(::_pbi::ConstantInitialized)
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(_class_data_.base()),
-#else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(),
-#endif  // PROTOBUF_CUSTOM_VTABLE
-      _impl_(::_pbi::ConstantInitialized()) {
-}
-struct RenameFunctionRequestDefaultTypeInternal {
-  PROTOBUF_CONSTEXPR RenameFunctionRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
-  ~RenameFunctionRequestDefaultTypeInternal() {}
-  union {
-    RenameFunctionRequest _instance;
-  };
-};
-
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
-    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RenameFunctionRequestDefaultTypeInternal _RenameFunctionRequest_default_instance_;
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 QualifiedFunctionEntryDefaultTypeInternal _QualifiedFunctionEntry_default_instance_;
 
 inline constexpr PostDominatorRecord::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -282,6 +254,34 @@ struct PostDominatorRecordDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PostDominatorRecordDefaultTypeInternal _PostDominatorRecord_default_instance_;
+
+inline constexpr NoReturnChecks::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : identity_profile_{static_cast< ::libghidra::FunctionFactsCoverage >(0)},
+        dependency_admission_{static_cast< ::libghidra::FunctionFactsCoverage >(0)},
+        prior_annotation_{static_cast< ::libghidra::FunctionFactsCoverage >(0)},
+        postcondition_{static_cast< ::libghidra::FunctionFactsCoverage >(0)},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR NoReturnChecks::NoReturnChecks(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct NoReturnChecksDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR NoReturnChecksDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~NoReturnChecksDefaultTypeInternal() {}
+  union {
+    NoReturnChecks _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 NoReturnChecksDefaultTypeInternal _NoReturnChecks_default_instance_;
 
 inline constexpr LoopRecord::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -443,7 +443,8 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
 
 inline constexpr FunctionRecord::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
-      : name_(
+      : _cached_size_{0},
+        name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         namespace_name_(
@@ -452,13 +453,19 @@ inline constexpr FunctionRecord::Impl_::Impl_(
         prototype_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
+        signature_source_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        entry_address_space_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
         entry_address_{::uint64_t{0u}},
         start_address_{::uint64_t{0u}},
         end_address_{::uint64_t{0u}},
         size_{::uint64_t{0u}},
-        is_thunk_{false},
         parameter_count_{0u},
-        _cached_size_{0} {}
+        is_thunk_{false},
+        no_return_{false} {}
 
 template <typename>
 PROTOBUF_CONSTEXPR FunctionRecord::FunctionRecord(::_pbi::ConstantInitialized)
@@ -479,6 +486,96 @@ struct FunctionRecordDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionRecordDefaultTypeInternal _FunctionRecord_default_instance_;
+
+inline constexpr FunctionDeletionPreflight::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        children_examined_{0u},
+        references_counted_{0u},
+        body_records_examined_{0u},
+        tag_mappings_examined_{0u},
+        address_symbols_examined_{0u},
+        incoming_thunk_present_{false} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionDeletionPreflight::FunctionDeletionPreflight(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionDeletionPreflightDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionDeletionPreflightDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionDeletionPreflightDefaultTypeInternal() {}
+  union {
+    FunctionDeletionPreflight _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionDeletionPreflightDefaultTypeInternal _FunctionDeletionPreflight_default_instance_;
+
+inline constexpr FunctionAnnotationFacts::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        no_return_{false} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionAnnotationFacts::FunctionAnnotationFacts(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionAnnotationFactsDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionAnnotationFactsDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionAnnotationFactsDefaultTypeInternal() {}
+  union {
+    FunctionAnnotationFacts _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionAnnotationFactsDefaultTypeInternal _FunctionAnnotationFacts_default_instance_;
+
+inline constexpr FunctionAbiScalars::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        calling_convention_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        signature_source_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        raw_stack_purge_{0},
+        purge_state_{static_cast< ::libghidra::FunctionPurgeState >(0)},
+        native_is_valid_{false},
+        custom_variable_storage_{false},
+        var_args_{false} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionAbiScalars::FunctionAbiScalars(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionAbiScalarsDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionAbiScalarsDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionAbiScalarsDefaultTypeInternal() {}
+  union {
+    FunctionAbiScalars _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionAbiScalarsDefaultTypeInternal _FunctionAbiScalars_default_instance_;
 
 inline constexpr DominatorRecord::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -731,6 +828,67 @@ struct SwitchTableRecordDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 SwitchTableRecordDefaultTypeInternal _SwitchTableRecord_default_instance_;
+
+inline constexpr SetFunctionNoReturnRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        profile_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        expected_context_{nullptr},
+        target_{nullptr},
+        expected_symbol_id_{::uint64_t{0u}},
+        desired_no_return_{false},
+        expected_no_return_{false} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR SetFunctionNoReturnRequest::SetFunctionNoReturnRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct SetFunctionNoReturnRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR SetFunctionNoReturnRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~SetFunctionNoReturnRequestDefaultTypeInternal() {}
+  union {
+    SetFunctionNoReturnRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 SetFunctionNoReturnRequestDefaultTypeInternal _SetFunctionNoReturnRequest_default_instance_;
+
+inline constexpr RenameFunctionRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        new_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        expected_context_{nullptr},
+        address_{::uint64_t{0u}} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR RenameFunctionRequest::RenameFunctionRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct RenameFunctionRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RenameFunctionRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RenameFunctionRequestDefaultTypeInternal() {}
+  union {
+    RenameFunctionRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RenameFunctionRequestDefaultTypeInternal _RenameFunctionRequest_default_instance_;
 
 inline constexpr ListSwitchTablesRequest::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -1165,6 +1323,98 @@ struct GetFunctionResponseDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 GetFunctionResponseDefaultTypeInternal _GetFunctionResponse_default_instance_;
 
+inline constexpr GetFunctionFactsRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        groups_{},
+        _groups_cached_byte_size_{0},
+        required_groups_{},
+        _required_groups_cached_byte_size_{0},
+        profile_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        expected_context_{nullptr},
+        target_{nullptr},
+        expected_symbol_id_{::uint64_t{0u}} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR GetFunctionFactsRequest::GetFunctionFactsRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct GetFunctionFactsRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR GetFunctionFactsRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~GetFunctionFactsRequestDefaultTypeInternal() {}
+  union {
+    GetFunctionFactsRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 GetFunctionFactsRequestDefaultTypeInternal _GetFunctionFactsRequest_default_instance_;
+
+inline constexpr FunctionMutationReceipt::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        address_space_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        effect_context_{nullptr},
+        subject_symbol_id_{::uint64_t{0u}},
+        entry_address_{::uint64_t{0u}} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionMutationReceipt::FunctionMutationReceipt(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionMutationReceiptDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionMutationReceiptDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionMutationReceiptDefaultTypeInternal() {}
+  union {
+    FunctionMutationReceipt _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionMutationReceiptDefaultTypeInternal _FunctionMutationReceipt_default_instance_;
+
+inline constexpr FunctionGroupFacts::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        annotations_{nullptr},
+        abi_scalars_{nullptr},
+        group_{static_cast< ::libghidra::FunctionFactsGroup >(0)},
+        coverage_{static_cast< ::libghidra::FunctionFactsCoverage >(0)} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionGroupFacts::FunctionGroupFacts(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionGroupFactsDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionGroupFactsDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionGroupFactsDefaultTypeInternal() {}
+  union {
+    FunctionGroupFacts _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionGroupFactsDefaultTypeInternal _FunctionGroupFacts_default_instance_;
+
 inline constexpr FunctionFrameRecord::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : stack_variables_{},
@@ -1200,6 +1450,88 @@ struct FunctionFrameRecordDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionFrameRecordDefaultTypeInternal _FunctionFrameRecord_default_instance_;
 
+inline constexpr FunctionDeletionSubject::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        entry_{nullptr},
+        symbol_id_{::uint64_t{0u}} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionDeletionSubject::FunctionDeletionSubject(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionDeletionSubjectDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionDeletionSubjectDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionDeletionSubjectDefaultTypeInternal() {}
+  union {
+    FunctionDeletionSubject _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionDeletionSubjectDefaultTypeInternal _FunctionDeletionSubject_default_instance_;
+
+inline constexpr FunctionAnnotationSubject::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        entry_{nullptr},
+        symbol_id_{::uint64_t{0u}} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionAnnotationSubject::FunctionAnnotationSubject(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionAnnotationSubjectDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionAnnotationSubjectDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionAnnotationSubjectDefaultTypeInternal() {}
+  union {
+    FunctionAnnotationSubject _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionAnnotationSubjectDefaultTypeInternal _FunctionAnnotationSubject_default_instance_;
+
+inline constexpr DeleteFunctionDefinitionRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        preflight_profile_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        expected_context_{nullptr},
+        target_{nullptr},
+        expected_symbol_id_{::uint64_t{0u}} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR DeleteFunctionDefinitionRequest::DeleteFunctionDefinitionRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct DeleteFunctionDefinitionRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR DeleteFunctionDefinitionRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~DeleteFunctionDefinitionRequestDefaultTypeInternal() {}
+  union {
+    DeleteFunctionDefinitionRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 DeleteFunctionDefinitionRequestDefaultTypeInternal _DeleteFunctionDefinitionRequest_default_instance_;
+
 inline constexpr CreateFunctionResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
@@ -1225,6 +1557,78 @@ struct CreateFunctionResponseDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 CreateFunctionResponseDefaultTypeInternal _CreateFunctionResponse_default_instance_;
+
+inline constexpr RenameFunctionResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        receipt_{nullptr},
+        renamed_{false} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR RenameFunctionResponse::RenameFunctionResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct RenameFunctionResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RenameFunctionResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RenameFunctionResponseDefaultTypeInternal() {}
+  union {
+    RenameFunctionResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RenameFunctionResponseDefaultTypeInternal _RenameFunctionResponse_default_instance_;
+
+inline constexpr NoReturnMutationReport::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        profile_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        validated_context_{nullptr},
+        subject_{nullptr},
+        effective_owner_{nullptr},
+        observed_context_{nullptr},
+        checks_{nullptr},
+        observation_{static_cast< ::libghidra::NoReturnObservation >(0)},
+        before_no_return_{false},
+        mutation_started_{false},
+        observed_no_return_{false},
+        observed_function_id_{::uint64_t{0u}},
+        postcondition_{static_cast< ::libghidra::NoReturnPostcondition >(0)},
+        completion_{static_cast< ::libghidra::NoReturnCompletion >(0)},
+        outcome_{static_cast< ::libghidra::NoReturnOutcome >(0)},
+        reason_{static_cast< ::libghidra::FunctionAnnotationReason >(0)},
+        cancellation_{static_cast< ::libghidra::NoReturnCancellation >(0)},
+        analysis_{static_cast< ::libghidra::FunctionAnnotationAnalysis >(0)} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR NoReturnMutationReport::NoReturnMutationReport(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct NoReturnMutationReportDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR NoReturnMutationReportDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~NoReturnMutationReportDefaultTypeInternal() {}
+  union {
+    NoReturnMutationReport _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 NoReturnMutationReportDefaultTypeInternal _NoReturnMutationReport_default_instance_;
 
 inline constexpr ListSwitchTablesResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -1275,15 +1679,85 @@ struct ListFunctionFramesResponseDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ListFunctionFramesResponseDefaultTypeInternal _ListFunctionFramesResponse_default_instance_;
+
+inline constexpr FunctionFactsReport::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        groups_{},
+        profile_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        validated_context_{nullptr},
+        subject_{nullptr},
+        effective_owner_{nullptr},
+        observed_context_{nullptr},
+        reason_{static_cast< ::libghidra::FunctionAnnotationReason >(0)} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionFactsReport::FunctionFactsReport(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionFactsReportDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionFactsReportDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionFactsReportDefaultTypeInternal() {}
+  union {
+    FunctionFactsReport _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionFactsReportDefaultTypeInternal _FunctionFactsReport_default_instance_;
+
+inline constexpr FunctionDeletionReport::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        profile_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        validated_context_{nullptr},
+        original_subject_{nullptr},
+        observed_context_{nullptr},
+        preflight_{nullptr},
+        mutation_started_{false},
+        target_observation_{static_cast< ::libghidra::FunctionDeletionObservation >(0)},
+        observed_function_id_{::uint64_t{0u}},
+        shared_completion_{static_cast< ::libghidra::FunctionDeletionCompletion >(0)},
+        outcome_{static_cast< ::libghidra::FunctionDeletionOutcome >(0)},
+        reason_{static_cast< ::libghidra::FunctionDeletionReason >(0)},
+        cancellation_{static_cast< ::libghidra::FunctionDeletionCancellation >(0)} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR FunctionDeletionReport::FunctionDeletionReport(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct FunctionDeletionReportDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR FunctionDeletionReportDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~FunctionDeletionReportDefaultTypeInternal() {}
+  union {
+    FunctionDeletionReport _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 FunctionDeletionReportDefaultTypeInternal _FunctionDeletionReport_default_instance_;
 }  // namespace libghidra
-static constexpr const ::_pb::EnumDescriptor**
-    file_level_enum_descriptors_libghidra_2ffunctions_2eproto = nullptr;
+static const ::_pb::EnumDescriptor* file_level_enum_descriptors_libghidra_2ffunctions_2eproto[15];
 static constexpr const ::_pb::ServiceDescriptor**
     file_level_service_descriptors_libghidra_2ffunctions_2eproto = nullptr;
 const ::uint32_t
     TableStruct_libghidra_2ffunctions_2eproto::offsets[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
         protodesc_cold) = {
-        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionRecord, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::libghidra::FunctionRecord, _internal_metadata_),
         ~0u,  // no _extensions_
         ~0u,  // no _oneof_case_
@@ -1300,6 +1774,21 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::libghidra::FunctionRecord, _impl_.prototype_),
         PROTOBUF_FIELD_OFFSET(::libghidra::FunctionRecord, _impl_.is_thunk_),
         PROTOBUF_FIELD_OFFSET(::libghidra::FunctionRecord, _impl_.parameter_count_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionRecord, _impl_.no_return_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionRecord, _impl_.signature_source_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionRecord, _impl_.entry_address_space_name_),
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        2,
+        0,
+        1,
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionRequest, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -1340,7 +1829,7 @@ const ::uint32_t
         ~0u,  // no _split_
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::libghidra::ListFunctionsResponse, _impl_.functions_),
-        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionRequest, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionRequest, _internal_metadata_),
         ~0u,  // no _extensions_
         ~0u,  // no _oneof_case_
@@ -1348,9 +1837,13 @@ const ::uint32_t
         ~0u,  // no _inlined_string_donated_
         ~0u,  // no _split_
         ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionRequest, _impl_.expected_context_),
         PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionRequest, _impl_.address_),
         PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionRequest, _impl_.new_name_),
-        ~0u,  // no _has_bits_
+        0,
+        ~0u,
+        ~0u,
+        PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionResponse, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionResponse, _internal_metadata_),
         ~0u,  // no _extensions_
         ~0u,  // no _oneof_case_
@@ -1360,6 +1853,294 @@ const ::uint32_t
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionResponse, _impl_.renamed_),
         PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionResponse, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::RenameFunctionResponse, _impl_.receipt_),
+        ~0u,
+        ~0u,
+        0,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionMutationReceipt, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionMutationReceipt, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionMutationReceipt, _impl_.effect_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionMutationReceipt, _impl_.subject_symbol_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionMutationReceipt, _impl_.entry_address_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionMutationReceipt, _impl_.address_space_name_),
+        0,
+        ~0u,
+        ~0u,
+        ~0u,
+        PROTOBUF_FIELD_OFFSET(::libghidra::QualifiedFunctionEntry, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::QualifiedFunctionEntry, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::QualifiedFunctionEntry, _impl_.address_space_name_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::QualifiedFunctionEntry, _impl_.entry_address_),
+        ~0u,
+        0,
+        PROTOBUF_FIELD_OFFSET(::libghidra::DeleteFunctionDefinitionRequest, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::DeleteFunctionDefinitionRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::DeleteFunctionDefinitionRequest, _impl_.expected_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::DeleteFunctionDefinitionRequest, _impl_.target_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::DeleteFunctionDefinitionRequest, _impl_.expected_symbol_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::DeleteFunctionDefinitionRequest, _impl_.preflight_profile_id_),
+        0,
+        1,
+        2,
+        ~0u,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionSubject, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionSubject, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionSubject, _impl_.entry_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionSubject, _impl_.symbol_id_),
+        0,
+        1,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionPreflight, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionPreflight, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionPreflight, _impl_.children_examined_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionPreflight, _impl_.references_counted_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionPreflight, _impl_.body_records_examined_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionPreflight, _impl_.tag_mappings_examined_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionPreflight, _impl_.address_symbols_examined_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionPreflight, _impl_.incoming_thunk_present_),
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.profile_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.validated_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.original_subject_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.mutation_started_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.target_observation_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.observed_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.observed_function_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.shared_completion_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.outcome_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.reason_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.preflight_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionDeletionReport, _impl_.cancellation_),
+        0,
+        1,
+        2,
+        5,
+        ~0u,
+        3,
+        6,
+        ~0u,
+        ~0u,
+        ~0u,
+        4,
+        7,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAnnotationSubject, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAnnotationSubject, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAnnotationSubject, _impl_.entry_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAnnotationSubject, _impl_.symbol_id_),
+        0,
+        1,
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionFactsRequest, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionFactsRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionFactsRequest, _impl_.expected_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionFactsRequest, _impl_.target_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionFactsRequest, _impl_.expected_symbol_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionFactsRequest, _impl_.profile_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionFactsRequest, _impl_.groups_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetFunctionFactsRequest, _impl_.required_groups_),
+        0,
+        1,
+        2,
+        ~0u,
+        ~0u,
+        ~0u,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAnnotationFacts, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAnnotationFacts, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAnnotationFacts, _impl_.no_return_),
+        0,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _impl_.raw_stack_purge_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _impl_.native_is_valid_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _impl_.purge_state_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _impl_.custom_variable_storage_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _impl_.var_args_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _impl_.calling_convention_name_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionAbiScalars, _impl_.signature_source_),
+        2,
+        3,
+        ~0u,
+        4,
+        5,
+        0,
+        1,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionGroupFacts, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionGroupFacts, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionGroupFacts, _impl_.group_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionGroupFacts, _impl_.coverage_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionGroupFacts, _impl_.annotations_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionGroupFacts, _impl_.abi_scalars_),
+        ~0u,
+        ~0u,
+        0,
+        1,
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _impl_.profile_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _impl_.validated_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _impl_.subject_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _impl_.effective_owner_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _impl_.observed_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _impl_.groups_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::FunctionFactsReport, _impl_.reason_),
+        0,
+        1,
+        2,
+        3,
+        4,
+        ~0u,
+        ~0u,
+        PROTOBUF_FIELD_OFFSET(::libghidra::SetFunctionNoReturnRequest, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::SetFunctionNoReturnRequest, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::SetFunctionNoReturnRequest, _impl_.expected_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::SetFunctionNoReturnRequest, _impl_.target_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::SetFunctionNoReturnRequest, _impl_.expected_symbol_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::SetFunctionNoReturnRequest, _impl_.profile_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::SetFunctionNoReturnRequest, _impl_.desired_no_return_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::SetFunctionNoReturnRequest, _impl_.expected_no_return_),
+        0,
+        1,
+        2,
+        ~0u,
+        3,
+        4,
+        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnChecks, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnChecks, _impl_.identity_profile_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnChecks, _impl_.dependency_admission_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnChecks, _impl_.prior_annotation_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnChecks, _impl_.postcondition_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.profile_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.validated_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.subject_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.effective_owner_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.before_no_return_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.mutation_started_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.observation_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.observed_context_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.observed_function_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.observed_no_return_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.postcondition_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.checks_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.completion_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.outcome_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.reason_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.cancellation_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::NoReturnMutationReport, _impl_.analysis_),
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        ~0u,
+        4,
+        9,
+        8,
+        ~0u,
+        5,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
         PROTOBUF_FIELD_OFFSET(::libghidra::CreateFunctionRequest, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::libghidra::CreateFunctionRequest, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -1786,52 +2567,67 @@ const ::uint32_t
 
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
-        {0, -1, -1, sizeof(::libghidra::FunctionRecord)},
-        {17, -1, -1, sizeof(::libghidra::GetFunctionRequest)},
-        {26, 35, -1, sizeof(::libghidra::GetFunctionResponse)},
-        {36, 46, -1, sizeof(::libghidra::ListFunctionsRequest)},
-        {48, -1, -1, sizeof(::libghidra::ListFunctionsResponse)},
-        {57, -1, -1, sizeof(::libghidra::RenameFunctionRequest)},
-        {67, -1, -1, sizeof(::libghidra::RenameFunctionResponse)},
-        {77, 87, -1, sizeof(::libghidra::CreateFunctionRequest)},
-        {89, 99, -1, sizeof(::libghidra::CreateFunctionResponse)},
-        {101, -1, -1, sizeof(::libghidra::BasicBlockRecord)},
-        {114, 124, -1, sizeof(::libghidra::ListBasicBlocksRequest)},
-        {126, -1, -1, sizeof(::libghidra::ListBasicBlocksResponse)},
-        {135, -1, -1, sizeof(::libghidra::CFGEdgeRecord)},
-        {147, 157, -1, sizeof(::libghidra::ListCFGEdgesRequest)},
-        {159, -1, -1, sizeof(::libghidra::ListCFGEdgesResponse)},
-        {168, -1, -1, sizeof(::libghidra::FunctionTagRecord)},
-        {178, -1, -1, sizeof(::libghidra::ListFunctionTagsRequest)},
-        {186, -1, -1, sizeof(::libghidra::ListFunctionTagsResponse)},
-        {195, -1, -1, sizeof(::libghidra::CreateFunctionTagRequest)},
-        {205, -1, -1, sizeof(::libghidra::CreateFunctionTagResponse)},
-        {214, -1, -1, sizeof(::libghidra::DeleteFunctionTagRequest)},
-        {223, -1, -1, sizeof(::libghidra::DeleteFunctionTagResponse)},
-        {232, -1, -1, sizeof(::libghidra::FunctionTagMappingRecord)},
-        {242, -1, -1, sizeof(::libghidra::ListFunctionTagMappingsRequest)},
-        {251, -1, -1, sizeof(::libghidra::ListFunctionTagMappingsResponse)},
-        {260, -1, -1, sizeof(::libghidra::TagFunctionRequest)},
-        {270, -1, -1, sizeof(::libghidra::TagFunctionResponse)},
-        {279, -1, -1, sizeof(::libghidra::UntagFunctionRequest)},
-        {289, -1, -1, sizeof(::libghidra::UntagFunctionResponse)},
-        {298, -1, -1, sizeof(::libghidra::SwitchCaseRecord)},
-        {308, -1, -1, sizeof(::libghidra::SwitchTableRecord)},
-        {321, 331, -1, sizeof(::libghidra::ListSwitchTablesRequest)},
-        {333, -1, -1, sizeof(::libghidra::ListSwitchTablesResponse)},
-        {342, -1, -1, sizeof(::libghidra::DominatorRecord)},
-        {355, 365, -1, sizeof(::libghidra::ListDominatorsRequest)},
-        {367, -1, -1, sizeof(::libghidra::ListDominatorsResponse)},
-        {376, -1, -1, sizeof(::libghidra::PostDominatorRecord)},
-        {389, 399, -1, sizeof(::libghidra::ListPostDominatorsRequest)},
-        {401, -1, -1, sizeof(::libghidra::ListPostDominatorsResponse)},
-        {410, -1, -1, sizeof(::libghidra::LoopRecord)},
-        {424, 434, -1, sizeof(::libghidra::ListLoopsRequest)},
-        {436, -1, -1, sizeof(::libghidra::ListLoopsResponse)},
-        {445, -1, -1, sizeof(::libghidra::StackVariableRecord)},
-        {461, -1, -1, sizeof(::libghidra::FunctionFrameRecord)},
-        {478, 488, -1, sizeof(::libghidra::ListFunctionFramesRequest)},
-        {490, -1, -1, sizeof(::libghidra::ListFunctionFramesResponse)},
+        {0, 20, -1, sizeof(::libghidra::FunctionRecord)},
+        {32, -1, -1, sizeof(::libghidra::GetFunctionRequest)},
+        {41, 50, -1, sizeof(::libghidra::GetFunctionResponse)},
+        {51, 61, -1, sizeof(::libghidra::ListFunctionsRequest)},
+        {63, -1, -1, sizeof(::libghidra::ListFunctionsResponse)},
+        {72, 83, -1, sizeof(::libghidra::RenameFunctionRequest)},
+        {86, 97, -1, sizeof(::libghidra::RenameFunctionResponse)},
+        {100, 112, -1, sizeof(::libghidra::FunctionMutationReceipt)},
+        {116, 126, -1, sizeof(::libghidra::QualifiedFunctionEntry)},
+        {128, 140, -1, sizeof(::libghidra::DeleteFunctionDefinitionRequest)},
+        {144, 154, -1, sizeof(::libghidra::FunctionDeletionSubject)},
+        {156, 170, -1, sizeof(::libghidra::FunctionDeletionPreflight)},
+        {176, 196, -1, sizeof(::libghidra::FunctionDeletionReport)},
+        {208, 218, -1, sizeof(::libghidra::FunctionAnnotationSubject)},
+        {220, 234, -1, sizeof(::libghidra::GetFunctionFactsRequest)},
+        {240, 249, -1, sizeof(::libghidra::FunctionAnnotationFacts)},
+        {250, 265, -1, sizeof(::libghidra::FunctionAbiScalars)},
+        {272, 284, -1, sizeof(::libghidra::FunctionGroupFacts)},
+        {288, 303, -1, sizeof(::libghidra::FunctionFactsReport)},
+        {310, 324, -1, sizeof(::libghidra::SetFunctionNoReturnRequest)},
+        {330, -1, -1, sizeof(::libghidra::NoReturnChecks)},
+        {342, 367, -1, sizeof(::libghidra::NoReturnMutationReport)},
+        {384, 394, -1, sizeof(::libghidra::CreateFunctionRequest)},
+        {396, 406, -1, sizeof(::libghidra::CreateFunctionResponse)},
+        {408, -1, -1, sizeof(::libghidra::BasicBlockRecord)},
+        {421, 431, -1, sizeof(::libghidra::ListBasicBlocksRequest)},
+        {433, -1, -1, sizeof(::libghidra::ListBasicBlocksResponse)},
+        {442, -1, -1, sizeof(::libghidra::CFGEdgeRecord)},
+        {454, 464, -1, sizeof(::libghidra::ListCFGEdgesRequest)},
+        {466, -1, -1, sizeof(::libghidra::ListCFGEdgesResponse)},
+        {475, -1, -1, sizeof(::libghidra::FunctionTagRecord)},
+        {485, -1, -1, sizeof(::libghidra::ListFunctionTagsRequest)},
+        {493, -1, -1, sizeof(::libghidra::ListFunctionTagsResponse)},
+        {502, -1, -1, sizeof(::libghidra::CreateFunctionTagRequest)},
+        {512, -1, -1, sizeof(::libghidra::CreateFunctionTagResponse)},
+        {521, -1, -1, sizeof(::libghidra::DeleteFunctionTagRequest)},
+        {530, -1, -1, sizeof(::libghidra::DeleteFunctionTagResponse)},
+        {539, -1, -1, sizeof(::libghidra::FunctionTagMappingRecord)},
+        {549, -1, -1, sizeof(::libghidra::ListFunctionTagMappingsRequest)},
+        {558, -1, -1, sizeof(::libghidra::ListFunctionTagMappingsResponse)},
+        {567, -1, -1, sizeof(::libghidra::TagFunctionRequest)},
+        {577, -1, -1, sizeof(::libghidra::TagFunctionResponse)},
+        {586, -1, -1, sizeof(::libghidra::UntagFunctionRequest)},
+        {596, -1, -1, sizeof(::libghidra::UntagFunctionResponse)},
+        {605, -1, -1, sizeof(::libghidra::SwitchCaseRecord)},
+        {615, -1, -1, sizeof(::libghidra::SwitchTableRecord)},
+        {628, 638, -1, sizeof(::libghidra::ListSwitchTablesRequest)},
+        {640, -1, -1, sizeof(::libghidra::ListSwitchTablesResponse)},
+        {649, -1, -1, sizeof(::libghidra::DominatorRecord)},
+        {662, 672, -1, sizeof(::libghidra::ListDominatorsRequest)},
+        {674, -1, -1, sizeof(::libghidra::ListDominatorsResponse)},
+        {683, -1, -1, sizeof(::libghidra::PostDominatorRecord)},
+        {696, 706, -1, sizeof(::libghidra::ListPostDominatorsRequest)},
+        {708, -1, -1, sizeof(::libghidra::ListPostDominatorsResponse)},
+        {717, -1, -1, sizeof(::libghidra::LoopRecord)},
+        {731, 741, -1, sizeof(::libghidra::ListLoopsRequest)},
+        {743, -1, -1, sizeof(::libghidra::ListLoopsResponse)},
+        {752, -1, -1, sizeof(::libghidra::StackVariableRecord)},
+        {768, -1, -1, sizeof(::libghidra::FunctionFrameRecord)},
+        {785, 795, -1, sizeof(::libghidra::ListFunctionFramesRequest)},
+        {797, -1, -1, sizeof(::libghidra::ListFunctionFramesResponse)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::libghidra::_FunctionRecord_default_instance_._instance,
@@ -1841,6 +2637,21 @@ static const ::_pb::Message* const file_default_instances[] = {
     &::libghidra::_ListFunctionsResponse_default_instance_._instance,
     &::libghidra::_RenameFunctionRequest_default_instance_._instance,
     &::libghidra::_RenameFunctionResponse_default_instance_._instance,
+    &::libghidra::_FunctionMutationReceipt_default_instance_._instance,
+    &::libghidra::_QualifiedFunctionEntry_default_instance_._instance,
+    &::libghidra::_DeleteFunctionDefinitionRequest_default_instance_._instance,
+    &::libghidra::_FunctionDeletionSubject_default_instance_._instance,
+    &::libghidra::_FunctionDeletionPreflight_default_instance_._instance,
+    &::libghidra::_FunctionDeletionReport_default_instance_._instance,
+    &::libghidra::_FunctionAnnotationSubject_default_instance_._instance,
+    &::libghidra::_GetFunctionFactsRequest_default_instance_._instance,
+    &::libghidra::_FunctionAnnotationFacts_default_instance_._instance,
+    &::libghidra::_FunctionAbiScalars_default_instance_._instance,
+    &::libghidra::_FunctionGroupFacts_default_instance_._instance,
+    &::libghidra::_FunctionFactsReport_default_instance_._instance,
+    &::libghidra::_SetFunctionNoReturnRequest_default_instance_._instance,
+    &::libghidra::_NoReturnChecks_default_instance_._instance,
+    &::libghidra::_NoReturnMutationReport_default_instance_._instance,
     &::libghidra::_CreateFunctionRequest_default_instance_._instance,
     &::libghidra::_CreateFunctionResponse_default_instance_._instance,
     &::libghidra::_BasicBlockRecord_default_instance_._instance,
@@ -1884,109 +2695,341 @@ static const ::_pb::Message* const file_default_instances[] = {
 const char descriptor_table_protodef_libghidra_2ffunctions_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n\031libghidra/functions.proto\022\tlibghidra\032\026"
-    "libghidra/common.proto\"\305\001\n\016FunctionRecor"
+    "libghidra/common.proto\"\343\002\n\016FunctionRecor"
     "d\022\025\n\rentry_address\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\025"
     "\n\rstart_address\030\003 \001(\004\022\023\n\013end_address\030\004 \001"
     "(\004\022\014\n\004size\030\005 \001(\004\022\026\n\016namespace_name\030\006 \001(\t"
     "\022\021\n\tprototype\030\007 \001(\t\022\020\n\010is_thunk\030\010 \001(\010\022\027\n"
-    "\017parameter_count\030\t \001(\r\"%\n\022GetFunctionReq"
-    "uest\022\017\n\007address\030\002 \001(\004\"B\n\023GetFunctionResp"
-    "onse\022+\n\010function\030\001 \001(\0132\031.libghidra.Funct"
-    "ionRecord\"c\n\024ListFunctionsRequest\022&\n\005ran"
-    "ge\030\002 \001(\0132\027.libghidra.AddressRange\022#\n\004pag"
-    "e\030\003 \001(\0132\025.libghidra.Pagination\"E\n\025ListFu"
-    "nctionsResponse\022,\n\tfunctions\030\001 \003(\0132\031.lib"
-    "ghidra.FunctionRecord\":\n\025RenameFunctionR"
-    "equest\022\017\n\007address\030\002 \001(\004\022\020\n\010new_name\030\003 \001("
-    "\t\"7\n\026RenameFunctionResponse\022\017\n\007renamed\030\001"
-    " \001(\010\022\014\n\004name\030\002 \001(\t\"D\n\025CreateFunctionRequ"
-    "est\022\017\n\007address\030\002 \001(\004\022\021\n\004name\030\003 \001(\tH\000\210\001\001B"
-    "\007\n\005_name\"V\n\026CreateFunctionResponse\022\017\n\007cr"
-    "eated\030\001 \001(\010\022+\n\010function\030\002 \001(\0132\031.libghidr"
-    "a.FunctionRecord\"}\n\020BasicBlockRecord\022\026\n\016"
-    "function_entry\030\001 \001(\004\022\025\n\rstart_address\030\002 "
-    "\001(\004\022\023\n\013end_address\030\003 \001(\004\022\021\n\tin_degree\030\004 "
-    "\001(\r\022\022\n\nout_degree\030\005 \001(\r\"e\n\026ListBasicBloc"
-    "ksRequest\022&\n\005range\030\002 \001(\0132\027.libghidra.Add"
-    "ressRange\022#\n\004page\030\003 \001(\0132\025.libghidra.Pagi"
-    "nation\"F\n\027ListBasicBlocksResponse\022+\n\006blo"
-    "cks\030\001 \003(\0132\033.libghidra.BasicBlockRecord\"l"
-    "\n\rCFGEdgeRecord\022\026\n\016function_entry\030\001 \001(\004\022"
-    "\027\n\017src_block_start\030\002 \001(\004\022\027\n\017dst_block_st"
-    "art\030\003 \001(\004\022\021\n\tedge_kind\030\004 \001(\t\"b\n\023ListCFGE"
-    "dgesRequest\022&\n\005range\030\002 \001(\0132\027.libghidra.A"
-    "ddressRange\022#\n\004page\030\003 \001(\0132\025.libghidra.Pa"
-    "gination\"\?\n\024ListCFGEdgesResponse\022\'\n\005edge"
-    "s\030\001 \003(\0132\030.libghidra.CFGEdgeRecord\"2\n\021Fun"
-    "ctionTagRecord\022\014\n\004name\030\001 \001(\t\022\017\n\007comment\030"
-    "\002 \001(\t\"\031\n\027ListFunctionTagsRequest\"F\n\030List"
-    "FunctionTagsResponse\022*\n\004tags\030\001 \003(\0132\034.lib"
-    "ghidra.FunctionTagRecord\"9\n\030CreateFuncti"
-    "onTagRequest\022\014\n\004name\030\002 \001(\t\022\017\n\007comment\030\003 "
-    "\001(\t\",\n\031CreateFunctionTagResponse\022\017\n\007crea"
-    "ted\030\001 \001(\010\"(\n\030DeleteFunctionTagRequest\022\014\n"
-    "\004name\030\002 \001(\t\",\n\031DeleteFunctionTagResponse"
-    "\022\017\n\007deleted\030\001 \001(\010\"D\n\030FunctionTagMappingR"
-    "ecord\022\026\n\016function_entry\030\001 \001(\004\022\020\n\010tag_nam"
-    "e\030\002 \001(\t\"8\n\036ListFunctionTagMappingsReques"
-    "t\022\026\n\016function_entry\030\002 \001(\004\"X\n\037ListFunctio"
-    "nTagMappingsResponse\0225\n\010mappings\030\001 \003(\0132#"
-    ".libghidra.FunctionTagMappingRecord\">\n\022T"
-    "agFunctionRequest\022\026\n\016function_entry\030\002 \001("
-    "\004\022\020\n\010tag_name\030\003 \001(\t\"&\n\023TagFunctionRespon"
-    "se\022\017\n\007updated\030\001 \001(\010\"@\n\024UntagFunctionRequ"
-    "est\022\026\n\016function_entry\030\002 \001(\004\022\020\n\010tag_name\030"
-    "\003 \001(\t\"(\n\025UntagFunctionResponse\022\017\n\007update"
-    "d\030\001 \001(\010\"9\n\020SwitchCaseRecord\022\r\n\005value\030\001 \001"
-    "(\003\022\026\n\016target_address\030\002 \001(\004\"\234\001\n\021SwitchTab"
-    "leRecord\022\026\n\016function_entry\030\001 \001(\004\022\026\n\016swit"
-    "ch_address\030\002 \001(\004\022\022\n\ncase_count\030\003 \001(\r\022*\n\005"
-    "cases\030\004 \003(\0132\033.libghidra.SwitchCaseRecord"
-    "\022\027\n\017default_address\030\005 \001(\004\"f\n\027ListSwitchT"
-    "ablesRequest\022&\n\005range\030\002 \001(\0132\027.libghidra."
-    "AddressRange\022#\n\004page\030\003 \001(\0132\025.libghidra.P"
-    "agination\"O\n\030ListSwitchTablesResponse\0223\n"
-    "\rswitch_tables\030\001 \003(\0132\034.libghidra.SwitchT"
-    "ableRecord\"w\n\017DominatorRecord\022\026\n\016functio"
-    "n_entry\030\001 \001(\004\022\025\n\rblock_address\030\002 \001(\004\022\024\n\014"
-    "idom_address\030\003 \001(\004\022\r\n\005depth\030\004 \001(\r\022\020\n\010is_"
-    "entry\030\005 \001(\010\"d\n\025ListDominatorsRequest\022&\n\005"
-    "range\030\002 \001(\0132\027.libghidra.AddressRange\022#\n\004"
-    "page\030\003 \001(\0132\025.libghidra.Pagination\"H\n\026Lis"
-    "tDominatorsResponse\022.\n\ndominators\030\001 \003(\0132"
-    "\032.libghidra.DominatorRecord\"{\n\023PostDomin"
-    "atorRecord\022\026\n\016function_entry\030\001 \001(\004\022\025\n\rbl"
-    "ock_address\030\002 \001(\004\022\025\n\ripdom_address\030\003 \001(\004"
-    "\022\r\n\005depth\030\004 \001(\r\022\017\n\007is_exit\030\005 \001(\010\"h\n\031List"
-    "PostDominatorsRequest\022&\n\005range\030\002 \001(\0132\027.l"
-    "ibghidra.AddressRange\022#\n\004page\030\003 \001(\0132\025.li"
-    "bghidra.Pagination\"U\n\032ListPostDominators"
-    "Response\0227\n\017post_dominators\030\001 \003(\0132\036.libg"
-    "hidra.PostDominatorRecord\"\215\001\n\nLoopRecord"
-    "\022\026\n\016function_entry\030\001 \001(\004\022\026\n\016header_addre"
-    "ss\030\002 \001(\004\022\030\n\020back_edge_source\030\003 \001(\004\022\021\n\tlo"
-    "op_kind\030\004 \001(\t\022\023\n\013block_count\030\005 \001(\r\022\r\n\005de"
-    "pth\030\006 \001(\r\"_\n\020ListLoopsRequest\022&\n\005range\030\002"
+    "\017parameter_count\030\t \001(\r\022\026\n\tno_return\030\n \001("
+    "\010H\000\210\001\001\022\035\n\020signature_source\030\013 \001(\tH\001\210\001\001\022%\n"
+    "\030entry_address_space_name\030\014 \001(\tH\002\210\001\001B\014\n\n"
+    "_no_returnB\023\n\021_signature_sourceB\033\n\031_entr"
+    "y_address_space_name\"%\n\022GetFunctionReque"
+    "st\022\017\n\007address\030\002 \001(\004\"B\n\023GetFunctionRespon"
+    "se\022+\n\010function\030\001 \001(\0132\031.libghidra.Functio"
+    "nRecord\"c\n\024ListFunctionsRequest\022&\n\005range"
+    "\030\002 \001(\0132\027.libghidra.AddressRange\022#\n\004page\030"
+    "\003 \001(\0132\025.libghidra.Pagination\"E\n\025ListFunc"
+    "tionsResponse\022,\n\tfunctions\030\001 \003(\0132\031.libgh"
+    "idra.FunctionRecord\"w\n\025RenameFunctionReq"
+    "uest\022;\n\020expected_context\030\001 \001(\0132!.libghid"
+    "ra.ExpectedProgramContext\022\017\n\007address\030\002 \001"
+    "(\004\022\020\n\010new_name\030\003 \001(\t\"l\n\026RenameFunctionRe"
+    "sponse\022\017\n\007renamed\030\001 \001(\010\022\014\n\004name\030\002 \001(\t\0223\n"
+    "\007receipt\030\003 \001(\0132\".libghidra.FunctionMutat"
+    "ionReceipt\"\242\001\n\027FunctionMutationReceipt\0229"
+    "\n\016effect_context\030\001 \001(\0132!.libghidra.Expec"
+    "tedProgramContext\022\031\n\021subject_symbol_id\030\002"
+    " \001(\004\022\025\n\rentry_address\030\003 \001(\004\022\032\n\022address_s"
+    "pace_name\030\004 \001(\t\"b\n\026QualifiedFunctionEntr"
+    "y\022\032\n\022address_space_name\030\001 \001(\t\022\032\n\rentry_a"
+    "ddress\030\002 \001(\004H\000\210\001\001B\020\n\016_entry_address\"\347\001\n\037"
+    "DeleteFunctionDefinitionRequest\022;\n\020expec"
+    "ted_context\030\001 \001(\0132!.libghidra.ExpectedPr"
+    "ogramContext\0221\n\006target\030\002 \001(\0132!.libghidra"
+    ".QualifiedFunctionEntry\022\037\n\022expected_symb"
+    "ol_id\030\003 \001(\004H\000\210\001\001\022\034\n\024preflight_profile_id"
+    "\030\004 \001(\tB\025\n\023_expected_symbol_id\"q\n\027Functio"
+    "nDeletionSubject\0220\n\005entry\030\001 \001(\0132!.libghi"
+    "dra.QualifiedFunctionEntry\022\026\n\tsymbol_id\030"
+    "\002 \001(\004H\000\210\001\001B\014\n\n_symbol_id\"\211\003\n\031FunctionDel"
+    "etionPreflight\022\036\n\021children_examined\030\001 \001("
+    "\rH\000\210\001\001\022\037\n\022references_counted\030\002 \001(\rH\001\210\001\001\022"
+    "\"\n\025body_records_examined\030\003 \001(\rH\002\210\001\001\022\"\n\025t"
+    "ag_mappings_examined\030\004 \001(\rH\003\210\001\001\022%\n\030addre"
+    "ss_symbols_examined\030\005 \001(\rH\004\210\001\001\022#\n\026incomi"
+    "ng_thunk_present\030\006 \001(\010H\005\210\001\001B\024\n\022_children"
+    "_examinedB\025\n\023_references_countedB\030\n\026_bod"
+    "y_records_examinedB\030\n\026_tag_mappings_exam"
+    "inedB\033\n\031_address_symbols_examinedB\031\n\027_in"
+    "coming_thunk_present\"\345\005\n\026FunctionDeletio"
+    "nReport\022\027\n\nprofile_id\030\001 \001(\tH\000\210\001\001\022<\n\021vali"
+    "dated_context\030\002 \001(\0132!.libghidra.Expected"
+    "ProgramContext\022<\n\020original_subject\030\003 \001(\013"
+    "2\".libghidra.FunctionDeletionSubject\022\035\n\020"
+    "mutation_started\030\004 \001(\010H\001\210\001\001\022B\n\022target_ob"
+    "servation\030\005 \001(\0162&.libghidra.FunctionDele"
+    "tionObservation\022;\n\020observed_context\030\006 \001("
+    "\0132!.libghidra.ExpectedProgramContext\022!\n\024"
+    "observed_function_id\030\007 \001(\004H\002\210\001\001\022@\n\021share"
+    "d_completion\030\010 \001(\0162%.libghidra.FunctionD"
+    "eletionCompletion\0223\n\007outcome\030\t \001(\0162\".lib"
+    "ghidra.FunctionDeletionOutcome\0221\n\006reason"
+    "\030\n \001(\0162!.libghidra.FunctionDeletionReaso"
+    "n\0227\n\tpreflight\030\013 \001(\0132$.libghidra.Functio"
+    "nDeletionPreflight\022B\n\014cancellation\030\014 \001(\016"
+    "2\'.libghidra.FunctionDeletionCancellatio"
+    "nH\003\210\001\001B\r\n\013_profile_idB\023\n\021_mutation_start"
+    "edB\027\n\025_observed_function_idB\017\n\r_cancella"
+    "tion\"s\n\031FunctionAnnotationSubject\0220\n\005ent"
+    "ry\030\001 \001(\0132!.libghidra.QualifiedFunctionEn"
+    "try\022\026\n\tsymbol_id\030\002 \001(\004H\000\210\001\001B\014\n\n_symbol_i"
+    "d\"\274\002\n\027GetFunctionFactsRequest\022;\n\020expecte"
+    "d_context\030\001 \001(\0132!.libghidra.ExpectedProg"
+    "ramContext\0221\n\006target\030\002 \001(\0132!.libghidra.Q"
+    "ualifiedFunctionEntry\022\037\n\022expected_symbol"
+    "_id\030\003 \001(\004H\000\210\001\001\022\022\n\nprofile_id\030\004 \001(\t\022-\n\006gr"
+    "oups\030\005 \003(\0162\035.libghidra.FunctionFactsGrou"
+    "p\0226\n\017required_groups\030\006 \003(\0162\035.libghidra.F"
+    "unctionFactsGroupB\025\n\023_expected_symbol_id"
+    "\"\?\n\027FunctionAnnotationFacts\022\026\n\tno_return"
+    "\030\001 \001(\010H\000\210\001\001B\014\n\n_no_return\"\210\003\n\022FunctionAb"
+    "iScalars\022\034\n\017raw_stack_purge\030\001 \001(\005H\000\210\001\001\022\034"
+    "\n\017native_is_valid\030\002 \001(\010H\001\210\001\001\0222\n\013purge_st"
+    "ate\030\003 \001(\0162\035.libghidra.FunctionPurgeState"
+    "\022$\n\027custom_variable_storage\030\004 \001(\010H\002\210\001\001\022\025"
+    "\n\010var_args\030\005 \001(\010H\003\210\001\001\022$\n\027calling_convent"
+    "ion_name\030\006 \001(\tH\004\210\001\001\022\035\n\020signature_source\030"
+    "\007 \001(\tH\005\210\001\001B\022\n\020_raw_stack_purgeB\022\n\020_nativ"
+    "e_is_validB\032\n\030_custom_variable_storageB\013"
+    "\n\t_var_argsB\032\n\030_calling_convention_nameB"
+    "\023\n\021_signature_source\"\343\001\n\022FunctionGroupFa"
+    "cts\022,\n\005group\030\001 \001(\0162\035.libghidra.FunctionF"
+    "actsGroup\0222\n\010coverage\030\002 \001(\0162 .libghidra."
+    "FunctionFactsCoverage\0227\n\013annotations\030\003 \001"
+    "(\0132\".libghidra.FunctionAnnotationFacts\0222"
+    "\n\013abi_scalars\030\004 \001(\0132\035.libghidra.Function"
+    "AbiScalars\"\222\003\n\023FunctionFactsReport\022\027\n\npr"
+    "ofile_id\030\001 \001(\tH\000\210\001\001\022<\n\021validated_context"
+    "\030\002 \001(\0132!.libghidra.ExpectedProgramContex"
+    "t\0225\n\007subject\030\003 \001(\0132$.libghidra.FunctionA"
+    "nnotationSubject\022=\n\017effective_owner\030\004 \001("
+    "\0132$.libghidra.FunctionAnnotationSubject\022"
+    ";\n\020observed_context\030\005 \001(\0132!.libghidra.Ex"
+    "pectedProgramContext\022-\n\006groups\030\006 \003(\0132\035.l"
+    "ibghidra.FunctionGroupFacts\0223\n\006reason\030\007 "
+    "\001(\0162#.libghidra.FunctionAnnotationReason"
+    "B\r\n\013_profile_id\"\306\002\n\032SetFunctionNoReturnR"
+    "equest\022;\n\020expected_context\030\001 \001(\0132!.libgh"
+    "idra.ExpectedProgramContext\0221\n\006target\030\002 "
+    "\001(\0132!.libghidra.QualifiedFunctionEntry\022\037"
+    "\n\022expected_symbol_id\030\003 \001(\004H\000\210\001\001\022\022\n\nprofi"
+    "le_id\030\004 \001(\t\022\036\n\021desired_no_return\030\005 \001(\010H\001"
+    "\210\001\001\022\037\n\022expected_no_return\030\006 \001(\010H\002\210\001\001B\025\n\023"
+    "_expected_symbol_idB\024\n\022_desired_no_retur"
+    "nB\025\n\023_expected_no_return\"\201\002\n\016NoReturnChe"
+    "cks\022:\n\020identity_profile\030\001 \001(\0162 .libghidr"
+    "a.FunctionFactsCoverage\022>\n\024dependency_ad"
+    "mission\030\002 \001(\0162 .libghidra.FunctionFactsC"
+    "overage\022:\n\020prior_annotation\030\003 \001(\0162 .libg"
+    "hidra.FunctionFactsCoverage\0227\n\rpostcondi"
+    "tion\030\004 \001(\0162 .libghidra.FunctionFactsCove"
+    "rage\"\253\007\n\026NoReturnMutationReport\022\027\n\nprofi"
+    "le_id\030\001 \001(\tH\000\210\001\001\022<\n\021validated_context\030\002 "
+    "\001(\0132!.libghidra.ExpectedProgramContext\0225"
+    "\n\007subject\030\003 \001(\0132$.libghidra.FunctionAnno"
+    "tationSubject\022=\n\017effective_owner\030\004 \001(\0132$"
+    ".libghidra.FunctionAnnotationSubject\022\035\n\020"
+    "before_no_return\030\005 \001(\010H\001\210\001\001\022\035\n\020mutation_"
+    "started\030\006 \001(\010H\002\210\001\001\0223\n\013observation\030\007 \001(\0162"
+    "\036.libghidra.NoReturnObservation\022;\n\020obser"
+    "ved_context\030\010 \001(\0132!.libghidra.ExpectedPr"
+    "ogramContext\022!\n\024observed_function_id\030\t \001"
+    "(\004H\003\210\001\001\022\037\n\022observed_no_return\030\n \001(\010H\004\210\001\001"
+    "\0227\n\rpostcondition\030\013 \001(\0162 .libghidra.NoRe"
+    "turnPostcondition\022)\n\006checks\030\014 \001(\0132\031.libg"
+    "hidra.NoReturnChecks\0221\n\ncompletion\030\r \001(\016"
+    "2\035.libghidra.NoReturnCompletion\022+\n\007outco"
+    "me\030\016 \001(\0162\032.libghidra.NoReturnOutcome\0223\n\006"
+    "reason\030\017 \001(\0162#.libghidra.FunctionAnnotat"
+    "ionReason\0225\n\014cancellation\030\020 \001(\0162\037.libghi"
+    "dra.NoReturnCancellation\0227\n\010analysis\030\021 \001"
+    "(\0162%.libghidra.FunctionAnnotationAnalysi"
+    "sB\r\n\013_profile_idB\023\n\021_before_no_returnB\023\n"
+    "\021_mutation_startedB\027\n\025_observed_function"
+    "_idB\025\n\023_observed_no_return\"D\n\025CreateFunc"
+    "tionRequest\022\017\n\007address\030\002 \001(\004\022\021\n\004name\030\003 \001"
+    "(\tH\000\210\001\001B\007\n\005_name\"V\n\026CreateFunctionRespon"
+    "se\022\017\n\007created\030\001 \001(\010\022+\n\010function\030\002 \001(\0132\031."
+    "libghidra.FunctionRecord\"}\n\020BasicBlockRe"
+    "cord\022\026\n\016function_entry\030\001 \001(\004\022\025\n\rstart_ad"
+    "dress\030\002 \001(\004\022\023\n\013end_address\030\003 \001(\004\022\021\n\tin_d"
+    "egree\030\004 \001(\r\022\022\n\nout_degree\030\005 \001(\r\"e\n\026ListB"
+    "asicBlocksRequest\022&\n\005range\030\002 \001(\0132\027.libgh"
+    "idra.AddressRange\022#\n\004page\030\003 \001(\0132\025.libghi"
+    "dra.Pagination\"F\n\027ListBasicBlocksRespons"
+    "e\022+\n\006blocks\030\001 \003(\0132\033.libghidra.BasicBlock"
+    "Record\"l\n\rCFGEdgeRecord\022\026\n\016function_entr"
+    "y\030\001 \001(\004\022\027\n\017src_block_start\030\002 \001(\004\022\027\n\017dst_"
+    "block_start\030\003 \001(\004\022\021\n\tedge_kind\030\004 \001(\t\"b\n\023"
+    "ListCFGEdgesRequest\022&\n\005range\030\002 \001(\0132\027.lib"
+    "ghidra.AddressRange\022#\n\004page\030\003 \001(\0132\025.libg"
+    "hidra.Pagination\"\?\n\024ListCFGEdgesResponse"
+    "\022\'\n\005edges\030\001 \003(\0132\030.libghidra.CFGEdgeRecor"
+    "d\"2\n\021FunctionTagRecord\022\014\n\004name\030\001 \001(\t\022\017\n\007"
+    "comment\030\002 \001(\t\"\031\n\027ListFunctionTagsRequest"
+    "\"F\n\030ListFunctionTagsResponse\022*\n\004tags\030\001 \003"
+    "(\0132\034.libghidra.FunctionTagRecord\"9\n\030Crea"
+    "teFunctionTagRequest\022\014\n\004name\030\002 \001(\t\022\017\n\007co"
+    "mment\030\003 \001(\t\",\n\031CreateFunctionTagResponse"
+    "\022\017\n\007created\030\001 \001(\010\"(\n\030DeleteFunctionTagRe"
+    "quest\022\014\n\004name\030\002 \001(\t\",\n\031DeleteFunctionTag"
+    "Response\022\017\n\007deleted\030\001 \001(\010\"D\n\030FunctionTag"
+    "MappingRecord\022\026\n\016function_entry\030\001 \001(\004\022\020\n"
+    "\010tag_name\030\002 \001(\t\"8\n\036ListFunctionTagMappin"
+    "gsRequest\022\026\n\016function_entry\030\002 \001(\004\"X\n\037Lis"
+    "tFunctionTagMappingsResponse\0225\n\010mappings"
+    "\030\001 \003(\0132#.libghidra.FunctionTagMappingRec"
+    "ord\">\n\022TagFunctionRequest\022\026\n\016function_en"
+    "try\030\002 \001(\004\022\020\n\010tag_name\030\003 \001(\t\"&\n\023TagFuncti"
+    "onResponse\022\017\n\007updated\030\001 \001(\010\"@\n\024UntagFunc"
+    "tionRequest\022\026\n\016function_entry\030\002 \001(\004\022\020\n\010t"
+    "ag_name\030\003 \001(\t\"(\n\025UntagFunctionResponse\022\017"
+    "\n\007updated\030\001 \001(\010\"9\n\020SwitchCaseRecord\022\r\n\005v"
+    "alue\030\001 \001(\003\022\026\n\016target_address\030\002 \001(\004\"\234\001\n\021S"
+    "witchTableRecord\022\026\n\016function_entry\030\001 \001(\004"
+    "\022\026\n\016switch_address\030\002 \001(\004\022\022\n\ncase_count\030\003"
+    " \001(\r\022*\n\005cases\030\004 \003(\0132\033.libghidra.SwitchCa"
+    "seRecord\022\027\n\017default_address\030\005 \001(\004\"f\n\027Lis"
+    "tSwitchTablesRequest\022&\n\005range\030\002 \001(\0132\027.li"
+    "bghidra.AddressRange\022#\n\004page\030\003 \001(\0132\025.lib"
+    "ghidra.Pagination\"O\n\030ListSwitchTablesRes"
+    "ponse\0223\n\rswitch_tables\030\001 \003(\0132\034.libghidra"
+    ".SwitchTableRecord\"w\n\017DominatorRecord\022\026\n"
+    "\016function_entry\030\001 \001(\004\022\025\n\rblock_address\030\002"
+    " \001(\004\022\024\n\014idom_address\030\003 \001(\004\022\r\n\005depth\030\004 \001("
+    "\r\022\020\n\010is_entry\030\005 \001(\010\"d\n\025ListDominatorsReq"
+    "uest\022&\n\005range\030\002 \001(\0132\027.libghidra.AddressR"
+    "ange\022#\n\004page\030\003 \001(\0132\025.libghidra.Paginatio"
+    "n\"H\n\026ListDominatorsResponse\022.\n\ndominator"
+    "s\030\001 \003(\0132\032.libghidra.DominatorRecord\"{\n\023P"
+    "ostDominatorRecord\022\026\n\016function_entry\030\001 \001"
+    "(\004\022\025\n\rblock_address\030\002 \001(\004\022\025\n\ripdom_addre"
+    "ss\030\003 \001(\004\022\r\n\005depth\030\004 \001(\r\022\017\n\007is_exit\030\005 \001(\010"
+    "\"h\n\031ListPostDominatorsRequest\022&\n\005range\030\002"
     " \001(\0132\027.libghidra.AddressRange\022#\n\004page\030\003 "
-    "\001(\0132\025.libghidra.Pagination\"9\n\021ListLoopsR"
-    "esponse\022$\n\005loops\030\001 \003(\0132\025.libghidra.LoopR"
-    "ecord\"\257\001\n\023StackVariableRecord\022\016\n\006var_id\030"
-    "\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\021\n\tdata_type\030\003 \001(\t\022\024"
-    "\n\014stack_offset\030\004 \001(\003\022\014\n\004size\030\005 \001(\r\022\024\n\014is"
-    "_parameter\030\006 \001(\010\022\030\n\020first_use_offset\030\007 \001"
-    "(\005\022\023\n\013source_type\030\010 \001(\t\"\227\002\n\023FunctionFram"
-    "eRecord\022\026\n\016function_entry\030\001 \001(\004\022\022\n\nframe"
-    "_size\030\002 \001(\003\022\022\n\nlocal_size\030\003 \001(\003\022\026\n\016param"
-    "eter_size\030\004 \001(\003\022\030\n\020parameter_offset\030\005 \001("
-    "\003\022\035\n\025return_address_offset\030\006 \001(\003\022\026\n\016grow"
-    "s_negative\030\007 \001(\010\022\036\n\026stack_pointer_regist"
-    "er\030\010 \001(\t\0227\n\017stack_variables\030\t \003(\0132\036.libg"
-    "hidra.StackVariableRecord\"h\n\031ListFunctio"
-    "nFramesRequest\022&\n\005range\030\002 \001(\0132\027.libghidr"
-    "a.AddressRange\022#\n\004page\030\003 \001(\0132\025.libghidra"
-    ".Pagination\"L\n\032ListFunctionFramesRespons"
-    "e\022.\n\006frames\030\001 \003(\0132\036.libghidra.FunctionFr"
-    "ameRecord2\330\014\n\020FunctionsService\022L\n\013GetFun"
+    "\001(\0132\025.libghidra.Pagination\"U\n\032ListPostDo"
+    "minatorsResponse\0227\n\017post_dominators\030\001 \003("
+    "\0132\036.libghidra.PostDominatorRecord\"\215\001\n\nLo"
+    "opRecord\022\026\n\016function_entry\030\001 \001(\004\022\026\n\016head"
+    "er_address\030\002 \001(\004\022\030\n\020back_edge_source\030\003 \001"
+    "(\004\022\021\n\tloop_kind\030\004 \001(\t\022\023\n\013block_count\030\005 \001"
+    "(\r\022\r\n\005depth\030\006 \001(\r\"_\n\020ListLoopsRequest\022&\n"
+    "\005range\030\002 \001(\0132\027.libghidra.AddressRange\022#\n"
+    "\004page\030\003 \001(\0132\025.libghidra.Pagination\"9\n\021Li"
+    "stLoopsResponse\022$\n\005loops\030\001 \003(\0132\025.libghid"
+    "ra.LoopRecord\"\257\001\n\023StackVariableRecord\022\016\n"
+    "\006var_id\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\021\n\tdata_type"
+    "\030\003 \001(\t\022\024\n\014stack_offset\030\004 \001(\003\022\014\n\004size\030\005 \001"
+    "(\r\022\024\n\014is_parameter\030\006 \001(\010\022\030\n\020first_use_of"
+    "fset\030\007 \001(\005\022\023\n\013source_type\030\010 \001(\t\"\227\002\n\023Func"
+    "tionFrameRecord\022\026\n\016function_entry\030\001 \001(\004\022"
+    "\022\n\nframe_size\030\002 \001(\003\022\022\n\nlocal_size\030\003 \001(\003\022"
+    "\026\n\016parameter_size\030\004 \001(\003\022\030\n\020parameter_off"
+    "set\030\005 \001(\003\022\035\n\025return_address_offset\030\006 \001(\003"
+    "\022\026\n\016grows_negative\030\007 \001(\010\022\036\n\026stack_pointe"
+    "r_register\030\010 \001(\t\0227\n\017stack_variables\030\t \003("
+    "\0132\036.libghidra.StackVariableRecord\"h\n\031Lis"
+    "tFunctionFramesRequest\022&\n\005range\030\002 \001(\0132\027."
+    "libghidra.AddressRange\022#\n\004page\030\003 \001(\0132\025.l"
+    "ibghidra.Pagination\"L\n\032ListFunctionFrame"
+    "sResponse\022.\n\006frames\030\001 \003(\0132\036.libghidra.Fu"
+    "nctionFrameRecord*\240\001\n\033FunctionDeletionOb"
+    "servation\022,\n(FUNCTION_DELETION_OBSERVATI"
+    "ON_UNOBSERVED\020\000\022)\n%FUNCTION_DELETION_OBS"
+    "ERVATION_PRESENT\020\001\022(\n$FUNCTION_DELETION_"
+    "OBSERVATION_ABSENT\020\002*\370\001\n\032FunctionDeletio"
+    "nCompletion\022(\n$FUNCTION_DELETION_COMPLET"
+    "ION_UNKNOWN\020\000\022,\n(FUNCTION_DELETION_COMPL"
+    "ETION_NOT_STARTED\020\001\022*\n&FUNCTION_DELETION"
+    "_COMPLETION_FINALIZED\020\002\022(\n$FUNCTION_DELE"
+    "TION_COMPLETION_PENDING\020\003\022,\n(FUNCTION_DE"
+    "LETION_COMPLETION_ROLLED_BACK\020\004*\340\002\n\027Func"
+    "tionDeletionOutcome\022%\n!FUNCTION_DELETION"
+    "_OUTCOME_UNKNOWN\020\000\0226\n2FUNCTION_DELETION_"
+    "OUTCOME_REJECTED_BEFORE_MUTATION\020\001\0227\n3FU"
+    "NCTION_DELETION_OUTCOME_CANCELLED_BEFORE"
+    "_MUTATION\020\002\022%\n!FUNCTION_DELETION_OUTCOME"
+    "_REMOVED\020\003\022)\n%FUNCTION_DELETION_OUTCOME_"
+    "UNCONFIRMED\020\004\022)\n%FUNCTION_DELETION_OUTCO"
+    "ME_ROLLED_BACK\020\005\0220\n,FUNCTION_DELETION_OU"
+    "TCOME_PARTIAL_OR_UNKNOWN\020\006*\204\004\n\026FunctionD"
+    "eletionReason\022$\n FUNCTION_DELETION_REASO"
+    "N_UNKNOWN\020\000\0220\n,FUNCTION_DELETION_REASON_"
+    "PROFILE_UNSUPPORTED\020\001\022/\n+FUNCTION_DELETI"
+    "ON_REASON_DEPENDENCY_PRESENT\020\002\022,\n(FUNCTI"
+    "ON_DELETION_REASON_PREFLIGHT_LIMIT\020\003\022-\n)"
+    "FUNCTION_DELETION_REASON_CONTEXT_MISMATC"
+    "H\020\004\0221\n-FUNCTION_DELETION_REASON_EXPECTED"
+    "_ID_MISMATCH\020\005\022+\n\'FUNCTION_DELETION_REAS"
+    "ON_NATIVE_FAILURE\020\006\022!\n\035FUNCTION_DELETION"
+    "_REASON_BUSY\020\007\022,\n(FUNCTION_DELETION_REAS"
+    "ON_INVALID_REQUEST\020\010\022&\n\"FUNCTION_DELETIO"
+    "N_REASON_CANCELLED\020\t\022+\n\'FUNCTION_DELETIO"
+    "N_REASON_MISSING_TARGET\020\n*\266\001\n\034FunctionDe"
+    "letionCancellation\022-\n)FUNCTION_DELETION_"
+    "CANCELLATION_UNOBSERVED\020\000\022:\n6FUNCTION_DE"
+    "LETION_CANCELLATION_HONORED_BEFORE_MUTAT"
+    "ION\020\001\022+\n\'FUNCTION_DELETION_CANCELLATION_"
+    "DEFERRED\020\002*\326\001\n\022FunctionFactsGroup\022 \n\034FUN"
+    "CTION_FACTS_GROUP_UNKNOWN\020\000\022$\n FUNCTION_"
+    "FACTS_GROUP_ANNOTATIONS\020\001\022$\n FUNCTION_FA"
+    "CTS_GROUP_ABI_SCALARS\020\002\022&\n\"FUNCTION_FACT"
+    "S_GROUP_FRAME_EXTENTS\020\003\022*\n&FUNCTION_FACT"
+    "S_GROUP_SIGNATURE_STORAGE\020\004*\276\001\n\025Function"
+    "FactsCoverage\022#\n\037FUNCTION_FACTS_COVERAGE"
+    "_UNKNOWN\020\000\022)\n%FUNCTION_FACTS_COVERAGE_NO"
+    "T_REQUESTED\020\001\022$\n FUNCTION_FACTS_COVERAGE"
+    "_COMPLETE\020\002\022/\n+FUNCTION_FACTS_COVERAGE_U"
+    "NAVAILABLE_PROFILE\020\003*x\n\022FunctionPurgeSta"
+    "te\022 \n\034FUNCTION_PURGE_STATE_UNKNOWN\020\000\022\036\n\032"
+    "FUNCTION_PURGE_STATE_KNOWN\020\001\022 \n\034FUNCTION"
+    "_PURGE_STATE_INVALID\020\002*\200\001\n\023NoReturnObser"
+    "vation\022$\n NO_RETURN_OBSERVATION_UNOBSERV"
+    "ED\020\000\022!\n\035NO_RETURN_OBSERVATION_PRESENT\020\001\022"
+    " \n\034NO_RETURN_OBSERVATION_ABSENT\020\002*\216\001\n\025No"
+    "ReturnPostcondition\022&\n\"NO_RETURN_POSTCON"
+    "DITION_UNOBSERVED\020\000\022%\n!NO_RETURN_POSTCON"
+    "DITION_SATISFIED\020\001\022&\n\"NO_RETURN_POSTCOND"
+    "ITION_MISMATCHED\020\002*\260\001\n\022NoReturnCompletio"
+    "n\022 \n\034NO_RETURN_COMPLETION_UNKNOWN\020\000\022$\n N"
+    "O_RETURN_COMPLETION_NOT_ENTERED\020\001\022\'\n#NO_"
+    "RETURN_COMPLETION_PENDING_SHARED\020\002\022)\n%NO"
+    "_RETURN_COMPLETION_FINALIZED_SHARED\020\003*\261\002"
+    "\n\017NoReturnOutcome\022\035\n\031NO_RETURN_OUTCOME_U"
+    "NKNOWN\020\000\022(\n$NO_RETURN_OUTCOME_UNCHANGED_"
+    "OBSERVED\020\001\022\'\n#NO_RETURN_OUTCOME_CHANGED_"
+    "FINALIZED\020\002\022.\n*NO_RETURN_OUTCOME_REJECTE"
+    "D_BEFORE_MUTATION\020\003\022/\n+NO_RETURN_OUTCOME"
+    "_CANCELLED_BEFORE_DECISION\020\004\022!\n\035NO_RETUR"
+    "N_OUTCOME_UNCONFIRMED\020\005\022(\n$NO_RETURN_OUT"
+    "COME_PARTIAL_OR_UNKNOWN\020\006*\204\007\n\030FunctionAn"
+    "notationReason\022&\n\"FUNCTION_ANNOTATION_RE"
+    "ASON_UNKNOWN\020\000\022.\n*FUNCTION_ANNOTATION_RE"
+    "ASON_INVALID_REQUEST\020\001\0222\n.FUNCTION_ANNOT"
+    "ATION_REASON_PROFILE_UNSUPPORTED\020\002\022.\n*FU"
+    "NCTION_ANNOTATION_REASON_UNMAPPED_TARGET"
+    "\020\003\0223\n/FUNCTION_ANNOTATION_REASON_MISSING"
+    "_EXACT_TARGET\020\004\022/\n+FUNCTION_ANNOTATION_R"
+    "EASON_CONTEXT_MISMATCH\020\005\022*\n&FUNCTION_ANN"
+    "OTATION_REASON_ID_MISMATCH\020\006\0226\n2FUNCTION"
+    "_ANNOTATION_REASON_EXPECTED_VALUE_MISMAT"
+    "CH\020\007\022-\n)FUNCTION_ANNOTATION_REASON_OUTGO"
+    "ING_THUNK\020\010\0222\n.FUNCTION_ANNOTATION_REASO"
+    "N_INCOMING_DEPENDENCY\020\t\0223\n/FUNCTION_ANNO"
+    "TATION_REASON_COVERAGE_UNAVAILABLE\020\n\022-\n)"
+    "FUNCTION_ANNOTATION_REASON_LIMIT_EXCEEDE"
+    "D\020\013\022#\n\037FUNCTION_ANNOTATION_REASON_BUSY\020\014"
+    "\0221\n-FUNCTION_ANNOTATION_REASON_INCONSIST"
+    "ENT_STATE\020\r\022(\n$FUNCTION_ANNOTATION_REASO"
+    "N_CANCELLED\020\016\022-\n)FUNCTION_ANNOTATION_REA"
+    "SON_NATIVE_FAILURE\020\017\0223\n/FUNCTION_ANNOTAT"
+    "ION_REASON_POSTCONDITION_FAILED\020\020\0225\n1FUN"
+    "CTION_ANNOTATION_REASON_COMPLETION_UNCON"
+    "FIRMED\020\021*\327\001\n\024NoReturnCancellation\022\"\n\036NO_"
+    "RETURN_CANCELLATION_UNKNOWN\020\000\0223\n/NO_RETU"
+    "RN_CANCELLATION_NOT_OBSERVED_AT_DECISION"
+    "\020\001\0222\n.NO_RETURN_CANCELLATION_HONORED_BEF"
+    "ORE_DECISION\020\002\0222\n.NO_RETURN_CANCELLATION"
+    "_DEFERRED_AFTER_DECISION\020\003*t\n\032FunctionAn"
+    "notationAnalysis\022(\n$FUNCTION_ANNOTATION_"
+    "ANALYSIS_UNKNOWN\020\000\022,\n(FUNCTION_ANNOTATIO"
+    "N_ANALYSIS_NOT_AWAITED\020\0012\374\016\n\020FunctionsSe"
+    "rvice\022V\n\020GetFunctionFacts\022\".libghidra.Ge"
+    "tFunctionFactsRequest\032\036.libghidra.Functi"
+    "onFactsReport\022_\n\023SetFunctionNoReturn\022%.l"
+    "ibghidra.SetFunctionNoReturnRequest\032!.li"
+    "bghidra.NoReturnMutationReport\022L\n\013GetFun"
     "ction\022\035.libghidra.GetFunctionRequest\032\036.l"
     "ibghidra.GetFunctionResponse\022R\n\rListFunc"
     "tions\022\037.libghidra.ListFunctionsRequest\032 "
@@ -1997,37 +3040,40 @@ const char descriptor_table_protodef_libghidra_2ffunctions_2eproto[] ABSL_ATTRIB
     "ctionRequest\032!.libghidra.CreateFunctionR"
     "esponse\022U\n\016RenameFunction\022 .libghidra.Re"
     "nameFunctionRequest\032!.libghidra.RenameFu"
-    "nctionResponse\022X\n\017ListBasicBlocks\022!.libg"
-    "hidra.ListBasicBlocksRequest\032\".libghidra"
-    ".ListBasicBlocksResponse\022O\n\014ListCFGEdges"
-    "\022\036.libghidra.ListCFGEdgesRequest\032\037.libgh"
-    "idra.ListCFGEdgesResponse\022[\n\020ListFunctio"
-    "nTags\022\".libghidra.ListFunctionTagsReques"
-    "t\032#.libghidra.ListFunctionTagsResponse\022^"
-    "\n\021CreateFunctionTag\022#.libghidra.CreateFu"
-    "nctionTagRequest\032$.libghidra.CreateFunct"
-    "ionTagResponse\022^\n\021DeleteFunctionTag\022#.li"
-    "bghidra.DeleteFunctionTagRequest\032$.libgh"
-    "idra.DeleteFunctionTagResponse\022p\n\027ListFu"
-    "nctionTagMappings\022).libghidra.ListFuncti"
-    "onTagMappingsRequest\032*.libghidra.ListFun"
-    "ctionTagMappingsResponse\022L\n\013TagFunction\022"
-    "\035.libghidra.TagFunctionRequest\032\036.libghid"
-    "ra.TagFunctionResponse\022R\n\rUntagFunction\022"
-    "\037.libghidra.UntagFunctionRequest\032 .libgh"
-    "idra.UntagFunctionResponse\022[\n\020ListSwitch"
-    "Tables\022\".libghidra.ListSwitchTablesReque"
-    "st\032#.libghidra.ListSwitchTablesResponse\022"
-    "U\n\016ListDominators\022 .libghidra.ListDomina"
-    "torsRequest\032!.libghidra.ListDominatorsRe"
-    "sponse\022a\n\022ListPostDominators\022$.libghidra"
-    ".ListPostDominatorsRequest\032%.libghidra.L"
-    "istPostDominatorsResponse\022F\n\tListLoops\022\033"
-    ".libghidra.ListLoopsRequest\032\034.libghidra."
-    "ListLoopsResponse\022a\n\022ListFunctionFrames\022"
-    "$.libghidra.ListFunctionFramesRequest\032%."
-    "libghidra.ListFunctionFramesResponseB\035\n\t"
-    "libghidraB\016FunctionsProtoP\001b\006proto3"
+    "nctionResponse\022i\n\030DeleteFunctionDefiniti"
+    "on\022*.libghidra.DeleteFunctionDefinitionR"
+    "equest\032!.libghidra.FunctionDeletionRepor"
+    "t\022X\n\017ListBasicBlocks\022!.libghidra.ListBas"
+    "icBlocksRequest\032\".libghidra.ListBasicBlo"
+    "cksResponse\022O\n\014ListCFGEdges\022\036.libghidra."
+    "ListCFGEdgesRequest\032\037.libghidra.ListCFGE"
+    "dgesResponse\022[\n\020ListFunctionTags\022\".libgh"
+    "idra.ListFunctionTagsRequest\032#.libghidra"
+    ".ListFunctionTagsResponse\022^\n\021CreateFunct"
+    "ionTag\022#.libghidra.CreateFunctionTagRequ"
+    "est\032$.libghidra.CreateFunctionTagRespons"
+    "e\022^\n\021DeleteFunctionTag\022#.libghidra.Delet"
+    "eFunctionTagRequest\032$.libghidra.DeleteFu"
+    "nctionTagResponse\022p\n\027ListFunctionTagMapp"
+    "ings\022).libghidra.ListFunctionTagMappings"
+    "Request\032*.libghidra.ListFunctionTagMappi"
+    "ngsResponse\022L\n\013TagFunction\022\035.libghidra.T"
+    "agFunctionRequest\032\036.libghidra.TagFunctio"
+    "nResponse\022R\n\rUntagFunction\022\037.libghidra.U"
+    "ntagFunctionRequest\032 .libghidra.UntagFun"
+    "ctionResponse\022[\n\020ListSwitchTables\022\".libg"
+    "hidra.ListSwitchTablesRequest\032#.libghidr"
+    "a.ListSwitchTablesResponse\022U\n\016ListDomina"
+    "tors\022 .libghidra.ListDominatorsRequest\032!"
+    ".libghidra.ListDominatorsResponse\022a\n\022Lis"
+    "tPostDominators\022$.libghidra.ListPostDomi"
+    "natorsRequest\032%.libghidra.ListPostDomina"
+    "torsResponse\022F\n\tListLoops\022\033.libghidra.Li"
+    "stLoopsRequest\032\034.libghidra.ListLoopsResp"
+    "onse\022a\n\022ListFunctionFrames\022$.libghidra.L"
+    "istFunctionFramesRequest\032%.libghidra.Lis"
+    "tFunctionFramesResponseB\035\n\tlibghidraB\016Fu"
+    "nctionsProtoP\001b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_libghidra_2ffunctions_2eproto_deps[1] =
     {
@@ -2037,13 +3083,13 @@ static ::absl::once_flag descriptor_table_libghidra_2ffunctions_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_libghidra_2ffunctions_2eproto = {
     false,
     false,
-    5795,
+    15182,
     descriptor_table_protodef_libghidra_2ffunctions_2eproto,
     "libghidra/functions.proto",
     &descriptor_table_libghidra_2ffunctions_2eproto_once,
     descriptor_table_libghidra_2ffunctions_2eproto_deps,
     1,
-    46,
+    61,
     schemas,
     file_default_instances,
     TableStruct_libghidra_2ffunctions_2eproto::offsets,
@@ -2051,10 +3097,149 @@ PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_libghidra_2ffu
     file_level_service_descriptors_libghidra_2ffunctions_2eproto,
 };
 namespace libghidra {
+const ::google::protobuf::EnumDescriptor* FunctionDeletionObservation_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[0];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionDeletionObservation_internal_data_[] = {
+    196608u, 0u, };
+bool FunctionDeletionObservation_IsValid(int value) {
+  return 0 <= value && value <= 2;
+}
+const ::google::protobuf::EnumDescriptor* FunctionDeletionCompletion_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[1];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionDeletionCompletion_internal_data_[] = {
+    327680u, 0u, };
+bool FunctionDeletionCompletion_IsValid(int value) {
+  return 0 <= value && value <= 4;
+}
+const ::google::protobuf::EnumDescriptor* FunctionDeletionOutcome_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[2];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionDeletionOutcome_internal_data_[] = {
+    458752u, 0u, };
+bool FunctionDeletionOutcome_IsValid(int value) {
+  return 0 <= value && value <= 6;
+}
+const ::google::protobuf::EnumDescriptor* FunctionDeletionReason_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[3];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionDeletionReason_internal_data_[] = {
+    720896u, 0u, };
+bool FunctionDeletionReason_IsValid(int value) {
+  return 0 <= value && value <= 10;
+}
+const ::google::protobuf::EnumDescriptor* FunctionDeletionCancellation_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[4];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionDeletionCancellation_internal_data_[] = {
+    196608u, 0u, };
+bool FunctionDeletionCancellation_IsValid(int value) {
+  return 0 <= value && value <= 2;
+}
+const ::google::protobuf::EnumDescriptor* FunctionFactsGroup_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[5];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionFactsGroup_internal_data_[] = {
+    327680u, 0u, };
+bool FunctionFactsGroup_IsValid(int value) {
+  return 0 <= value && value <= 4;
+}
+const ::google::protobuf::EnumDescriptor* FunctionFactsCoverage_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[6];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionFactsCoverage_internal_data_[] = {
+    262144u, 0u, };
+bool FunctionFactsCoverage_IsValid(int value) {
+  return 0 <= value && value <= 3;
+}
+const ::google::protobuf::EnumDescriptor* FunctionPurgeState_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[7];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionPurgeState_internal_data_[] = {
+    196608u, 0u, };
+bool FunctionPurgeState_IsValid(int value) {
+  return 0 <= value && value <= 2;
+}
+const ::google::protobuf::EnumDescriptor* NoReturnObservation_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[8];
+}
+PROTOBUF_CONSTINIT const uint32_t NoReturnObservation_internal_data_[] = {
+    196608u, 0u, };
+bool NoReturnObservation_IsValid(int value) {
+  return 0 <= value && value <= 2;
+}
+const ::google::protobuf::EnumDescriptor* NoReturnPostcondition_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[9];
+}
+PROTOBUF_CONSTINIT const uint32_t NoReturnPostcondition_internal_data_[] = {
+    196608u, 0u, };
+bool NoReturnPostcondition_IsValid(int value) {
+  return 0 <= value && value <= 2;
+}
+const ::google::protobuf::EnumDescriptor* NoReturnCompletion_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[10];
+}
+PROTOBUF_CONSTINIT const uint32_t NoReturnCompletion_internal_data_[] = {
+    262144u, 0u, };
+bool NoReturnCompletion_IsValid(int value) {
+  return 0 <= value && value <= 3;
+}
+const ::google::protobuf::EnumDescriptor* NoReturnOutcome_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[11];
+}
+PROTOBUF_CONSTINIT const uint32_t NoReturnOutcome_internal_data_[] = {
+    458752u, 0u, };
+bool NoReturnOutcome_IsValid(int value) {
+  return 0 <= value && value <= 6;
+}
+const ::google::protobuf::EnumDescriptor* FunctionAnnotationReason_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[12];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionAnnotationReason_internal_data_[] = {
+    1179648u, 0u, };
+bool FunctionAnnotationReason_IsValid(int value) {
+  return 0 <= value && value <= 17;
+}
+const ::google::protobuf::EnumDescriptor* NoReturnCancellation_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[13];
+}
+PROTOBUF_CONSTINIT const uint32_t NoReturnCancellation_internal_data_[] = {
+    262144u, 0u, };
+bool NoReturnCancellation_IsValid(int value) {
+  return 0 <= value && value <= 3;
+}
+const ::google::protobuf::EnumDescriptor* FunctionAnnotationAnalysis_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_libghidra_2ffunctions_2eproto);
+  return file_level_enum_descriptors_libghidra_2ffunctions_2eproto[14];
+}
+PROTOBUF_CONSTINIT const uint32_t FunctionAnnotationAnalysis_internal_data_[] = {
+    131072u, 0u, };
+bool FunctionAnnotationAnalysis_IsValid(int value) {
+  return 0 <= value && value <= 1;
+}
 // ===================================================================
 
 class FunctionRecord::_Internal {
  public:
+  using HasBits =
+      decltype(std::declval<FunctionRecord>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_._has_bits_);
 };
 
 FunctionRecord::FunctionRecord(::google::protobuf::Arena* arena)
@@ -2069,10 +3254,13 @@ FunctionRecord::FunctionRecord(::google::protobuf::Arena* arena)
 inline PROTOBUF_NDEBUG_INLINE FunctionRecord::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
     const Impl_& from, const ::libghidra::FunctionRecord& from_msg)
-      : name_(arena, from.name_),
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        name_(arena, from.name_),
         namespace_name_(arena, from.namespace_name_),
         prototype_(arena, from.prototype_),
-        _cached_size_{0} {}
+        signature_source_(arena, from.signature_source_),
+        entry_address_space_name_(arena, from.entry_address_space_name_) {}
 
 FunctionRecord::FunctionRecord(
     ::google::protobuf::Arena* arena,
@@ -2091,28 +3279,30 @@ FunctionRecord::FunctionRecord(
                offsetof(Impl_, entry_address_),
            reinterpret_cast<const char *>(&from._impl_) +
                offsetof(Impl_, entry_address_),
-           offsetof(Impl_, parameter_count_) -
+           offsetof(Impl_, no_return_) -
                offsetof(Impl_, entry_address_) +
-               sizeof(Impl_::parameter_count_));
+               sizeof(Impl_::no_return_));
 
   // @@protoc_insertion_point(copy_constructor:libghidra.FunctionRecord)
 }
 inline PROTOBUF_NDEBUG_INLINE FunctionRecord::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
-      : name_(arena),
+      : _cached_size_{0},
+        name_(arena),
         namespace_name_(arena),
         prototype_(arena),
-        _cached_size_{0} {}
+        signature_source_(arena),
+        entry_address_space_name_(arena) {}
 
 inline void FunctionRecord::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, entry_address_),
            0,
-           offsetof(Impl_, parameter_count_) -
+           offsetof(Impl_, no_return_) -
                offsetof(Impl_, entry_address_) +
-               sizeof(Impl_::parameter_count_));
+               sizeof(Impl_::no_return_));
 }
 FunctionRecord::~FunctionRecord() {
   // @@protoc_insertion_point(destructor:libghidra.FunctionRecord)
@@ -2125,6 +3315,8 @@ inline void FunctionRecord::SharedDtor(MessageLite& self) {
   this_._impl_.name_.Destroy();
   this_._impl_.namespace_name_.Destroy();
   this_._impl_.prototype_.Destroy();
+  this_._impl_.signature_source_.Destroy();
+  this_._impl_.entry_address_space_name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -2164,15 +3356,15 @@ const ::google::protobuf::internal::ClassData* FunctionRecord::GetClassData() co
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<4, 9, 0, 68, 2> FunctionRecord::_table_ = {
+const ::_pbi::TcParseTable<4, 12, 0, 108, 2> FunctionRecord::_table_ = {
   {
-    0,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_._has_bits_),
     0, // no _extensions_
-    9, 120,  // max_field_number, fast_idx_mask
+    12, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294966784,  // skipmap
+    4294963200,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    9,  // num_field_entries
+    12,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -2210,9 +3402,15 @@ const ::_pbi::TcParseTable<4, 9, 0, 68, 2> FunctionRecord::_table_ = {
     // uint32 parameter_count = 9;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionRecord, _impl_.parameter_count_), 63>(),
      {72, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.parameter_count_)}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // optional bool no_return = 10;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(FunctionRecord, _impl_.no_return_), 2>(),
+     {80, 2, 0, PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.no_return_)}},
+    // optional string signature_source = 11;
+    {::_pbi::TcParser::FastUS1,
+     {90, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.signature_source_)}},
+    // optional string entry_address_space_name = 12;
+    {::_pbi::TcParser::FastUS1,
+     {98, 1, 0, PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.entry_address_space_name_)}},
     {::_pbi::TcParser::MiniParse, {}},
     {::_pbi::TcParser::MiniParse, {}},
     {::_pbi::TcParser::MiniParse, {}},
@@ -2220,40 +3418,51 @@ const ::_pbi::TcParseTable<4, 9, 0, 68, 2> FunctionRecord::_table_ = {
     65535, 65535
   }}, {{
     // uint64 entry_address = 1;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.entry_address_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.entry_address_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // string name = 2;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.name_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.name_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // uint64 start_address = 3;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.start_address_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.start_address_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // uint64 end_address = 4;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.end_address_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.end_address_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // uint64 size = 5;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.size_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.size_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // string namespace_name = 6;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.namespace_name_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.namespace_name_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // string prototype = 7;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.prototype_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.prototype_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // bool is_thunk = 8;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.is_thunk_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.is_thunk_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
     // uint32 parameter_count = 9;
-    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.parameter_count_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.parameter_count_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // optional bool no_return = 10;
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.no_return_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // optional string signature_source = 11;
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.signature_source_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // optional string entry_address_space_name = 12;
+    {PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.entry_address_space_name_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
   }},
   // no aux_entries
   {{
-    "\30\0\4\0\0\0\16\11\0\0\0\0\0\0\0\0"
+    "\30\0\4\0\0\0\16\11\0\0\0\20\30\0\0\0"
     "libghidra.FunctionRecord"
     "name"
     "namespace_name"
     "prototype"
+    "signature_source"
+    "entry_address_space_name"
   }},
 };
 
@@ -2267,9 +3476,20 @@ PROTOBUF_NOINLINE void FunctionRecord::Clear() {
   _impl_.name_.ClearToEmpty();
   _impl_.namespace_name_.ClearToEmpty();
   _impl_.prototype_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      _impl_.signature_source_.ClearNonDefaultToEmpty();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _impl_.entry_address_space_name_.ClearNonDefaultToEmpty();
+    }
+  }
   ::memset(&_impl_.entry_address_, 0, static_cast<::size_t>(
-      reinterpret_cast<char*>(&_impl_.parameter_count_) -
-      reinterpret_cast<char*>(&_impl_.entry_address_)) + sizeof(_impl_.parameter_count_));
+      reinterpret_cast<char*>(&_impl_.is_thunk_) -
+      reinterpret_cast<char*>(&_impl_.entry_address_)) + sizeof(_impl_.is_thunk_));
+  _impl_.no_return_ = false;
+  _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -2354,6 +3574,30 @@ PROTOBUF_NOINLINE void FunctionRecord::Clear() {
                 9, this_._internal_parameter_count(), target);
           }
 
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional bool no_return = 10;
+          if (cached_has_bits & 0x00000004u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                10, this_._internal_no_return(), target);
+          }
+
+          // optional string signature_source = 11;
+          if (cached_has_bits & 0x00000001u) {
+            const std::string& _s = this_._internal_signature_source();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.FunctionRecord.signature_source");
+            target = stream->WriteStringMaybeAliased(11, _s, target);
+          }
+
+          // optional string entry_address_space_name = 12;
+          if (cached_has_bits & 0x00000002u) {
+            const std::string& _s = this_._internal_entry_address_space_name();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.FunctionRecord.entry_address_space_name");
+            target = stream->WriteStringMaybeAliased(12, _s, target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -2394,6 +3638,21 @@ PROTOBUF_NOINLINE void FunctionRecord::Clear() {
               total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                               this_._internal_prototype());
             }
+          }
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000003u) {
+            // optional string signature_source = 11;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_signature_source());
+            }
+            // optional string entry_address_space_name = 12;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_entry_address_space_name());
+            }
+          }
+           {
             // uint64 entry_address = 1;
             if (this_._internal_entry_address() != 0) {
               total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
@@ -2414,14 +3673,20 @@ PROTOBUF_NOINLINE void FunctionRecord::Clear() {
               total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
                   this_._internal_size());
             }
-            // bool is_thunk = 8;
-            if (this_._internal_is_thunk() != 0) {
-              total_size += 2;
-            }
             // uint32 parameter_count = 9;
             if (this_._internal_parameter_count() != 0) {
               total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
                   this_._internal_parameter_count());
+            }
+            // bool is_thunk = 8;
+            if (this_._internal_is_thunk() != 0) {
+              total_size += 2;
+            }
+          }
+           {
+            // optional bool no_return = 10;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += 2;
             }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
@@ -2445,6 +3710,15 @@ void FunctionRecord::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::
   if (!from._internal_prototype().empty()) {
     _this->_internal_set_prototype(from._internal_prototype());
   }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      _this->_internal_set_signature_source(from._internal_signature_source());
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _this->_internal_set_entry_address_space_name(from._internal_entry_address_space_name());
+    }
+  }
   if (from._internal_entry_address() != 0) {
     _this->_impl_.entry_address_ = from._impl_.entry_address_;
   }
@@ -2457,12 +3731,16 @@ void FunctionRecord::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::
   if (from._internal_size() != 0) {
     _this->_impl_.size_ = from._impl_.size_;
   }
-  if (from._internal_is_thunk() != 0) {
-    _this->_impl_.is_thunk_ = from._impl_.is_thunk_;
-  }
   if (from._internal_parameter_count() != 0) {
     _this->_impl_.parameter_count_ = from._impl_.parameter_count_;
   }
+  if (from._internal_is_thunk() != 0) {
+    _this->_impl_.is_thunk_ = from._impl_.is_thunk_;
+  }
+  if (cached_has_bits & 0x00000004u) {
+    _this->_impl_.no_return_ = from._impl_.no_return_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -2479,12 +3757,15 @@ void FunctionRecord::InternalSwap(FunctionRecord* PROTOBUF_RESTRICT other) {
   auto* arena = GetArena();
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.namespace_name_, &other->_impl_.namespace_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.prototype_, &other->_impl_.prototype_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.signature_source_, &other->_impl_.signature_source_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.entry_address_space_name_, &other->_impl_.entry_address_space_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.parameter_count_)
-      + sizeof(FunctionRecord::_impl_.parameter_count_)
+      PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.no_return_)
+      + sizeof(FunctionRecord::_impl_.no_return_)
       - PROTOBUF_FIELD_OFFSET(FunctionRecord, _impl_.entry_address_)>(
           reinterpret_cast<char*>(&_impl_.entry_address_),
           reinterpret_cast<char*>(&other->_impl_.entry_address_));
@@ -3507,8 +4788,17 @@ void ListFunctionsResponse::InternalSwap(ListFunctionsResponse* PROTOBUF_RESTRIC
 
 class RenameFunctionRequest::_Internal {
  public:
+  using HasBits =
+      decltype(std::declval<RenameFunctionRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_._has_bits_);
 };
 
+void RenameFunctionRequest::clear_expected_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.expected_context_ != nullptr) _impl_.expected_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
 RenameFunctionRequest::RenameFunctionRequest(::google::protobuf::Arena* arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
     : ::google::protobuf::Message(arena, _class_data_.base()) {
@@ -3521,8 +4811,9 @@ RenameFunctionRequest::RenameFunctionRequest(::google::protobuf::Arena* arena)
 inline PROTOBUF_NDEBUG_INLINE RenameFunctionRequest::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
     const Impl_& from, const ::libghidra::RenameFunctionRequest& from_msg)
-      : new_name_(arena, from.new_name_),
-        _cached_size_{0} {}
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        new_name_(arena, from.new_name_) {}
 
 RenameFunctionRequest::RenameFunctionRequest(
     ::google::protobuf::Arena* arena,
@@ -3537,6 +4828,10 @@ RenameFunctionRequest::RenameFunctionRequest(
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.expected_context_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.expected_context_)
+                        : nullptr;
   _impl_.address_ = from._impl_.address_;
 
   // @@protoc_insertion_point(copy_constructor:libghidra.RenameFunctionRequest)
@@ -3544,12 +4839,17 @@ RenameFunctionRequest::RenameFunctionRequest(
 inline PROTOBUF_NDEBUG_INLINE RenameFunctionRequest::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
-      : new_name_(arena),
-        _cached_size_{0} {}
+      : _cached_size_{0},
+        new_name_(arena) {}
 
 inline void RenameFunctionRequest::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
-  _impl_.address_ = {};
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, expected_context_),
+           0,
+           offsetof(Impl_, address_) -
+               offsetof(Impl_, expected_context_) +
+               sizeof(Impl_::address_));
 }
 RenameFunctionRequest::~RenameFunctionRequest() {
   // @@protoc_insertion_point(destructor:libghidra.RenameFunctionRequest)
@@ -3560,6 +4860,7 @@ inline void RenameFunctionRequest::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.new_name_.Destroy();
+  delete this_._impl_.expected_context_;
   this_._impl_.~Impl_();
 }
 
@@ -3599,17 +4900,17 @@ const ::google::protobuf::internal::ClassData* RenameFunctionRequest::GetClassDa
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<1, 2, 0, 48, 2> RenameFunctionRequest::_table_ = {
+const ::_pbi::TcParseTable<2, 3, 1, 48, 2> RenameFunctionRequest::_table_ = {
   {
-    0,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_._has_bits_),
     0, // no _extensions_
-    3, 8,  // max_field_number, fast_idx_mask
+    3, 24,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967289,  // skipmap
+    4294967288,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    2,  // num_field_entries
-    0,  // num_aux_entries
-    offsetof(decltype(_table_), field_names),  // no aux_entries
+    3,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
     nullptr,  // post_loop_handler
     ::_pbi::TcParser::GenericFallback,  // fallback
@@ -3617,6 +4918,10 @@ const ::_pbi::TcParseTable<1, 2, 0, 48, 2> RenameFunctionRequest::_table_ = {
     ::_pbi::TcParser::GetTable<::libghidra::RenameFunctionRequest>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // .libghidra.ExpectedProgramContext expected_context = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.expected_context_)}},
     // uint64 address = 2;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RenameFunctionRequest, _impl_.address_), 63>(),
      {16, 63, 0, PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.address_)}},
@@ -3626,16 +4931,19 @@ const ::_pbi::TcParseTable<1, 2, 0, 48, 2> RenameFunctionRequest::_table_ = {
   }}, {{
     65535, 65535
   }}, {{
+    // .libghidra.ExpectedProgramContext expected_context = 1;
+    {PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.expected_context_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
     // uint64 address = 2;
-    {PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.address_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.address_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // string new_name = 3;
-    {PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.new_name_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.new_name_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
-  }},
-  // no aux_entries
-  {{
-    "\37\0\10\0\0\0\0\0"
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+  }}, {{
+    "\37\0\0\10\0\0\0\0"
     "libghidra.RenameFunctionRequest"
     "new_name"
   }},
@@ -3649,7 +4957,13 @@ PROTOBUF_NOINLINE void RenameFunctionRequest::Clear() {
   (void) cached_has_bits;
 
   _impl_.new_name_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.expected_context_ != nullptr);
+    _impl_.expected_context_->Clear();
+  }
   _impl_.address_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -3667,6 +4981,14 @@ PROTOBUF_NOINLINE void RenameFunctionRequest::Clear() {
           // @@protoc_insertion_point(serialize_to_array_start:libghidra.RenameFunctionRequest)
           ::uint32_t cached_has_bits = 0;
           (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.ExpectedProgramContext expected_context = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.expected_context_, this_._impl_.expected_context_->GetCachedSize(), target,
+                stream);
+          }
 
           // uint64 address = 2;
           if (this_._internal_address() != 0) {
@@ -3713,6 +5035,16 @@ PROTOBUF_NOINLINE void RenameFunctionRequest::Clear() {
               total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                               this_._internal_new_name());
             }
+          }
+           {
+            // .libghidra.ExpectedProgramContext expected_context = 1;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.expected_context_);
+            }
+          }
+           {
             // uint64 address = 2;
             if (this_._internal_address() != 0) {
               total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
@@ -3726,6 +5058,7 @@ PROTOBUF_NOINLINE void RenameFunctionRequest::Clear() {
 void RenameFunctionRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
   auto* const _this = static_cast<RenameFunctionRequest*>(&to_msg);
   auto& from = static_cast<const RenameFunctionRequest&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
   // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.RenameFunctionRequest)
   ABSL_DCHECK_NE(&from, _this);
   ::uint32_t cached_has_bits = 0;
@@ -3734,9 +5067,20 @@ void RenameFunctionRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, c
   if (!from._internal_new_name().empty()) {
     _this->_internal_set_new_name(from._internal_new_name());
   }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(from._impl_.expected_context_ != nullptr);
+    if (_this->_impl_.expected_context_ == nullptr) {
+      _this->_impl_.expected_context_ =
+          ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.expected_context_);
+    } else {
+      _this->_impl_.expected_context_->MergeFrom(*from._impl_.expected_context_);
+    }
+  }
   if (from._internal_address() != 0) {
     _this->_impl_.address_ = from._impl_.address_;
   }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -3753,8 +5097,14 @@ void RenameFunctionRequest::InternalSwap(RenameFunctionRequest* PROTOBUF_RESTRIC
   auto* arena = GetArena();
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.new_name_, &other->_impl_.new_name_, arena);
-        swap(_impl_.address_, other->_impl_.address_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.address_)
+      + sizeof(RenameFunctionRequest::_impl_.address_)
+      - PROTOBUF_FIELD_OFFSET(RenameFunctionRequest, _impl_.expected_context_)>(
+          reinterpret_cast<char*>(&_impl_.expected_context_),
+          reinterpret_cast<char*>(&other->_impl_.expected_context_));
 }
 
 ::google::protobuf::Metadata RenameFunctionRequest::GetMetadata() const {
@@ -3764,6 +5114,10 @@ void RenameFunctionRequest::InternalSwap(RenameFunctionRequest* PROTOBUF_RESTRIC
 
 class RenameFunctionResponse::_Internal {
  public:
+  using HasBits =
+      decltype(std::declval<RenameFunctionResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_._has_bits_);
 };
 
 RenameFunctionResponse::RenameFunctionResponse(::google::protobuf::Arena* arena)
@@ -3778,8 +5132,9 @@ RenameFunctionResponse::RenameFunctionResponse(::google::protobuf::Arena* arena)
 inline PROTOBUF_NDEBUG_INLINE RenameFunctionResponse::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
     const Impl_& from, const ::libghidra::RenameFunctionResponse& from_msg)
-      : name_(arena, from.name_),
-        _cached_size_{0} {}
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        name_(arena, from.name_) {}
 
 RenameFunctionResponse::RenameFunctionResponse(
     ::google::protobuf::Arena* arena,
@@ -3794,6 +5149,10 @@ RenameFunctionResponse::RenameFunctionResponse(
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.receipt_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionMutationReceipt>(
+                              arena, *from._impl_.receipt_)
+                        : nullptr;
   _impl_.renamed_ = from._impl_.renamed_;
 
   // @@protoc_insertion_point(copy_constructor:libghidra.RenameFunctionResponse)
@@ -3801,12 +5160,17 @@ RenameFunctionResponse::RenameFunctionResponse(
 inline PROTOBUF_NDEBUG_INLINE RenameFunctionResponse::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
-      : name_(arena),
-        _cached_size_{0} {}
+      : _cached_size_{0},
+        name_(arena) {}
 
 inline void RenameFunctionResponse::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
-  _impl_.renamed_ = {};
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, receipt_),
+           0,
+           offsetof(Impl_, renamed_) -
+               offsetof(Impl_, receipt_) +
+               sizeof(Impl_::renamed_));
 }
 RenameFunctionResponse::~RenameFunctionResponse() {
   // @@protoc_insertion_point(destructor:libghidra.RenameFunctionResponse)
@@ -3817,6 +5181,7 @@ inline void RenameFunctionResponse::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.name_.Destroy();
+  delete this_._impl_.receipt_;
   this_._impl_.~Impl_();
 }
 
@@ -3856,17 +5221,17 @@ const ::google::protobuf::internal::ClassData* RenameFunctionResponse::GetClassD
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<1, 2, 0, 45, 2> RenameFunctionResponse::_table_ = {
+const ::_pbi::TcParseTable<2, 3, 1, 45, 2> RenameFunctionResponse::_table_ = {
   {
-    0,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_._has_bits_),
     0, // no _extensions_
-    2, 8,  // max_field_number, fast_idx_mask
+    3, 24,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967292,  // skipmap
+    4294967288,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    2,  // num_field_entries
-    0,  // num_aux_entries
-    offsetof(decltype(_table_), field_names),  // no aux_entries
+    3,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
     nullptr,  // post_loop_handler
     ::_pbi::TcParser::GenericFallback,  // fallback
@@ -3874,24 +5239,31 @@ const ::_pbi::TcParseTable<1, 2, 0, 45, 2> RenameFunctionResponse::_table_ = {
     ::_pbi::TcParser::GetTable<::libghidra::RenameFunctionResponse>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
-    // string name = 2;
-    {::_pbi::TcParser::FastUS1,
-     {18, 63, 0, PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.name_)}},
+    {::_pbi::TcParser::MiniParse, {}},
     // bool renamed = 1;
     {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(RenameFunctionResponse, _impl_.renamed_), 63>(),
      {8, 63, 0, PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.renamed_)}},
+    // string name = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.name_)}},
+    // .libghidra.FunctionMutationReceipt receipt = 3;
+    {::_pbi::TcParser::FastMtS1,
+     {26, 0, 0, PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.receipt_)}},
   }}, {{
     65535, 65535
   }}, {{
     // bool renamed = 1;
-    {PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.renamed_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.renamed_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
     // string name = 2;
-    {PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.name_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.name_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
-  }},
-  // no aux_entries
-  {{
+    // .libghidra.FunctionMutationReceipt receipt = 3;
+    {PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.receipt_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionMutationReceipt>()},
+  }}, {{
     "\40\0\4\0\0\0\0\0"
     "libghidra.RenameFunctionResponse"
     "name"
@@ -3906,7 +5278,13 @@ PROTOBUF_NOINLINE void RenameFunctionResponse::Clear() {
   (void) cached_has_bits;
 
   _impl_.name_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.receipt_ != nullptr);
+    _impl_.receipt_->Clear();
+  }
   _impl_.renamed_ = false;
+  _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -3940,6 +5318,14 @@ PROTOBUF_NOINLINE void RenameFunctionResponse::Clear() {
             target = stream->WriteStringMaybeAliased(2, _s, target);
           }
 
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.FunctionMutationReceipt receipt = 3;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                3, *this_._impl_.receipt_, this_._impl_.receipt_->GetCachedSize(), target,
+                stream);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -3970,6 +5356,16 @@ PROTOBUF_NOINLINE void RenameFunctionResponse::Clear() {
               total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                               this_._internal_name());
             }
+          }
+           {
+            // .libghidra.FunctionMutationReceipt receipt = 3;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.receipt_);
+            }
+          }
+           {
             // bool renamed = 1;
             if (this_._internal_renamed() != 0) {
               total_size += 2;
@@ -3982,6 +5378,7 @@ PROTOBUF_NOINLINE void RenameFunctionResponse::Clear() {
 void RenameFunctionResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
   auto* const _this = static_cast<RenameFunctionResponse*>(&to_msg);
   auto& from = static_cast<const RenameFunctionResponse&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
   // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.RenameFunctionResponse)
   ABSL_DCHECK_NE(&from, _this);
   ::uint32_t cached_has_bits = 0;
@@ -3990,9 +5387,20 @@ void RenameFunctionResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, 
   if (!from._internal_name().empty()) {
     _this->_internal_set_name(from._internal_name());
   }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(from._impl_.receipt_ != nullptr);
+    if (_this->_impl_.receipt_ == nullptr) {
+      _this->_impl_.receipt_ =
+          ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionMutationReceipt>(arena, *from._impl_.receipt_);
+    } else {
+      _this->_impl_.receipt_->MergeFrom(*from._impl_.receipt_);
+    }
+  }
   if (from._internal_renamed() != 0) {
     _this->_impl_.renamed_ = from._impl_.renamed_;
   }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -4009,11 +5417,5846 @@ void RenameFunctionResponse::InternalSwap(RenameFunctionResponse* PROTOBUF_RESTR
   auto* arena = GetArena();
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-        swap(_impl_.renamed_, other->_impl_.renamed_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.renamed_)
+      + sizeof(RenameFunctionResponse::_impl_.renamed_)
+      - PROTOBUF_FIELD_OFFSET(RenameFunctionResponse, _impl_.receipt_)>(
+          reinterpret_cast<char*>(&_impl_.receipt_),
+          reinterpret_cast<char*>(&other->_impl_.receipt_));
 }
 
 ::google::protobuf::Metadata RenameFunctionResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionMutationReceipt::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionMutationReceipt>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_._has_bits_);
+};
+
+void FunctionMutationReceipt::clear_effect_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.effect_context_ != nullptr) _impl_.effect_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+FunctionMutationReceipt::FunctionMutationReceipt(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionMutationReceipt)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionMutationReceipt::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::FunctionMutationReceipt& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        address_space_name_(arena, from.address_space_name_) {}
+
+FunctionMutationReceipt::FunctionMutationReceipt(
+    ::google::protobuf::Arena* arena,
+    const FunctionMutationReceipt& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  FunctionMutationReceipt* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.effect_context_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.effect_context_)
+                        : nullptr;
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, subject_symbol_id_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, subject_symbol_id_),
+           offsetof(Impl_, entry_address_) -
+               offsetof(Impl_, subject_symbol_id_) +
+               sizeof(Impl_::entry_address_));
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.FunctionMutationReceipt)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionMutationReceipt::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        address_space_name_(arena) {}
+
+inline void FunctionMutationReceipt::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, effect_context_),
+           0,
+           offsetof(Impl_, entry_address_) -
+               offsetof(Impl_, effect_context_) +
+               sizeof(Impl_::entry_address_));
+}
+FunctionMutationReceipt::~FunctionMutationReceipt() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionMutationReceipt)
+  SharedDtor(*this);
+}
+inline void FunctionMutationReceipt::SharedDtor(MessageLite& self) {
+  FunctionMutationReceipt& this_ = static_cast<FunctionMutationReceipt&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.address_space_name_.Destroy();
+  delete this_._impl_.effect_context_;
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionMutationReceipt::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionMutationReceipt(arena);
+}
+constexpr auto FunctionMutationReceipt::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(FunctionMutationReceipt),
+                                            alignof(FunctionMutationReceipt));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionMutationReceipt::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionMutationReceipt_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionMutationReceipt::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionMutationReceipt>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionMutationReceipt::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionMutationReceipt>(), &FunctionMutationReceipt::ByteSizeLong,
+            &FunctionMutationReceipt::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_._cached_size_),
+        false,
+    },
+    &FunctionMutationReceipt::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionMutationReceipt::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 4, 1, 60, 2> FunctionMutationReceipt::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_._has_bits_),
+    0, // no _extensions_
+    4, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967280,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    4,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionMutationReceipt>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string address_space_name = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.address_space_name_)}},
+    // .libghidra.ExpectedProgramContext effect_context = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.effect_context_)}},
+    // uint64 subject_symbol_id = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(FunctionMutationReceipt, _impl_.subject_symbol_id_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.subject_symbol_id_)}},
+    // uint64 entry_address = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(FunctionMutationReceipt, _impl_.entry_address_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.entry_address_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .libghidra.ExpectedProgramContext effect_context = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.effect_context_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // uint64 subject_symbol_id = 2;
+    {PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.subject_symbol_id_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
+    // uint64 entry_address = 3;
+    {PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.entry_address_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
+    // string address_space_name = 4;
+    {PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.address_space_name_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+  }}, {{
+    "\41\0\0\0\22\0\0\0"
+    "libghidra.FunctionMutationReceipt"
+    "address_space_name"
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionMutationReceipt::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionMutationReceipt)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.address_space_name_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.effect_context_ != nullptr);
+    _impl_.effect_context_->Clear();
+  }
+  ::memset(&_impl_.subject_symbol_id_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.entry_address_) -
+      reinterpret_cast<char*>(&_impl_.subject_symbol_id_)) + sizeof(_impl_.entry_address_));
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionMutationReceipt::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionMutationReceipt& this_ = static_cast<const FunctionMutationReceipt&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionMutationReceipt::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionMutationReceipt& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionMutationReceipt)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.ExpectedProgramContext effect_context = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.effect_context_, this_._impl_.effect_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // uint64 subject_symbol_id = 2;
+          if (this_._internal_subject_symbol_id() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                2, this_._internal_subject_symbol_id(), target);
+          }
+
+          // uint64 entry_address = 3;
+          if (this_._internal_entry_address() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                3, this_._internal_entry_address(), target);
+          }
+
+          // string address_space_name = 4;
+          if (!this_._internal_address_space_name().empty()) {
+            const std::string& _s = this_._internal_address_space_name();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.FunctionMutationReceipt.address_space_name");
+            target = stream->WriteStringMaybeAliased(4, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionMutationReceipt)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionMutationReceipt::ByteSizeLong(const MessageLite& base) {
+          const FunctionMutationReceipt& this_ = static_cast<const FunctionMutationReceipt&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionMutationReceipt::ByteSizeLong() const {
+          const FunctionMutationReceipt& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionMutationReceipt)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string address_space_name = 4;
+            if (!this_._internal_address_space_name().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_address_space_name());
+            }
+          }
+           {
+            // .libghidra.ExpectedProgramContext effect_context = 1;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.effect_context_);
+            }
+          }
+           {
+            // uint64 subject_symbol_id = 2;
+            if (this_._internal_subject_symbol_id() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_subject_symbol_id());
+            }
+            // uint64 entry_address = 3;
+            if (this_._internal_entry_address() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_entry_address());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionMutationReceipt::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionMutationReceipt*>(&to_msg);
+  auto& from = static_cast<const FunctionMutationReceipt&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionMutationReceipt)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_address_space_name().empty()) {
+    _this->_internal_set_address_space_name(from._internal_address_space_name());
+  }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(from._impl_.effect_context_ != nullptr);
+    if (_this->_impl_.effect_context_ == nullptr) {
+      _this->_impl_.effect_context_ =
+          ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.effect_context_);
+    } else {
+      _this->_impl_.effect_context_->MergeFrom(*from._impl_.effect_context_);
+    }
+  }
+  if (from._internal_subject_symbol_id() != 0) {
+    _this->_impl_.subject_symbol_id_ = from._impl_.subject_symbol_id_;
+  }
+  if (from._internal_entry_address() != 0) {
+    _this->_impl_.entry_address_ = from._impl_.entry_address_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionMutationReceipt::CopyFrom(const FunctionMutationReceipt& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionMutationReceipt)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionMutationReceipt::InternalSwap(FunctionMutationReceipt* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.address_space_name_, &other->_impl_.address_space_name_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.entry_address_)
+      + sizeof(FunctionMutationReceipt::_impl_.entry_address_)
+      - PROTOBUF_FIELD_OFFSET(FunctionMutationReceipt, _impl_.effect_context_)>(
+          reinterpret_cast<char*>(&_impl_.effect_context_),
+          reinterpret_cast<char*>(&other->_impl_.effect_context_));
+}
+
+::google::protobuf::Metadata FunctionMutationReceipt::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class QualifiedFunctionEntry::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<QualifiedFunctionEntry>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(QualifiedFunctionEntry, _impl_._has_bits_);
+};
+
+QualifiedFunctionEntry::QualifiedFunctionEntry(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.QualifiedFunctionEntry)
+}
+inline PROTOBUF_NDEBUG_INLINE QualifiedFunctionEntry::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::QualifiedFunctionEntry& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        address_space_name_(arena, from.address_space_name_) {}
+
+QualifiedFunctionEntry::QualifiedFunctionEntry(
+    ::google::protobuf::Arena* arena,
+    const QualifiedFunctionEntry& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  QualifiedFunctionEntry* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.entry_address_ = from._impl_.entry_address_;
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.QualifiedFunctionEntry)
+}
+inline PROTOBUF_NDEBUG_INLINE QualifiedFunctionEntry::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        address_space_name_(arena) {}
+
+inline void QualifiedFunctionEntry::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.entry_address_ = {};
+}
+QualifiedFunctionEntry::~QualifiedFunctionEntry() {
+  // @@protoc_insertion_point(destructor:libghidra.QualifiedFunctionEntry)
+  SharedDtor(*this);
+}
+inline void QualifiedFunctionEntry::SharedDtor(MessageLite& self) {
+  QualifiedFunctionEntry& this_ = static_cast<QualifiedFunctionEntry&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.address_space_name_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* QualifiedFunctionEntry::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) QualifiedFunctionEntry(arena);
+}
+constexpr auto QualifiedFunctionEntry::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(QualifiedFunctionEntry),
+                                            alignof(QualifiedFunctionEntry));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull QualifiedFunctionEntry::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_QualifiedFunctionEntry_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &QualifiedFunctionEntry::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<QualifiedFunctionEntry>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &QualifiedFunctionEntry::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<QualifiedFunctionEntry>(), &QualifiedFunctionEntry::ByteSizeLong,
+            &QualifiedFunctionEntry::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(QualifiedFunctionEntry, _impl_._cached_size_),
+        false,
+    },
+    &QualifiedFunctionEntry::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* QualifiedFunctionEntry::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 59, 2> QualifiedFunctionEntry::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(QualifiedFunctionEntry, _impl_._has_bits_),
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::QualifiedFunctionEntry>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // optional uint64 entry_address = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(QualifiedFunctionEntry, _impl_.entry_address_), 0>(),
+     {16, 0, 0, PROTOBUF_FIELD_OFFSET(QualifiedFunctionEntry, _impl_.entry_address_)}},
+    // string address_space_name = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(QualifiedFunctionEntry, _impl_.address_space_name_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string address_space_name = 1;
+    {PROTOBUF_FIELD_OFFSET(QualifiedFunctionEntry, _impl_.address_space_name_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // optional uint64 entry_address = 2;
+    {PROTOBUF_FIELD_OFFSET(QualifiedFunctionEntry, _impl_.entry_address_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+  }},
+  // no aux_entries
+  {{
+    "\40\22\0\0\0\0\0\0"
+    "libghidra.QualifiedFunctionEntry"
+    "address_space_name"
+  }},
+};
+
+PROTOBUF_NOINLINE void QualifiedFunctionEntry::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.QualifiedFunctionEntry)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.address_space_name_.ClearToEmpty();
+  _impl_.entry_address_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* QualifiedFunctionEntry::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const QualifiedFunctionEntry& this_ = static_cast<const QualifiedFunctionEntry&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* QualifiedFunctionEntry::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const QualifiedFunctionEntry& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.QualifiedFunctionEntry)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string address_space_name = 1;
+          if (!this_._internal_address_space_name().empty()) {
+            const std::string& _s = this_._internal_address_space_name();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.QualifiedFunctionEntry.address_space_name");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional uint64 entry_address = 2;
+          if (cached_has_bits & 0x00000001u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                2, this_._internal_entry_address(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.QualifiedFunctionEntry)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t QualifiedFunctionEntry::ByteSizeLong(const MessageLite& base) {
+          const QualifiedFunctionEntry& this_ = static_cast<const QualifiedFunctionEntry&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t QualifiedFunctionEntry::ByteSizeLong() const {
+          const QualifiedFunctionEntry& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.QualifiedFunctionEntry)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string address_space_name = 1;
+            if (!this_._internal_address_space_name().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_address_space_name());
+            }
+          }
+           {
+            // optional uint64 entry_address = 2;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_entry_address());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void QualifiedFunctionEntry::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<QualifiedFunctionEntry*>(&to_msg);
+  auto& from = static_cast<const QualifiedFunctionEntry&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.QualifiedFunctionEntry)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_address_space_name().empty()) {
+    _this->_internal_set_address_space_name(from._internal_address_space_name());
+  }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    _this->_impl_.entry_address_ = from._impl_.entry_address_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void QualifiedFunctionEntry::CopyFrom(const QualifiedFunctionEntry& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.QualifiedFunctionEntry)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void QualifiedFunctionEntry::InternalSwap(QualifiedFunctionEntry* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.address_space_name_, &other->_impl_.address_space_name_, arena);
+        swap(_impl_.entry_address_, other->_impl_.entry_address_);
+}
+
+::google::protobuf::Metadata QualifiedFunctionEntry::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class DeleteFunctionDefinitionRequest::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<DeleteFunctionDefinitionRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_._has_bits_);
+};
+
+void DeleteFunctionDefinitionRequest::clear_expected_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.expected_context_ != nullptr) _impl_.expected_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+DeleteFunctionDefinitionRequest::DeleteFunctionDefinitionRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.DeleteFunctionDefinitionRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE DeleteFunctionDefinitionRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::DeleteFunctionDefinitionRequest& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        preflight_profile_id_(arena, from.preflight_profile_id_) {}
+
+DeleteFunctionDefinitionRequest::DeleteFunctionDefinitionRequest(
+    ::google::protobuf::Arena* arena,
+    const DeleteFunctionDefinitionRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  DeleteFunctionDefinitionRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.expected_context_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.expected_context_)
+                        : nullptr;
+  _impl_.target_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(
+                              arena, *from._impl_.target_)
+                        : nullptr;
+  _impl_.expected_symbol_id_ = from._impl_.expected_symbol_id_;
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.DeleteFunctionDefinitionRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE DeleteFunctionDefinitionRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        preflight_profile_id_(arena) {}
+
+inline void DeleteFunctionDefinitionRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, expected_context_),
+           0,
+           offsetof(Impl_, expected_symbol_id_) -
+               offsetof(Impl_, expected_context_) +
+               sizeof(Impl_::expected_symbol_id_));
+}
+DeleteFunctionDefinitionRequest::~DeleteFunctionDefinitionRequest() {
+  // @@protoc_insertion_point(destructor:libghidra.DeleteFunctionDefinitionRequest)
+  SharedDtor(*this);
+}
+inline void DeleteFunctionDefinitionRequest::SharedDtor(MessageLite& self) {
+  DeleteFunctionDefinitionRequest& this_ = static_cast<DeleteFunctionDefinitionRequest&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.preflight_profile_id_.Destroy();
+  delete this_._impl_.expected_context_;
+  delete this_._impl_.target_;
+  this_._impl_.~Impl_();
+}
+
+inline void* DeleteFunctionDefinitionRequest::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) DeleteFunctionDefinitionRequest(arena);
+}
+constexpr auto DeleteFunctionDefinitionRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(DeleteFunctionDefinitionRequest),
+                                            alignof(DeleteFunctionDefinitionRequest));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull DeleteFunctionDefinitionRequest::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_DeleteFunctionDefinitionRequest_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &DeleteFunctionDefinitionRequest::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<DeleteFunctionDefinitionRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &DeleteFunctionDefinitionRequest::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<DeleteFunctionDefinitionRequest>(), &DeleteFunctionDefinitionRequest::ByteSizeLong,
+            &DeleteFunctionDefinitionRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_._cached_size_),
+        false,
+    },
+    &DeleteFunctionDefinitionRequest::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* DeleteFunctionDefinitionRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 4, 2, 70, 2> DeleteFunctionDefinitionRequest::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_._has_bits_),
+    0, // no _extensions_
+    4, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967280,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    4,  // num_field_entries
+    2,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::DeleteFunctionDefinitionRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string preflight_profile_id = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.preflight_profile_id_)}},
+    // .libghidra.ExpectedProgramContext expected_context = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.expected_context_)}},
+    // .libghidra.QualifiedFunctionEntry target = 2;
+    {::_pbi::TcParser::FastMtS1,
+     {18, 1, 1, PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.target_)}},
+    // optional uint64 expected_symbol_id = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(DeleteFunctionDefinitionRequest, _impl_.expected_symbol_id_), 2>(),
+     {24, 2, 0, PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.expected_symbol_id_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .libghidra.ExpectedProgramContext expected_context = 1;
+    {PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.expected_context_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.QualifiedFunctionEntry target = 2;
+    {PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.target_), _Internal::kHasBitsOffset + 1, 1,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint64 expected_symbol_id = 3;
+    {PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.expected_symbol_id_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    // string preflight_profile_id = 4;
+    {PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.preflight_profile_id_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::QualifiedFunctionEntry>()},
+  }}, {{
+    "\51\0\0\0\24\0\0\0"
+    "libghidra.DeleteFunctionDefinitionRequest"
+    "preflight_profile_id"
+  }},
+};
+
+PROTOBUF_NOINLINE void DeleteFunctionDefinitionRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.DeleteFunctionDefinitionRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.preflight_profile_id_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(_impl_.expected_context_ != nullptr);
+      _impl_.expected_context_->Clear();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.target_ != nullptr);
+      _impl_.target_->Clear();
+    }
+  }
+  _impl_.expected_symbol_id_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* DeleteFunctionDefinitionRequest::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const DeleteFunctionDefinitionRequest& this_ = static_cast<const DeleteFunctionDefinitionRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* DeleteFunctionDefinitionRequest::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const DeleteFunctionDefinitionRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.DeleteFunctionDefinitionRequest)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.ExpectedProgramContext expected_context = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.expected_context_, this_._impl_.expected_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.QualifiedFunctionEntry target = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                2, *this_._impl_.target_, this_._impl_.target_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional uint64 expected_symbol_id = 3;
+          if (cached_has_bits & 0x00000004u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                3, this_._internal_expected_symbol_id(), target);
+          }
+
+          // string preflight_profile_id = 4;
+          if (!this_._internal_preflight_profile_id().empty()) {
+            const std::string& _s = this_._internal_preflight_profile_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.DeleteFunctionDefinitionRequest.preflight_profile_id");
+            target = stream->WriteStringMaybeAliased(4, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.DeleteFunctionDefinitionRequest)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t DeleteFunctionDefinitionRequest::ByteSizeLong(const MessageLite& base) {
+          const DeleteFunctionDefinitionRequest& this_ = static_cast<const DeleteFunctionDefinitionRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t DeleteFunctionDefinitionRequest::ByteSizeLong() const {
+          const DeleteFunctionDefinitionRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.DeleteFunctionDefinitionRequest)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string preflight_profile_id = 4;
+            if (!this_._internal_preflight_profile_id().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_preflight_profile_id());
+            }
+          }
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000007u) {
+            // .libghidra.ExpectedProgramContext expected_context = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.expected_context_);
+            }
+            // .libghidra.QualifiedFunctionEntry target = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.target_);
+            }
+            // optional uint64 expected_symbol_id = 3;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_expected_symbol_id());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void DeleteFunctionDefinitionRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<DeleteFunctionDefinitionRequest*>(&to_msg);
+  auto& from = static_cast<const DeleteFunctionDefinitionRequest&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.DeleteFunctionDefinitionRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_preflight_profile_id().empty()) {
+    _this->_internal_set_preflight_profile_id(from._internal_preflight_profile_id());
+  }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000007u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(from._impl_.expected_context_ != nullptr);
+      if (_this->_impl_.expected_context_ == nullptr) {
+        _this->_impl_.expected_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.expected_context_);
+      } else {
+        _this->_impl_.expected_context_->MergeFrom(*from._impl_.expected_context_);
+      }
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.target_ != nullptr);
+      if (_this->_impl_.target_ == nullptr) {
+        _this->_impl_.target_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(arena, *from._impl_.target_);
+      } else {
+        _this->_impl_.target_->MergeFrom(*from._impl_.target_);
+      }
+    }
+    if (cached_has_bits & 0x00000004u) {
+      _this->_impl_.expected_symbol_id_ = from._impl_.expected_symbol_id_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void DeleteFunctionDefinitionRequest::CopyFrom(const DeleteFunctionDefinitionRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.DeleteFunctionDefinitionRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void DeleteFunctionDefinitionRequest::InternalSwap(DeleteFunctionDefinitionRequest* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.preflight_profile_id_, &other->_impl_.preflight_profile_id_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.expected_symbol_id_)
+      + sizeof(DeleteFunctionDefinitionRequest::_impl_.expected_symbol_id_)
+      - PROTOBUF_FIELD_OFFSET(DeleteFunctionDefinitionRequest, _impl_.expected_context_)>(
+          reinterpret_cast<char*>(&_impl_.expected_context_),
+          reinterpret_cast<char*>(&other->_impl_.expected_context_));
+}
+
+::google::protobuf::Metadata DeleteFunctionDefinitionRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionDeletionSubject::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionDeletionSubject>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_._has_bits_);
+};
+
+FunctionDeletionSubject::FunctionDeletionSubject(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionDeletionSubject)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionDeletionSubject::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::FunctionDeletionSubject& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0} {}
+
+FunctionDeletionSubject::FunctionDeletionSubject(
+    ::google::protobuf::Arena* arena,
+    const FunctionDeletionSubject& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  FunctionDeletionSubject* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.entry_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(
+                              arena, *from._impl_.entry_)
+                        : nullptr;
+  _impl_.symbol_id_ = from._impl_.symbol_id_;
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.FunctionDeletionSubject)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionDeletionSubject::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void FunctionDeletionSubject::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, entry_),
+           0,
+           offsetof(Impl_, symbol_id_) -
+               offsetof(Impl_, entry_) +
+               sizeof(Impl_::symbol_id_));
+}
+FunctionDeletionSubject::~FunctionDeletionSubject() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionDeletionSubject)
+  SharedDtor(*this);
+}
+inline void FunctionDeletionSubject::SharedDtor(MessageLite& self) {
+  FunctionDeletionSubject& this_ = static_cast<FunctionDeletionSubject&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.entry_;
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionDeletionSubject::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionDeletionSubject(arena);
+}
+constexpr auto FunctionDeletionSubject::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(FunctionDeletionSubject),
+                                            alignof(FunctionDeletionSubject));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionDeletionSubject::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionDeletionSubject_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionDeletionSubject::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionDeletionSubject>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionDeletionSubject::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionDeletionSubject>(), &FunctionDeletionSubject::ByteSizeLong,
+            &FunctionDeletionSubject::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_._cached_size_),
+        false,
+    },
+    &FunctionDeletionSubject::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionDeletionSubject::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 1, 0, 2> FunctionDeletionSubject::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_._has_bits_),
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionDeletionSubject>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // optional uint64 symbol_id = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(FunctionDeletionSubject, _impl_.symbol_id_), 1>(),
+     {16, 1, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_.symbol_id_)}},
+    // .libghidra.QualifiedFunctionEntry entry = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_.entry_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .libghidra.QualifiedFunctionEntry entry = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_.entry_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint64 symbol_id = 2;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_.symbol_id_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::QualifiedFunctionEntry>()},
+  }}, {{
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionDeletionSubject::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionDeletionSubject)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.entry_ != nullptr);
+    _impl_.entry_->Clear();
+  }
+  _impl_.symbol_id_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionDeletionSubject::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionDeletionSubject& this_ = static_cast<const FunctionDeletionSubject&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionDeletionSubject::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionDeletionSubject& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionDeletionSubject)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.QualifiedFunctionEntry entry = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.entry_, this_._impl_.entry_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional uint64 symbol_id = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                2, this_._internal_symbol_id(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionDeletionSubject)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionDeletionSubject::ByteSizeLong(const MessageLite& base) {
+          const FunctionDeletionSubject& this_ = static_cast<const FunctionDeletionSubject&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionDeletionSubject::ByteSizeLong() const {
+          const FunctionDeletionSubject& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionDeletionSubject)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000003u) {
+            // .libghidra.QualifiedFunctionEntry entry = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.entry_);
+            }
+            // optional uint64 symbol_id = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_symbol_id());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionDeletionSubject::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionDeletionSubject*>(&to_msg);
+  auto& from = static_cast<const FunctionDeletionSubject&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionDeletionSubject)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(from._impl_.entry_ != nullptr);
+      if (_this->_impl_.entry_ == nullptr) {
+        _this->_impl_.entry_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(arena, *from._impl_.entry_);
+      } else {
+        _this->_impl_.entry_->MergeFrom(*from._impl_.entry_);
+      }
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _this->_impl_.symbol_id_ = from._impl_.symbol_id_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionDeletionSubject::CopyFrom(const FunctionDeletionSubject& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionDeletionSubject)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionDeletionSubject::InternalSwap(FunctionDeletionSubject* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_.symbol_id_)
+      + sizeof(FunctionDeletionSubject::_impl_.symbol_id_)
+      - PROTOBUF_FIELD_OFFSET(FunctionDeletionSubject, _impl_.entry_)>(
+          reinterpret_cast<char*>(&_impl_.entry_),
+          reinterpret_cast<char*>(&other->_impl_.entry_));
+}
+
+::google::protobuf::Metadata FunctionDeletionSubject::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionDeletionPreflight::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionDeletionPreflight>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_._has_bits_);
+};
+
+FunctionDeletionPreflight::FunctionDeletionPreflight(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionDeletionPreflight)
+}
+FunctionDeletionPreflight::FunctionDeletionPreflight(
+    ::google::protobuf::Arena* arena, const FunctionDeletionPreflight& from)
+    : FunctionDeletionPreflight(arena) {
+  MergeFrom(from);
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionDeletionPreflight::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void FunctionDeletionPreflight::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, children_examined_),
+           0,
+           offsetof(Impl_, incoming_thunk_present_) -
+               offsetof(Impl_, children_examined_) +
+               sizeof(Impl_::incoming_thunk_present_));
+}
+FunctionDeletionPreflight::~FunctionDeletionPreflight() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionDeletionPreflight)
+  SharedDtor(*this);
+}
+inline void FunctionDeletionPreflight::SharedDtor(MessageLite& self) {
+  FunctionDeletionPreflight& this_ = static_cast<FunctionDeletionPreflight&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionDeletionPreflight::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionDeletionPreflight(arena);
+}
+constexpr auto FunctionDeletionPreflight::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(FunctionDeletionPreflight),
+                                            alignof(FunctionDeletionPreflight));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionDeletionPreflight::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionDeletionPreflight_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionDeletionPreflight::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionDeletionPreflight>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionDeletionPreflight::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionDeletionPreflight>(), &FunctionDeletionPreflight::ByteSizeLong,
+            &FunctionDeletionPreflight::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_._cached_size_),
+        false,
+    },
+    &FunctionDeletionPreflight::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionDeletionPreflight::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 6, 0, 0, 2> FunctionDeletionPreflight::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_._has_bits_),
+    0, // no _extensions_
+    6, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967232,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    6,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionDeletionPreflight>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // optional uint32 children_examined = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionPreflight, _impl_.children_examined_), 0>(),
+     {8, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.children_examined_)}},
+    // optional uint32 references_counted = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionPreflight, _impl_.references_counted_), 1>(),
+     {16, 1, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.references_counted_)}},
+    // optional uint32 body_records_examined = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionPreflight, _impl_.body_records_examined_), 2>(),
+     {24, 2, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.body_records_examined_)}},
+    // optional uint32 tag_mappings_examined = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionPreflight, _impl_.tag_mappings_examined_), 3>(),
+     {32, 3, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.tag_mappings_examined_)}},
+    // optional uint32 address_symbols_examined = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionPreflight, _impl_.address_symbols_examined_), 4>(),
+     {40, 4, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.address_symbols_examined_)}},
+    // optional bool incoming_thunk_present = 6;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(FunctionDeletionPreflight, _impl_.incoming_thunk_present_), 5>(),
+     {48, 5, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.incoming_thunk_present_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // optional uint32 children_examined = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.children_examined_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    // optional uint32 references_counted = 2;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.references_counted_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    // optional uint32 body_records_examined = 3;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.body_records_examined_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    // optional uint32 tag_mappings_examined = 4;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.tag_mappings_examined_), _Internal::kHasBitsOffset + 3, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    // optional uint32 address_symbols_examined = 5;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.address_symbols_examined_), _Internal::kHasBitsOffset + 4, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    // optional bool incoming_thunk_present = 6;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.incoming_thunk_present_), _Internal::kHasBitsOffset + 5, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionDeletionPreflight::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionDeletionPreflight)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000003fu) {
+    ::memset(&_impl_.children_examined_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.incoming_thunk_present_) -
+        reinterpret_cast<char*>(&_impl_.children_examined_)) + sizeof(_impl_.incoming_thunk_present_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionDeletionPreflight::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionDeletionPreflight& this_ = static_cast<const FunctionDeletionPreflight&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionDeletionPreflight::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionDeletionPreflight& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionDeletionPreflight)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional uint32 children_examined = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                1, this_._internal_children_examined(), target);
+          }
+
+          // optional uint32 references_counted = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                2, this_._internal_references_counted(), target);
+          }
+
+          // optional uint32 body_records_examined = 3;
+          if (cached_has_bits & 0x00000004u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                3, this_._internal_body_records_examined(), target);
+          }
+
+          // optional uint32 tag_mappings_examined = 4;
+          if (cached_has_bits & 0x00000008u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                4, this_._internal_tag_mappings_examined(), target);
+          }
+
+          // optional uint32 address_symbols_examined = 5;
+          if (cached_has_bits & 0x00000010u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                5, this_._internal_address_symbols_examined(), target);
+          }
+
+          // optional bool incoming_thunk_present = 6;
+          if (cached_has_bits & 0x00000020u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                6, this_._internal_incoming_thunk_present(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionDeletionPreflight)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionDeletionPreflight::ByteSizeLong(const MessageLite& base) {
+          const FunctionDeletionPreflight& this_ = static_cast<const FunctionDeletionPreflight&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionDeletionPreflight::ByteSizeLong() const {
+          const FunctionDeletionPreflight& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionDeletionPreflight)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x0000003fu) {
+            // optional uint32 children_examined = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_children_examined());
+            }
+            // optional uint32 references_counted = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_references_counted());
+            }
+            // optional uint32 body_records_examined = 3;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_body_records_examined());
+            }
+            // optional uint32 tag_mappings_examined = 4;
+            if (cached_has_bits & 0x00000008u) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_tag_mappings_examined());
+            }
+            // optional uint32 address_symbols_examined = 5;
+            if (cached_has_bits & 0x00000010u) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_address_symbols_examined());
+            }
+            // optional bool incoming_thunk_present = 6;
+            if (cached_has_bits & 0x00000020u) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionDeletionPreflight::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionDeletionPreflight*>(&to_msg);
+  auto& from = static_cast<const FunctionDeletionPreflight&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionDeletionPreflight)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000003fu) {
+    if (cached_has_bits & 0x00000001u) {
+      _this->_impl_.children_examined_ = from._impl_.children_examined_;
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _this->_impl_.references_counted_ = from._impl_.references_counted_;
+    }
+    if (cached_has_bits & 0x00000004u) {
+      _this->_impl_.body_records_examined_ = from._impl_.body_records_examined_;
+    }
+    if (cached_has_bits & 0x00000008u) {
+      _this->_impl_.tag_mappings_examined_ = from._impl_.tag_mappings_examined_;
+    }
+    if (cached_has_bits & 0x00000010u) {
+      _this->_impl_.address_symbols_examined_ = from._impl_.address_symbols_examined_;
+    }
+    if (cached_has_bits & 0x00000020u) {
+      _this->_impl_.incoming_thunk_present_ = from._impl_.incoming_thunk_present_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionDeletionPreflight::CopyFrom(const FunctionDeletionPreflight& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionDeletionPreflight)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionDeletionPreflight::InternalSwap(FunctionDeletionPreflight* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.incoming_thunk_present_)
+      + sizeof(FunctionDeletionPreflight::_impl_.incoming_thunk_present_)
+      - PROTOBUF_FIELD_OFFSET(FunctionDeletionPreflight, _impl_.children_examined_)>(
+          reinterpret_cast<char*>(&_impl_.children_examined_),
+          reinterpret_cast<char*>(&other->_impl_.children_examined_));
+}
+
+::google::protobuf::Metadata FunctionDeletionPreflight::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionDeletionReport::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionDeletionReport>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_._has_bits_);
+};
+
+void FunctionDeletionReport::clear_validated_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.validated_context_ != nullptr) _impl_.validated_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+void FunctionDeletionReport::clear_observed_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.observed_context_ != nullptr) _impl_.observed_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000008u;
+}
+FunctionDeletionReport::FunctionDeletionReport(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionDeletionReport)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionDeletionReport::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::FunctionDeletionReport& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        profile_id_(arena, from.profile_id_) {}
+
+FunctionDeletionReport::FunctionDeletionReport(
+    ::google::protobuf::Arena* arena,
+    const FunctionDeletionReport& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  FunctionDeletionReport* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.validated_context_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.validated_context_)
+                        : nullptr;
+  _impl_.original_subject_ = (cached_has_bits & 0x00000004u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionDeletionSubject>(
+                              arena, *from._impl_.original_subject_)
+                        : nullptr;
+  _impl_.observed_context_ = (cached_has_bits & 0x00000008u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.observed_context_)
+                        : nullptr;
+  _impl_.preflight_ = (cached_has_bits & 0x00000010u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionDeletionPreflight>(
+                              arena, *from._impl_.preflight_)
+                        : nullptr;
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, mutation_started_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, mutation_started_),
+           offsetof(Impl_, cancellation_) -
+               offsetof(Impl_, mutation_started_) +
+               sizeof(Impl_::cancellation_));
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.FunctionDeletionReport)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionDeletionReport::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        profile_id_(arena) {}
+
+inline void FunctionDeletionReport::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, validated_context_),
+           0,
+           offsetof(Impl_, cancellation_) -
+               offsetof(Impl_, validated_context_) +
+               sizeof(Impl_::cancellation_));
+}
+FunctionDeletionReport::~FunctionDeletionReport() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionDeletionReport)
+  SharedDtor(*this);
+}
+inline void FunctionDeletionReport::SharedDtor(MessageLite& self) {
+  FunctionDeletionReport& this_ = static_cast<FunctionDeletionReport&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.profile_id_.Destroy();
+  delete this_._impl_.validated_context_;
+  delete this_._impl_.original_subject_;
+  delete this_._impl_.observed_context_;
+  delete this_._impl_.preflight_;
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionDeletionReport::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionDeletionReport(arena);
+}
+constexpr auto FunctionDeletionReport::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(FunctionDeletionReport),
+                                            alignof(FunctionDeletionReport));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionDeletionReport::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionDeletionReport_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionDeletionReport::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionDeletionReport>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionDeletionReport::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionDeletionReport>(), &FunctionDeletionReport::ByteSizeLong,
+            &FunctionDeletionReport::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_._cached_size_),
+        false,
+    },
+    &FunctionDeletionReport::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionDeletionReport::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<4, 12, 4, 59, 2> FunctionDeletionReport::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_._has_bits_),
+    0, // no _extensions_
+    12, 120,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294963200,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    12,  // num_field_entries
+    4,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionDeletionReport>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // optional string profile_id = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.profile_id_)}},
+    // .libghidra.ExpectedProgramContext validated_context = 2;
+    {::_pbi::TcParser::FastMtS1,
+     {18, 1, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.validated_context_)}},
+    // .libghidra.FunctionDeletionSubject original_subject = 3;
+    {::_pbi::TcParser::FastMtS1,
+     {26, 2, 1, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.original_subject_)}},
+    // optional bool mutation_started = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(FunctionDeletionReport, _impl_.mutation_started_), 5>(),
+     {32, 5, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.mutation_started_)}},
+    // .libghidra.FunctionDeletionObservation target_observation = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionReport, _impl_.target_observation_), 63>(),
+     {40, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.target_observation_)}},
+    // .libghidra.ExpectedProgramContext observed_context = 6;
+    {::_pbi::TcParser::FastMtS1,
+     {50, 3, 2, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.observed_context_)}},
+    // optional uint64 observed_function_id = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(FunctionDeletionReport, _impl_.observed_function_id_), 6>(),
+     {56, 6, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.observed_function_id_)}},
+    // .libghidra.FunctionDeletionCompletion shared_completion = 8;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionReport, _impl_.shared_completion_), 63>(),
+     {64, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.shared_completion_)}},
+    // .libghidra.FunctionDeletionOutcome outcome = 9;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionReport, _impl_.outcome_), 63>(),
+     {72, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.outcome_)}},
+    // .libghidra.FunctionDeletionReason reason = 10;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionReport, _impl_.reason_), 63>(),
+     {80, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.reason_)}},
+    // .libghidra.FunctionDeletionPreflight preflight = 11;
+    {::_pbi::TcParser::FastMtS1,
+     {90, 4, 3, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.preflight_)}},
+    // optional .libghidra.FunctionDeletionCancellation cancellation = 12;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionDeletionReport, _impl_.cancellation_), 7>(),
+     {96, 7, 0, PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.cancellation_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // optional string profile_id = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.profile_id_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // .libghidra.ExpectedProgramContext validated_context = 2;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.validated_context_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.FunctionDeletionSubject original_subject = 3;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.original_subject_), _Internal::kHasBitsOffset + 2, 1,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional bool mutation_started = 4;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.mutation_started_), _Internal::kHasBitsOffset + 5, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // .libghidra.FunctionDeletionObservation target_observation = 5;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.target_observation_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.ExpectedProgramContext observed_context = 6;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.observed_context_), _Internal::kHasBitsOffset + 3, 2,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint64 observed_function_id = 7;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.observed_function_id_), _Internal::kHasBitsOffset + 6, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    // .libghidra.FunctionDeletionCompletion shared_completion = 8;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.shared_completion_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionDeletionOutcome outcome = 9;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.outcome_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionDeletionReason reason = 10;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.reason_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionDeletionPreflight preflight = 11;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.preflight_), _Internal::kHasBitsOffset + 4, 3,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional .libghidra.FunctionDeletionCancellation cancellation = 12;
+    {PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.cancellation_), _Internal::kHasBitsOffset + 7, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionDeletionSubject>()},
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionDeletionPreflight>()},
+  }}, {{
+    "\40\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+    "libghidra.FunctionDeletionReport"
+    "profile_id"
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionDeletionReport::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionDeletionReport)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000001fu) {
+    if (cached_has_bits & 0x00000001u) {
+      _impl_.profile_id_.ClearNonDefaultToEmpty();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.validated_context_ != nullptr);
+      _impl_.validated_context_->Clear();
+    }
+    if (cached_has_bits & 0x00000004u) {
+      ABSL_DCHECK(_impl_.original_subject_ != nullptr);
+      _impl_.original_subject_->Clear();
+    }
+    if (cached_has_bits & 0x00000008u) {
+      ABSL_DCHECK(_impl_.observed_context_ != nullptr);
+      _impl_.observed_context_->Clear();
+    }
+    if (cached_has_bits & 0x00000010u) {
+      ABSL_DCHECK(_impl_.preflight_ != nullptr);
+      _impl_.preflight_->Clear();
+    }
+  }
+  _impl_.mutation_started_ = false;
+  _impl_.target_observation_ = 0;
+  _impl_.observed_function_id_ = ::uint64_t{0u};
+  ::memset(&_impl_.shared_completion_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.reason_) -
+      reinterpret_cast<char*>(&_impl_.shared_completion_)) + sizeof(_impl_.reason_));
+  _impl_.cancellation_ = 0;
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionDeletionReport::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionDeletionReport& this_ = static_cast<const FunctionDeletionReport&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionDeletionReport::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionDeletionReport& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionDeletionReport)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional string profile_id = 1;
+          if (cached_has_bits & 0x00000001u) {
+            const std::string& _s = this_._internal_profile_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.FunctionDeletionReport.profile_id");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          // .libghidra.ExpectedProgramContext validated_context = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                2, *this_._impl_.validated_context_, this_._impl_.validated_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.FunctionDeletionSubject original_subject = 3;
+          if (cached_has_bits & 0x00000004u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                3, *this_._impl_.original_subject_, this_._impl_.original_subject_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional bool mutation_started = 4;
+          if (cached_has_bits & 0x00000020u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                4, this_._internal_mutation_started(), target);
+          }
+
+          // .libghidra.FunctionDeletionObservation target_observation = 5;
+          if (this_._internal_target_observation() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                5, this_._internal_target_observation(), target);
+          }
+
+          // .libghidra.ExpectedProgramContext observed_context = 6;
+          if (cached_has_bits & 0x00000008u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                6, *this_._impl_.observed_context_, this_._impl_.observed_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional uint64 observed_function_id = 7;
+          if (cached_has_bits & 0x00000040u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                7, this_._internal_observed_function_id(), target);
+          }
+
+          // .libghidra.FunctionDeletionCompletion shared_completion = 8;
+          if (this_._internal_shared_completion() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                8, this_._internal_shared_completion(), target);
+          }
+
+          // .libghidra.FunctionDeletionOutcome outcome = 9;
+          if (this_._internal_outcome() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                9, this_._internal_outcome(), target);
+          }
+
+          // .libghidra.FunctionDeletionReason reason = 10;
+          if (this_._internal_reason() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                10, this_._internal_reason(), target);
+          }
+
+          // .libghidra.FunctionDeletionPreflight preflight = 11;
+          if (cached_has_bits & 0x00000010u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                11, *this_._impl_.preflight_, this_._impl_.preflight_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional .libghidra.FunctionDeletionCancellation cancellation = 12;
+          if (cached_has_bits & 0x00000080u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                12, this_._internal_cancellation(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionDeletionReport)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionDeletionReport::ByteSizeLong(const MessageLite& base) {
+          const FunctionDeletionReport& this_ = static_cast<const FunctionDeletionReport&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionDeletionReport::ByteSizeLong() const {
+          const FunctionDeletionReport& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionDeletionReport)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x0000003fu) {
+            // optional string profile_id = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_profile_id());
+            }
+            // .libghidra.ExpectedProgramContext validated_context = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.validated_context_);
+            }
+            // .libghidra.FunctionDeletionSubject original_subject = 3;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.original_subject_);
+            }
+            // .libghidra.ExpectedProgramContext observed_context = 6;
+            if (cached_has_bits & 0x00000008u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.observed_context_);
+            }
+            // .libghidra.FunctionDeletionPreflight preflight = 11;
+            if (cached_has_bits & 0x00000010u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.preflight_);
+            }
+            // optional bool mutation_started = 4;
+            if (cached_has_bits & 0x00000020u) {
+              total_size += 2;
+            }
+          }
+           {
+            // .libghidra.FunctionDeletionObservation target_observation = 5;
+            if (this_._internal_target_observation() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_target_observation());
+            }
+          }
+           {
+            // optional uint64 observed_function_id = 7;
+            if (cached_has_bits & 0x00000040u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_observed_function_id());
+            }
+          }
+           {
+            // .libghidra.FunctionDeletionCompletion shared_completion = 8;
+            if (this_._internal_shared_completion() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_shared_completion());
+            }
+            // .libghidra.FunctionDeletionOutcome outcome = 9;
+            if (this_._internal_outcome() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_outcome());
+            }
+            // .libghidra.FunctionDeletionReason reason = 10;
+            if (this_._internal_reason() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_reason());
+            }
+          }
+           {
+            // optional .libghidra.FunctionDeletionCancellation cancellation = 12;
+            if (cached_has_bits & 0x00000080u) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_cancellation());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionDeletionReport::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionDeletionReport*>(&to_msg);
+  auto& from = static_cast<const FunctionDeletionReport&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionDeletionReport)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000003fu) {
+    if (cached_has_bits & 0x00000001u) {
+      _this->_internal_set_profile_id(from._internal_profile_id());
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.validated_context_ != nullptr);
+      if (_this->_impl_.validated_context_ == nullptr) {
+        _this->_impl_.validated_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.validated_context_);
+      } else {
+        _this->_impl_.validated_context_->MergeFrom(*from._impl_.validated_context_);
+      }
+    }
+    if (cached_has_bits & 0x00000004u) {
+      ABSL_DCHECK(from._impl_.original_subject_ != nullptr);
+      if (_this->_impl_.original_subject_ == nullptr) {
+        _this->_impl_.original_subject_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionDeletionSubject>(arena, *from._impl_.original_subject_);
+      } else {
+        _this->_impl_.original_subject_->MergeFrom(*from._impl_.original_subject_);
+      }
+    }
+    if (cached_has_bits & 0x00000008u) {
+      ABSL_DCHECK(from._impl_.observed_context_ != nullptr);
+      if (_this->_impl_.observed_context_ == nullptr) {
+        _this->_impl_.observed_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.observed_context_);
+      } else {
+        _this->_impl_.observed_context_->MergeFrom(*from._impl_.observed_context_);
+      }
+    }
+    if (cached_has_bits & 0x00000010u) {
+      ABSL_DCHECK(from._impl_.preflight_ != nullptr);
+      if (_this->_impl_.preflight_ == nullptr) {
+        _this->_impl_.preflight_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionDeletionPreflight>(arena, *from._impl_.preflight_);
+      } else {
+        _this->_impl_.preflight_->MergeFrom(*from._impl_.preflight_);
+      }
+    }
+    if (cached_has_bits & 0x00000020u) {
+      _this->_impl_.mutation_started_ = from._impl_.mutation_started_;
+    }
+  }
+  if (from._internal_target_observation() != 0) {
+    _this->_impl_.target_observation_ = from._impl_.target_observation_;
+  }
+  if (cached_has_bits & 0x00000040u) {
+    _this->_impl_.observed_function_id_ = from._impl_.observed_function_id_;
+  }
+  if (from._internal_shared_completion() != 0) {
+    _this->_impl_.shared_completion_ = from._impl_.shared_completion_;
+  }
+  if (from._internal_outcome() != 0) {
+    _this->_impl_.outcome_ = from._impl_.outcome_;
+  }
+  if (from._internal_reason() != 0) {
+    _this->_impl_.reason_ = from._impl_.reason_;
+  }
+  if (cached_has_bits & 0x00000080u) {
+    _this->_impl_.cancellation_ = from._impl_.cancellation_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionDeletionReport::CopyFrom(const FunctionDeletionReport& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionDeletionReport)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionDeletionReport::InternalSwap(FunctionDeletionReport* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.profile_id_, &other->_impl_.profile_id_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.cancellation_)
+      + sizeof(FunctionDeletionReport::_impl_.cancellation_)
+      - PROTOBUF_FIELD_OFFSET(FunctionDeletionReport, _impl_.validated_context_)>(
+          reinterpret_cast<char*>(&_impl_.validated_context_),
+          reinterpret_cast<char*>(&other->_impl_.validated_context_));
+}
+
+::google::protobuf::Metadata FunctionDeletionReport::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionAnnotationSubject::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionAnnotationSubject>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_._has_bits_);
+};
+
+FunctionAnnotationSubject::FunctionAnnotationSubject(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionAnnotationSubject)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionAnnotationSubject::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::FunctionAnnotationSubject& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0} {}
+
+FunctionAnnotationSubject::FunctionAnnotationSubject(
+    ::google::protobuf::Arena* arena,
+    const FunctionAnnotationSubject& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  FunctionAnnotationSubject* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.entry_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(
+                              arena, *from._impl_.entry_)
+                        : nullptr;
+  _impl_.symbol_id_ = from._impl_.symbol_id_;
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.FunctionAnnotationSubject)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionAnnotationSubject::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void FunctionAnnotationSubject::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, entry_),
+           0,
+           offsetof(Impl_, symbol_id_) -
+               offsetof(Impl_, entry_) +
+               sizeof(Impl_::symbol_id_));
+}
+FunctionAnnotationSubject::~FunctionAnnotationSubject() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionAnnotationSubject)
+  SharedDtor(*this);
+}
+inline void FunctionAnnotationSubject::SharedDtor(MessageLite& self) {
+  FunctionAnnotationSubject& this_ = static_cast<FunctionAnnotationSubject&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.entry_;
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionAnnotationSubject::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionAnnotationSubject(arena);
+}
+constexpr auto FunctionAnnotationSubject::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(FunctionAnnotationSubject),
+                                            alignof(FunctionAnnotationSubject));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionAnnotationSubject::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionAnnotationSubject_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionAnnotationSubject::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionAnnotationSubject>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionAnnotationSubject::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionAnnotationSubject>(), &FunctionAnnotationSubject::ByteSizeLong,
+            &FunctionAnnotationSubject::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_._cached_size_),
+        false,
+    },
+    &FunctionAnnotationSubject::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionAnnotationSubject::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 1, 0, 2> FunctionAnnotationSubject::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_._has_bits_),
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionAnnotationSubject>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // optional uint64 symbol_id = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(FunctionAnnotationSubject, _impl_.symbol_id_), 1>(),
+     {16, 1, 0, PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_.symbol_id_)}},
+    // .libghidra.QualifiedFunctionEntry entry = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_.entry_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .libghidra.QualifiedFunctionEntry entry = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_.entry_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint64 symbol_id = 2;
+    {PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_.symbol_id_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::QualifiedFunctionEntry>()},
+  }}, {{
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionAnnotationSubject::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionAnnotationSubject)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.entry_ != nullptr);
+    _impl_.entry_->Clear();
+  }
+  _impl_.symbol_id_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionAnnotationSubject::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionAnnotationSubject& this_ = static_cast<const FunctionAnnotationSubject&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionAnnotationSubject::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionAnnotationSubject& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionAnnotationSubject)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.QualifiedFunctionEntry entry = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.entry_, this_._impl_.entry_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional uint64 symbol_id = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                2, this_._internal_symbol_id(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionAnnotationSubject)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionAnnotationSubject::ByteSizeLong(const MessageLite& base) {
+          const FunctionAnnotationSubject& this_ = static_cast<const FunctionAnnotationSubject&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionAnnotationSubject::ByteSizeLong() const {
+          const FunctionAnnotationSubject& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionAnnotationSubject)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000003u) {
+            // .libghidra.QualifiedFunctionEntry entry = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.entry_);
+            }
+            // optional uint64 symbol_id = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_symbol_id());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionAnnotationSubject::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionAnnotationSubject*>(&to_msg);
+  auto& from = static_cast<const FunctionAnnotationSubject&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionAnnotationSubject)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(from._impl_.entry_ != nullptr);
+      if (_this->_impl_.entry_ == nullptr) {
+        _this->_impl_.entry_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(arena, *from._impl_.entry_);
+      } else {
+        _this->_impl_.entry_->MergeFrom(*from._impl_.entry_);
+      }
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _this->_impl_.symbol_id_ = from._impl_.symbol_id_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionAnnotationSubject::CopyFrom(const FunctionAnnotationSubject& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionAnnotationSubject)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionAnnotationSubject::InternalSwap(FunctionAnnotationSubject* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_.symbol_id_)
+      + sizeof(FunctionAnnotationSubject::_impl_.symbol_id_)
+      - PROTOBUF_FIELD_OFFSET(FunctionAnnotationSubject, _impl_.entry_)>(
+          reinterpret_cast<char*>(&_impl_.entry_),
+          reinterpret_cast<char*>(&other->_impl_.entry_));
+}
+
+::google::protobuf::Metadata FunctionAnnotationSubject::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class GetFunctionFactsRequest::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<GetFunctionFactsRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_._has_bits_);
+};
+
+void GetFunctionFactsRequest::clear_expected_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.expected_context_ != nullptr) _impl_.expected_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+GetFunctionFactsRequest::GetFunctionFactsRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.GetFunctionFactsRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE GetFunctionFactsRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::GetFunctionFactsRequest& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        groups_{visibility, arena, from.groups_},
+        _groups_cached_byte_size_{0},
+        required_groups_{visibility, arena, from.required_groups_},
+        _required_groups_cached_byte_size_{0},
+        profile_id_(arena, from.profile_id_) {}
+
+GetFunctionFactsRequest::GetFunctionFactsRequest(
+    ::google::protobuf::Arena* arena,
+    const GetFunctionFactsRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  GetFunctionFactsRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.expected_context_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.expected_context_)
+                        : nullptr;
+  _impl_.target_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(
+                              arena, *from._impl_.target_)
+                        : nullptr;
+  _impl_.expected_symbol_id_ = from._impl_.expected_symbol_id_;
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.GetFunctionFactsRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE GetFunctionFactsRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        groups_{visibility, arena},
+        _groups_cached_byte_size_{0},
+        required_groups_{visibility, arena},
+        _required_groups_cached_byte_size_{0},
+        profile_id_(arena) {}
+
+inline void GetFunctionFactsRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, expected_context_),
+           0,
+           offsetof(Impl_, expected_symbol_id_) -
+               offsetof(Impl_, expected_context_) +
+               sizeof(Impl_::expected_symbol_id_));
+}
+GetFunctionFactsRequest::~GetFunctionFactsRequest() {
+  // @@protoc_insertion_point(destructor:libghidra.GetFunctionFactsRequest)
+  SharedDtor(*this);
+}
+inline void GetFunctionFactsRequest::SharedDtor(MessageLite& self) {
+  GetFunctionFactsRequest& this_ = static_cast<GetFunctionFactsRequest&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.profile_id_.Destroy();
+  delete this_._impl_.expected_context_;
+  delete this_._impl_.target_;
+  this_._impl_.~Impl_();
+}
+
+inline void* GetFunctionFactsRequest::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) GetFunctionFactsRequest(arena);
+}
+constexpr auto GetFunctionFactsRequest::InternalNewImpl_() {
+  constexpr auto arena_bits = ::google::protobuf::internal::EncodePlacementArenaOffsets({
+      PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.groups_) +
+          decltype(GetFunctionFactsRequest::_impl_.groups_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::Message::internal_visibility()),
+      PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.required_groups_) +
+          decltype(GetFunctionFactsRequest::_impl_.required_groups_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::Message::internal_visibility()),
+  });
+  if (arena_bits.has_value()) {
+    return ::google::protobuf::internal::MessageCreator::CopyInit(
+        sizeof(GetFunctionFactsRequest), alignof(GetFunctionFactsRequest), *arena_bits);
+  } else {
+    return ::google::protobuf::internal::MessageCreator(&GetFunctionFactsRequest::PlacementNew_,
+                                 sizeof(GetFunctionFactsRequest),
+                                 alignof(GetFunctionFactsRequest));
+  }
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull GetFunctionFactsRequest::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_GetFunctionFactsRequest_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &GetFunctionFactsRequest::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<GetFunctionFactsRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &GetFunctionFactsRequest::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<GetFunctionFactsRequest>(), &GetFunctionFactsRequest::ByteSizeLong,
+            &GetFunctionFactsRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_._cached_size_),
+        false,
+    },
+    &GetFunctionFactsRequest::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* GetFunctionFactsRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 6, 2, 52, 2> GetFunctionFactsRequest::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_._has_bits_),
+    0, // no _extensions_
+    6, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967232,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    6,  // num_field_entries
+    2,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::GetFunctionFactsRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // .libghidra.ExpectedProgramContext expected_context = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.expected_context_)}},
+    // .libghidra.QualifiedFunctionEntry target = 2;
+    {::_pbi::TcParser::FastMtS1,
+     {18, 1, 1, PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.target_)}},
+    // optional uint64 expected_symbol_id = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GetFunctionFactsRequest, _impl_.expected_symbol_id_), 2>(),
+     {24, 2, 0, PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.expected_symbol_id_)}},
+    // string profile_id = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.profile_id_)}},
+    // repeated .libghidra.FunctionFactsGroup groups = 5;
+    {::_pbi::TcParser::FastV32P1,
+     {42, 63, 0, PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.groups_)}},
+    // repeated .libghidra.FunctionFactsGroup required_groups = 6;
+    {::_pbi::TcParser::FastV32P1,
+     {50, 63, 0, PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.required_groups_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .libghidra.ExpectedProgramContext expected_context = 1;
+    {PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.expected_context_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.QualifiedFunctionEntry target = 2;
+    {PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.target_), _Internal::kHasBitsOffset + 1, 1,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint64 expected_symbol_id = 3;
+    {PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.expected_symbol_id_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    // string profile_id = 4;
+    {PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.profile_id_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // repeated .libghidra.FunctionFactsGroup groups = 5;
+    {PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.groups_), -1, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kPackedOpenEnum)},
+    // repeated .libghidra.FunctionFactsGroup required_groups = 6;
+    {PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.required_groups_), -1, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kPackedOpenEnum)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::QualifiedFunctionEntry>()},
+  }}, {{
+    "\41\0\0\0\12\0\0\0"
+    "libghidra.GetFunctionFactsRequest"
+    "profile_id"
+  }},
+};
+
+PROTOBUF_NOINLINE void GetFunctionFactsRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.GetFunctionFactsRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.groups_.Clear();
+  _impl_.required_groups_.Clear();
+  _impl_.profile_id_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(_impl_.expected_context_ != nullptr);
+      _impl_.expected_context_->Clear();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.target_ != nullptr);
+      _impl_.target_->Clear();
+    }
+  }
+  _impl_.expected_symbol_id_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* GetFunctionFactsRequest::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const GetFunctionFactsRequest& this_ = static_cast<const GetFunctionFactsRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* GetFunctionFactsRequest::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const GetFunctionFactsRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.GetFunctionFactsRequest)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.ExpectedProgramContext expected_context = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.expected_context_, this_._impl_.expected_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.QualifiedFunctionEntry target = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                2, *this_._impl_.target_, this_._impl_.target_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional uint64 expected_symbol_id = 3;
+          if (cached_has_bits & 0x00000004u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                3, this_._internal_expected_symbol_id(), target);
+          }
+
+          // string profile_id = 4;
+          if (!this_._internal_profile_id().empty()) {
+            const std::string& _s = this_._internal_profile_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.GetFunctionFactsRequest.profile_id");
+            target = stream->WriteStringMaybeAliased(4, _s, target);
+          }
+
+          // repeated .libghidra.FunctionFactsGroup groups = 5;
+          {
+            std::size_t byte_size =
+                                              this_._impl_._groups_cached_byte_size_.Get();
+            if (byte_size > 0) {
+              target = stream->WriteEnumPacked(
+                  5, this_._internal_groups(), byte_size, target);
+            }
+          }
+
+          // repeated .libghidra.FunctionFactsGroup required_groups = 6;
+          {
+            std::size_t byte_size =
+                                              this_._impl_._required_groups_cached_byte_size_.Get();
+            if (byte_size > 0) {
+              target = stream->WriteEnumPacked(
+                  6, this_._internal_required_groups(), byte_size, target);
+            }
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.GetFunctionFactsRequest)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t GetFunctionFactsRequest::ByteSizeLong(const MessageLite& base) {
+          const GetFunctionFactsRequest& this_ = static_cast<const GetFunctionFactsRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t GetFunctionFactsRequest::ByteSizeLong() const {
+          const GetFunctionFactsRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.GetFunctionFactsRequest)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // repeated .libghidra.FunctionFactsGroup groups = 5;
+            {
+              total_size += ::_pbi::WireFormatLite::EnumSizeWithPackedTagSize(
+                  this_._internal_groups(), 1, this_._impl_._groups_cached_byte_size_);
+            }
+            // repeated .libghidra.FunctionFactsGroup required_groups = 6;
+            {
+              total_size += ::_pbi::WireFormatLite::EnumSizeWithPackedTagSize(
+                  this_._internal_required_groups(), 1, this_._impl_._required_groups_cached_byte_size_);
+            }
+          }
+           {
+            // string profile_id = 4;
+            if (!this_._internal_profile_id().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_profile_id());
+            }
+          }
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000007u) {
+            // .libghidra.ExpectedProgramContext expected_context = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.expected_context_);
+            }
+            // .libghidra.QualifiedFunctionEntry target = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.target_);
+            }
+            // optional uint64 expected_symbol_id = 3;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_expected_symbol_id());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void GetFunctionFactsRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<GetFunctionFactsRequest*>(&to_msg);
+  auto& from = static_cast<const GetFunctionFactsRequest&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.GetFunctionFactsRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  _this->_internal_mutable_groups()->MergeFrom(from._internal_groups());
+  _this->_internal_mutable_required_groups()->MergeFrom(from._internal_required_groups());
+  if (!from._internal_profile_id().empty()) {
+    _this->_internal_set_profile_id(from._internal_profile_id());
+  }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000007u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(from._impl_.expected_context_ != nullptr);
+      if (_this->_impl_.expected_context_ == nullptr) {
+        _this->_impl_.expected_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.expected_context_);
+      } else {
+        _this->_impl_.expected_context_->MergeFrom(*from._impl_.expected_context_);
+      }
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.target_ != nullptr);
+      if (_this->_impl_.target_ == nullptr) {
+        _this->_impl_.target_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(arena, *from._impl_.target_);
+      } else {
+        _this->_impl_.target_->MergeFrom(*from._impl_.target_);
+      }
+    }
+    if (cached_has_bits & 0x00000004u) {
+      _this->_impl_.expected_symbol_id_ = from._impl_.expected_symbol_id_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void GetFunctionFactsRequest::CopyFrom(const GetFunctionFactsRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.GetFunctionFactsRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void GetFunctionFactsRequest::InternalSwap(GetFunctionFactsRequest* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.groups_.InternalSwap(&other->_impl_.groups_);
+  _impl_.required_groups_.InternalSwap(&other->_impl_.required_groups_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.profile_id_, &other->_impl_.profile_id_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.expected_symbol_id_)
+      + sizeof(GetFunctionFactsRequest::_impl_.expected_symbol_id_)
+      - PROTOBUF_FIELD_OFFSET(GetFunctionFactsRequest, _impl_.expected_context_)>(
+          reinterpret_cast<char*>(&_impl_.expected_context_),
+          reinterpret_cast<char*>(&other->_impl_.expected_context_));
+}
+
+::google::protobuf::Metadata GetFunctionFactsRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionAnnotationFacts::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionAnnotationFacts>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionAnnotationFacts, _impl_._has_bits_);
+};
+
+FunctionAnnotationFacts::FunctionAnnotationFacts(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionAnnotationFacts)
+}
+FunctionAnnotationFacts::FunctionAnnotationFacts(
+    ::google::protobuf::Arena* arena, const FunctionAnnotationFacts& from)
+    : FunctionAnnotationFacts(arena) {
+  MergeFrom(from);
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionAnnotationFacts::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void FunctionAnnotationFacts::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.no_return_ = {};
+}
+FunctionAnnotationFacts::~FunctionAnnotationFacts() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionAnnotationFacts)
+  SharedDtor(*this);
+}
+inline void FunctionAnnotationFacts::SharedDtor(MessageLite& self) {
+  FunctionAnnotationFacts& this_ = static_cast<FunctionAnnotationFacts&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionAnnotationFacts::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionAnnotationFacts(arena);
+}
+constexpr auto FunctionAnnotationFacts::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(FunctionAnnotationFacts),
+                                            alignof(FunctionAnnotationFacts));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionAnnotationFacts::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionAnnotationFacts_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionAnnotationFacts::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionAnnotationFacts>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionAnnotationFacts::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionAnnotationFacts>(), &FunctionAnnotationFacts::ByteSizeLong,
+            &FunctionAnnotationFacts::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionAnnotationFacts, _impl_._cached_size_),
+        false,
+    },
+    &FunctionAnnotationFacts::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionAnnotationFacts::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 0, 2> FunctionAnnotationFacts::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionAnnotationFacts, _impl_._has_bits_),
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionAnnotationFacts>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // optional bool no_return = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(FunctionAnnotationFacts, _impl_.no_return_), 0>(),
+     {8, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionAnnotationFacts, _impl_.no_return_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // optional bool no_return = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionAnnotationFacts, _impl_.no_return_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionAnnotationFacts::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionAnnotationFacts)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.no_return_ = false;
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionAnnotationFacts::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionAnnotationFacts& this_ = static_cast<const FunctionAnnotationFacts&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionAnnotationFacts::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionAnnotationFacts& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionAnnotationFacts)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional bool no_return = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                1, this_._internal_no_return(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionAnnotationFacts)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionAnnotationFacts::ByteSizeLong(const MessageLite& base) {
+          const FunctionAnnotationFacts& this_ = static_cast<const FunctionAnnotationFacts&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionAnnotationFacts::ByteSizeLong() const {
+          const FunctionAnnotationFacts& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionAnnotationFacts)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+           {
+            // optional bool no_return = 1;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionAnnotationFacts::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionAnnotationFacts*>(&to_msg);
+  auto& from = static_cast<const FunctionAnnotationFacts&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionAnnotationFacts)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    _this->_impl_.no_return_ = from._impl_.no_return_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionAnnotationFacts::CopyFrom(const FunctionAnnotationFacts& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionAnnotationFacts)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionAnnotationFacts::InternalSwap(FunctionAnnotationFacts* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+        swap(_impl_.no_return_, other->_impl_.no_return_);
+}
+
+::google::protobuf::Metadata FunctionAnnotationFacts::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionAbiScalars::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionAbiScalars>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_._has_bits_);
+};
+
+FunctionAbiScalars::FunctionAbiScalars(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionAbiScalars)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionAbiScalars::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::FunctionAbiScalars& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        calling_convention_name_(arena, from.calling_convention_name_),
+        signature_source_(arena, from.signature_source_) {}
+
+FunctionAbiScalars::FunctionAbiScalars(
+    ::google::protobuf::Arena* arena,
+    const FunctionAbiScalars& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  FunctionAbiScalars* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, raw_stack_purge_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, raw_stack_purge_),
+           offsetof(Impl_, var_args_) -
+               offsetof(Impl_, raw_stack_purge_) +
+               sizeof(Impl_::var_args_));
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.FunctionAbiScalars)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionAbiScalars::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        calling_convention_name_(arena),
+        signature_source_(arena) {}
+
+inline void FunctionAbiScalars::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, raw_stack_purge_),
+           0,
+           offsetof(Impl_, var_args_) -
+               offsetof(Impl_, raw_stack_purge_) +
+               sizeof(Impl_::var_args_));
+}
+FunctionAbiScalars::~FunctionAbiScalars() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionAbiScalars)
+  SharedDtor(*this);
+}
+inline void FunctionAbiScalars::SharedDtor(MessageLite& self) {
+  FunctionAbiScalars& this_ = static_cast<FunctionAbiScalars&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.calling_convention_name_.Destroy();
+  this_._impl_.signature_source_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionAbiScalars::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionAbiScalars(arena);
+}
+constexpr auto FunctionAbiScalars::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(FunctionAbiScalars),
+                                            alignof(FunctionAbiScalars));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionAbiScalars::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionAbiScalars_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionAbiScalars::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionAbiScalars>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionAbiScalars::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionAbiScalars>(), &FunctionAbiScalars::ByteSizeLong,
+            &FunctionAbiScalars::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_._cached_size_),
+        false,
+    },
+    &FunctionAbiScalars::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionAbiScalars::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 7, 0, 76, 2> FunctionAbiScalars::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_._has_bits_),
+    0, // no _extensions_
+    7, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967168,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    7,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionAbiScalars>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // optional int32 raw_stack_purge = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionAbiScalars, _impl_.raw_stack_purge_), 2>(),
+     {8, 2, 0, PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.raw_stack_purge_)}},
+    // optional bool native_is_valid = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(FunctionAbiScalars, _impl_.native_is_valid_), 3>(),
+     {16, 3, 0, PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.native_is_valid_)}},
+    // .libghidra.FunctionPurgeState purge_state = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionAbiScalars, _impl_.purge_state_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.purge_state_)}},
+    // optional bool custom_variable_storage = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(FunctionAbiScalars, _impl_.custom_variable_storage_), 4>(),
+     {32, 4, 0, PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.custom_variable_storage_)}},
+    // optional bool var_args = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(FunctionAbiScalars, _impl_.var_args_), 5>(),
+     {40, 5, 0, PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.var_args_)}},
+    // optional string calling_convention_name = 6;
+    {::_pbi::TcParser::FastUS1,
+     {50, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.calling_convention_name_)}},
+    // optional string signature_source = 7;
+    {::_pbi::TcParser::FastUS1,
+     {58, 1, 0, PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.signature_source_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // optional int32 raw_stack_purge = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.raw_stack_purge_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kInt32)},
+    // optional bool native_is_valid = 2;
+    {PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.native_is_valid_), _Internal::kHasBitsOffset + 3, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // .libghidra.FunctionPurgeState purge_state = 3;
+    {PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.purge_state_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // optional bool custom_variable_storage = 4;
+    {PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.custom_variable_storage_), _Internal::kHasBitsOffset + 4, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // optional bool var_args = 5;
+    {PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.var_args_), _Internal::kHasBitsOffset + 5, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // optional string calling_convention_name = 6;
+    {PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.calling_convention_name_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // optional string signature_source = 7;
+    {PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.signature_source_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\34\0\0\0\0\0\27\20"
+    "libghidra.FunctionAbiScalars"
+    "calling_convention_name"
+    "signature_source"
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionAbiScalars::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionAbiScalars)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      _impl_.calling_convention_name_.ClearNonDefaultToEmpty();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _impl_.signature_source_.ClearNonDefaultToEmpty();
+    }
+  }
+  _impl_.raw_stack_purge_ = 0;
+  _impl_.purge_state_ = 0;
+  if (cached_has_bits & 0x00000038u) {
+    ::memset(&_impl_.native_is_valid_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.var_args_) -
+        reinterpret_cast<char*>(&_impl_.native_is_valid_)) + sizeof(_impl_.var_args_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionAbiScalars::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionAbiScalars& this_ = static_cast<const FunctionAbiScalars&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionAbiScalars::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionAbiScalars& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionAbiScalars)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional int32 raw_stack_purge = 1;
+          if (cached_has_bits & 0x00000004u) {
+            target = ::google::protobuf::internal::WireFormatLite::
+                WriteInt32ToArrayWithField<1>(
+                    stream, this_._internal_raw_stack_purge(), target);
+          }
+
+          // optional bool native_is_valid = 2;
+          if (cached_has_bits & 0x00000008u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                2, this_._internal_native_is_valid(), target);
+          }
+
+          // .libghidra.FunctionPurgeState purge_state = 3;
+          if (this_._internal_purge_state() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                3, this_._internal_purge_state(), target);
+          }
+
+          // optional bool custom_variable_storage = 4;
+          if (cached_has_bits & 0x00000010u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                4, this_._internal_custom_variable_storage(), target);
+          }
+
+          // optional bool var_args = 5;
+          if (cached_has_bits & 0x00000020u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                5, this_._internal_var_args(), target);
+          }
+
+          // optional string calling_convention_name = 6;
+          if (cached_has_bits & 0x00000001u) {
+            const std::string& _s = this_._internal_calling_convention_name();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.FunctionAbiScalars.calling_convention_name");
+            target = stream->WriteStringMaybeAliased(6, _s, target);
+          }
+
+          // optional string signature_source = 7;
+          if (cached_has_bits & 0x00000002u) {
+            const std::string& _s = this_._internal_signature_source();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.FunctionAbiScalars.signature_source");
+            target = stream->WriteStringMaybeAliased(7, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionAbiScalars)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionAbiScalars::ByteSizeLong(const MessageLite& base) {
+          const FunctionAbiScalars& this_ = static_cast<const FunctionAbiScalars&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionAbiScalars::ByteSizeLong() const {
+          const FunctionAbiScalars& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionAbiScalars)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000007u) {
+            // optional string calling_convention_name = 6;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_calling_convention_name());
+            }
+            // optional string signature_source = 7;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_signature_source());
+            }
+            // optional int32 raw_stack_purge = 1;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
+                  this_._internal_raw_stack_purge());
+            }
+          }
+           {
+            // .libghidra.FunctionPurgeState purge_state = 3;
+            if (this_._internal_purge_state() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_purge_state());
+            }
+          }
+          if (cached_has_bits & 0x00000038u) {
+            // optional bool native_is_valid = 2;
+            if (cached_has_bits & 0x00000008u) {
+              total_size += 2;
+            }
+            // optional bool custom_variable_storage = 4;
+            if (cached_has_bits & 0x00000010u) {
+              total_size += 2;
+            }
+            // optional bool var_args = 5;
+            if (cached_has_bits & 0x00000020u) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionAbiScalars::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionAbiScalars*>(&to_msg);
+  auto& from = static_cast<const FunctionAbiScalars&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionAbiScalars)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000007u) {
+    if (cached_has_bits & 0x00000001u) {
+      _this->_internal_set_calling_convention_name(from._internal_calling_convention_name());
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _this->_internal_set_signature_source(from._internal_signature_source());
+    }
+    if (cached_has_bits & 0x00000004u) {
+      _this->_impl_.raw_stack_purge_ = from._impl_.raw_stack_purge_;
+    }
+  }
+  if (from._internal_purge_state() != 0) {
+    _this->_impl_.purge_state_ = from._impl_.purge_state_;
+  }
+  if (cached_has_bits & 0x00000038u) {
+    if (cached_has_bits & 0x00000008u) {
+      _this->_impl_.native_is_valid_ = from._impl_.native_is_valid_;
+    }
+    if (cached_has_bits & 0x00000010u) {
+      _this->_impl_.custom_variable_storage_ = from._impl_.custom_variable_storage_;
+    }
+    if (cached_has_bits & 0x00000020u) {
+      _this->_impl_.var_args_ = from._impl_.var_args_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionAbiScalars::CopyFrom(const FunctionAbiScalars& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionAbiScalars)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionAbiScalars::InternalSwap(FunctionAbiScalars* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.calling_convention_name_, &other->_impl_.calling_convention_name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.signature_source_, &other->_impl_.signature_source_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.var_args_)
+      + sizeof(FunctionAbiScalars::_impl_.var_args_)
+      - PROTOBUF_FIELD_OFFSET(FunctionAbiScalars, _impl_.raw_stack_purge_)>(
+          reinterpret_cast<char*>(&_impl_.raw_stack_purge_),
+          reinterpret_cast<char*>(&other->_impl_.raw_stack_purge_));
+}
+
+::google::protobuf::Metadata FunctionAbiScalars::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionGroupFacts::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionGroupFacts>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_._has_bits_);
+};
+
+FunctionGroupFacts::FunctionGroupFacts(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionGroupFacts)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionGroupFacts::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::FunctionGroupFacts& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0} {}
+
+FunctionGroupFacts::FunctionGroupFacts(
+    ::google::protobuf::Arena* arena,
+    const FunctionGroupFacts& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  FunctionGroupFacts* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.annotations_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationFacts>(
+                              arena, *from._impl_.annotations_)
+                        : nullptr;
+  _impl_.abi_scalars_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAbiScalars>(
+                              arena, *from._impl_.abi_scalars_)
+                        : nullptr;
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, group_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, group_),
+           offsetof(Impl_, coverage_) -
+               offsetof(Impl_, group_) +
+               sizeof(Impl_::coverage_));
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.FunctionGroupFacts)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionGroupFacts::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void FunctionGroupFacts::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, annotations_),
+           0,
+           offsetof(Impl_, coverage_) -
+               offsetof(Impl_, annotations_) +
+               sizeof(Impl_::coverage_));
+}
+FunctionGroupFacts::~FunctionGroupFacts() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionGroupFacts)
+  SharedDtor(*this);
+}
+inline void FunctionGroupFacts::SharedDtor(MessageLite& self) {
+  FunctionGroupFacts& this_ = static_cast<FunctionGroupFacts&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.annotations_;
+  delete this_._impl_.abi_scalars_;
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionGroupFacts::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionGroupFacts(arena);
+}
+constexpr auto FunctionGroupFacts::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(FunctionGroupFacts),
+                                            alignof(FunctionGroupFacts));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionGroupFacts::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionGroupFacts_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionGroupFacts::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionGroupFacts>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionGroupFacts::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionGroupFacts>(), &FunctionGroupFacts::ByteSizeLong,
+            &FunctionGroupFacts::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_._cached_size_),
+        false,
+    },
+    &FunctionGroupFacts::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionGroupFacts::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 4, 2, 0, 2> FunctionGroupFacts::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_._has_bits_),
+    0, // no _extensions_
+    4, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967280,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    4,  // num_field_entries
+    2,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionGroupFacts>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // .libghidra.FunctionAbiScalars abi_scalars = 4;
+    {::_pbi::TcParser::FastMtS1,
+     {34, 1, 1, PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.abi_scalars_)}},
+    // .libghidra.FunctionFactsGroup group = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionGroupFacts, _impl_.group_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.group_)}},
+    // .libghidra.FunctionFactsCoverage coverage = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionGroupFacts, _impl_.coverage_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.coverage_)}},
+    // .libghidra.FunctionAnnotationFacts annotations = 3;
+    {::_pbi::TcParser::FastMtS1,
+     {26, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.annotations_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .libghidra.FunctionFactsGroup group = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.group_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionFactsCoverage coverage = 2;
+    {PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.coverage_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionAnnotationFacts annotations = 3;
+    {PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.annotations_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.FunctionAbiScalars abi_scalars = 4;
+    {PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.abi_scalars_), _Internal::kHasBitsOffset + 1, 1,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionAnnotationFacts>()},
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionAbiScalars>()},
+  }}, {{
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionGroupFacts::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionGroupFacts)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(_impl_.annotations_ != nullptr);
+      _impl_.annotations_->Clear();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.abi_scalars_ != nullptr);
+      _impl_.abi_scalars_->Clear();
+    }
+  }
+  ::memset(&_impl_.group_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.coverage_) -
+      reinterpret_cast<char*>(&_impl_.group_)) + sizeof(_impl_.coverage_));
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionGroupFacts::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionGroupFacts& this_ = static_cast<const FunctionGroupFacts&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionGroupFacts::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionGroupFacts& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionGroupFacts)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // .libghidra.FunctionFactsGroup group = 1;
+          if (this_._internal_group() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                1, this_._internal_group(), target);
+          }
+
+          // .libghidra.FunctionFactsCoverage coverage = 2;
+          if (this_._internal_coverage() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                2, this_._internal_coverage(), target);
+          }
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.FunctionAnnotationFacts annotations = 3;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                3, *this_._impl_.annotations_, this_._impl_.annotations_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.FunctionAbiScalars abi_scalars = 4;
+          if (cached_has_bits & 0x00000002u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                4, *this_._impl_.abi_scalars_, this_._impl_.abi_scalars_->GetCachedSize(), target,
+                stream);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionGroupFacts)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionGroupFacts::ByteSizeLong(const MessageLite& base) {
+          const FunctionGroupFacts& this_ = static_cast<const FunctionGroupFacts&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionGroupFacts::ByteSizeLong() const {
+          const FunctionGroupFacts& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionGroupFacts)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000003u) {
+            // .libghidra.FunctionAnnotationFacts annotations = 3;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.annotations_);
+            }
+            // .libghidra.FunctionAbiScalars abi_scalars = 4;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.abi_scalars_);
+            }
+          }
+           {
+            // .libghidra.FunctionFactsGroup group = 1;
+            if (this_._internal_group() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_group());
+            }
+            // .libghidra.FunctionFactsCoverage coverage = 2;
+            if (this_._internal_coverage() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_coverage());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionGroupFacts::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionGroupFacts*>(&to_msg);
+  auto& from = static_cast<const FunctionGroupFacts&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionGroupFacts)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(from._impl_.annotations_ != nullptr);
+      if (_this->_impl_.annotations_ == nullptr) {
+        _this->_impl_.annotations_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationFacts>(arena, *from._impl_.annotations_);
+      } else {
+        _this->_impl_.annotations_->MergeFrom(*from._impl_.annotations_);
+      }
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.abi_scalars_ != nullptr);
+      if (_this->_impl_.abi_scalars_ == nullptr) {
+        _this->_impl_.abi_scalars_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAbiScalars>(arena, *from._impl_.abi_scalars_);
+      } else {
+        _this->_impl_.abi_scalars_->MergeFrom(*from._impl_.abi_scalars_);
+      }
+    }
+  }
+  if (from._internal_group() != 0) {
+    _this->_impl_.group_ = from._impl_.group_;
+  }
+  if (from._internal_coverage() != 0) {
+    _this->_impl_.coverage_ = from._impl_.coverage_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionGroupFacts::CopyFrom(const FunctionGroupFacts& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionGroupFacts)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionGroupFacts::InternalSwap(FunctionGroupFacts* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.coverage_)
+      + sizeof(FunctionGroupFacts::_impl_.coverage_)
+      - PROTOBUF_FIELD_OFFSET(FunctionGroupFacts, _impl_.annotations_)>(
+          reinterpret_cast<char*>(&_impl_.annotations_),
+          reinterpret_cast<char*>(&other->_impl_.annotations_));
+}
+
+::google::protobuf::Metadata FunctionGroupFacts::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class FunctionFactsReport::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<FunctionFactsReport>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_._has_bits_);
+};
+
+void FunctionFactsReport::clear_validated_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.validated_context_ != nullptr) _impl_.validated_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+void FunctionFactsReport::clear_observed_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.observed_context_ != nullptr) _impl_.observed_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000010u;
+}
+FunctionFactsReport::FunctionFactsReport(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.FunctionFactsReport)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionFactsReport::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::FunctionFactsReport& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        groups_{visibility, arena, from.groups_},
+        profile_id_(arena, from.profile_id_) {}
+
+FunctionFactsReport::FunctionFactsReport(
+    ::google::protobuf::Arena* arena,
+    const FunctionFactsReport& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  FunctionFactsReport* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.validated_context_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.validated_context_)
+                        : nullptr;
+  _impl_.subject_ = (cached_has_bits & 0x00000004u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationSubject>(
+                              arena, *from._impl_.subject_)
+                        : nullptr;
+  _impl_.effective_owner_ = (cached_has_bits & 0x00000008u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationSubject>(
+                              arena, *from._impl_.effective_owner_)
+                        : nullptr;
+  _impl_.observed_context_ = (cached_has_bits & 0x00000010u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.observed_context_)
+                        : nullptr;
+  _impl_.reason_ = from._impl_.reason_;
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.FunctionFactsReport)
+}
+inline PROTOBUF_NDEBUG_INLINE FunctionFactsReport::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        groups_{visibility, arena},
+        profile_id_(arena) {}
+
+inline void FunctionFactsReport::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, validated_context_),
+           0,
+           offsetof(Impl_, reason_) -
+               offsetof(Impl_, validated_context_) +
+               sizeof(Impl_::reason_));
+}
+FunctionFactsReport::~FunctionFactsReport() {
+  // @@protoc_insertion_point(destructor:libghidra.FunctionFactsReport)
+  SharedDtor(*this);
+}
+inline void FunctionFactsReport::SharedDtor(MessageLite& self) {
+  FunctionFactsReport& this_ = static_cast<FunctionFactsReport&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.profile_id_.Destroy();
+  delete this_._impl_.validated_context_;
+  delete this_._impl_.subject_;
+  delete this_._impl_.effective_owner_;
+  delete this_._impl_.observed_context_;
+  this_._impl_.~Impl_();
+}
+
+inline void* FunctionFactsReport::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) FunctionFactsReport(arena);
+}
+constexpr auto FunctionFactsReport::InternalNewImpl_() {
+  constexpr auto arena_bits = ::google::protobuf::internal::EncodePlacementArenaOffsets({
+      PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.groups_) +
+          decltype(FunctionFactsReport::_impl_.groups_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::Message::internal_visibility()),
+  });
+  if (arena_bits.has_value()) {
+    return ::google::protobuf::internal::MessageCreator::CopyInit(
+        sizeof(FunctionFactsReport), alignof(FunctionFactsReport), *arena_bits);
+  } else {
+    return ::google::protobuf::internal::MessageCreator(&FunctionFactsReport::PlacementNew_,
+                                 sizeof(FunctionFactsReport),
+                                 alignof(FunctionFactsReport));
+  }
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull FunctionFactsReport::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_FunctionFactsReport_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &FunctionFactsReport::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<FunctionFactsReport>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &FunctionFactsReport::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<FunctionFactsReport>(), &FunctionFactsReport::ByteSizeLong,
+            &FunctionFactsReport::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_._cached_size_),
+        false,
+    },
+    &FunctionFactsReport::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* FunctionFactsReport::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 7, 5, 48, 2> FunctionFactsReport::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_._has_bits_),
+    0, // no _extensions_
+    7, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967168,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    7,  // num_field_entries
+    5,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::FunctionFactsReport>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // optional string profile_id = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.profile_id_)}},
+    // .libghidra.ExpectedProgramContext validated_context = 2;
+    {::_pbi::TcParser::FastMtS1,
+     {18, 1, 0, PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.validated_context_)}},
+    // .libghidra.FunctionAnnotationSubject subject = 3;
+    {::_pbi::TcParser::FastMtS1,
+     {26, 2, 1, PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.subject_)}},
+    // .libghidra.FunctionAnnotationSubject effective_owner = 4;
+    {::_pbi::TcParser::FastMtS1,
+     {34, 3, 2, PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.effective_owner_)}},
+    // .libghidra.ExpectedProgramContext observed_context = 5;
+    {::_pbi::TcParser::FastMtS1,
+     {42, 4, 3, PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.observed_context_)}},
+    // repeated .libghidra.FunctionGroupFacts groups = 6;
+    {::_pbi::TcParser::FastMtR1,
+     {50, 63, 4, PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.groups_)}},
+    // .libghidra.FunctionAnnotationReason reason = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FunctionFactsReport, _impl_.reason_), 63>(),
+     {56, 63, 0, PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.reason_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // optional string profile_id = 1;
+    {PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.profile_id_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // .libghidra.ExpectedProgramContext validated_context = 2;
+    {PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.validated_context_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.FunctionAnnotationSubject subject = 3;
+    {PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.subject_), _Internal::kHasBitsOffset + 2, 1,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.FunctionAnnotationSubject effective_owner = 4;
+    {PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.effective_owner_), _Internal::kHasBitsOffset + 3, 2,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.ExpectedProgramContext observed_context = 5;
+    {PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.observed_context_), _Internal::kHasBitsOffset + 4, 3,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // repeated .libghidra.FunctionGroupFacts groups = 6;
+    {PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.groups_), -1, 4,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.FunctionAnnotationReason reason = 7;
+    {PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.reason_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionAnnotationSubject>()},
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionAnnotationSubject>()},
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionGroupFacts>()},
+  }}, {{
+    "\35\12\0\0\0\0\0\0"
+    "libghidra.FunctionFactsReport"
+    "profile_id"
+  }},
+};
+
+PROTOBUF_NOINLINE void FunctionFactsReport::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.FunctionFactsReport)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.groups_.Clear();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000001fu) {
+    if (cached_has_bits & 0x00000001u) {
+      _impl_.profile_id_.ClearNonDefaultToEmpty();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.validated_context_ != nullptr);
+      _impl_.validated_context_->Clear();
+    }
+    if (cached_has_bits & 0x00000004u) {
+      ABSL_DCHECK(_impl_.subject_ != nullptr);
+      _impl_.subject_->Clear();
+    }
+    if (cached_has_bits & 0x00000008u) {
+      ABSL_DCHECK(_impl_.effective_owner_ != nullptr);
+      _impl_.effective_owner_->Clear();
+    }
+    if (cached_has_bits & 0x00000010u) {
+      ABSL_DCHECK(_impl_.observed_context_ != nullptr);
+      _impl_.observed_context_->Clear();
+    }
+  }
+  _impl_.reason_ = 0;
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* FunctionFactsReport::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const FunctionFactsReport& this_ = static_cast<const FunctionFactsReport&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* FunctionFactsReport::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const FunctionFactsReport& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.FunctionFactsReport)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional string profile_id = 1;
+          if (cached_has_bits & 0x00000001u) {
+            const std::string& _s = this_._internal_profile_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.FunctionFactsReport.profile_id");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          // .libghidra.ExpectedProgramContext validated_context = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                2, *this_._impl_.validated_context_, this_._impl_.validated_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.FunctionAnnotationSubject subject = 3;
+          if (cached_has_bits & 0x00000004u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                3, *this_._impl_.subject_, this_._impl_.subject_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.FunctionAnnotationSubject effective_owner = 4;
+          if (cached_has_bits & 0x00000008u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                4, *this_._impl_.effective_owner_, this_._impl_.effective_owner_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.ExpectedProgramContext observed_context = 5;
+          if (cached_has_bits & 0x00000010u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                5, *this_._impl_.observed_context_, this_._impl_.observed_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // repeated .libghidra.FunctionGroupFacts groups = 6;
+          for (unsigned i = 0, n = static_cast<unsigned>(
+                                   this_._internal_groups_size());
+               i < n; i++) {
+            const auto& repfield = this_._internal_groups().Get(i);
+            target =
+                ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                    6, repfield, repfield.GetCachedSize(),
+                    target, stream);
+          }
+
+          // .libghidra.FunctionAnnotationReason reason = 7;
+          if (this_._internal_reason() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                7, this_._internal_reason(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.FunctionFactsReport)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t FunctionFactsReport::ByteSizeLong(const MessageLite& base) {
+          const FunctionFactsReport& this_ = static_cast<const FunctionFactsReport&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t FunctionFactsReport::ByteSizeLong() const {
+          const FunctionFactsReport& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.FunctionFactsReport)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // repeated .libghidra.FunctionGroupFacts groups = 6;
+            {
+              total_size += 1UL * this_._internal_groups_size();
+              for (const auto& msg : this_._internal_groups()) {
+                total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
+              }
+            }
+          }
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x0000001fu) {
+            // optional string profile_id = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_profile_id());
+            }
+            // .libghidra.ExpectedProgramContext validated_context = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.validated_context_);
+            }
+            // .libghidra.FunctionAnnotationSubject subject = 3;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.subject_);
+            }
+            // .libghidra.FunctionAnnotationSubject effective_owner = 4;
+            if (cached_has_bits & 0x00000008u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.effective_owner_);
+            }
+            // .libghidra.ExpectedProgramContext observed_context = 5;
+            if (cached_has_bits & 0x00000010u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.observed_context_);
+            }
+          }
+           {
+            // .libghidra.FunctionAnnotationReason reason = 7;
+            if (this_._internal_reason() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_reason());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void FunctionFactsReport::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<FunctionFactsReport*>(&to_msg);
+  auto& from = static_cast<const FunctionFactsReport&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.FunctionFactsReport)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  _this->_internal_mutable_groups()->MergeFrom(
+      from._internal_groups());
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000001fu) {
+    if (cached_has_bits & 0x00000001u) {
+      _this->_internal_set_profile_id(from._internal_profile_id());
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.validated_context_ != nullptr);
+      if (_this->_impl_.validated_context_ == nullptr) {
+        _this->_impl_.validated_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.validated_context_);
+      } else {
+        _this->_impl_.validated_context_->MergeFrom(*from._impl_.validated_context_);
+      }
+    }
+    if (cached_has_bits & 0x00000004u) {
+      ABSL_DCHECK(from._impl_.subject_ != nullptr);
+      if (_this->_impl_.subject_ == nullptr) {
+        _this->_impl_.subject_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationSubject>(arena, *from._impl_.subject_);
+      } else {
+        _this->_impl_.subject_->MergeFrom(*from._impl_.subject_);
+      }
+    }
+    if (cached_has_bits & 0x00000008u) {
+      ABSL_DCHECK(from._impl_.effective_owner_ != nullptr);
+      if (_this->_impl_.effective_owner_ == nullptr) {
+        _this->_impl_.effective_owner_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationSubject>(arena, *from._impl_.effective_owner_);
+      } else {
+        _this->_impl_.effective_owner_->MergeFrom(*from._impl_.effective_owner_);
+      }
+    }
+    if (cached_has_bits & 0x00000010u) {
+      ABSL_DCHECK(from._impl_.observed_context_ != nullptr);
+      if (_this->_impl_.observed_context_ == nullptr) {
+        _this->_impl_.observed_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.observed_context_);
+      } else {
+        _this->_impl_.observed_context_->MergeFrom(*from._impl_.observed_context_);
+      }
+    }
+  }
+  if (from._internal_reason() != 0) {
+    _this->_impl_.reason_ = from._impl_.reason_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void FunctionFactsReport::CopyFrom(const FunctionFactsReport& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.FunctionFactsReport)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void FunctionFactsReport::InternalSwap(FunctionFactsReport* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.groups_.InternalSwap(&other->_impl_.groups_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.profile_id_, &other->_impl_.profile_id_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.reason_)
+      + sizeof(FunctionFactsReport::_impl_.reason_)
+      - PROTOBUF_FIELD_OFFSET(FunctionFactsReport, _impl_.validated_context_)>(
+          reinterpret_cast<char*>(&_impl_.validated_context_),
+          reinterpret_cast<char*>(&other->_impl_.validated_context_));
+}
+
+::google::protobuf::Metadata FunctionFactsReport::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class SetFunctionNoReturnRequest::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<SetFunctionNoReturnRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_._has_bits_);
+};
+
+void SetFunctionNoReturnRequest::clear_expected_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.expected_context_ != nullptr) _impl_.expected_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+SetFunctionNoReturnRequest::SetFunctionNoReturnRequest(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.SetFunctionNoReturnRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE SetFunctionNoReturnRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::SetFunctionNoReturnRequest& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        profile_id_(arena, from.profile_id_) {}
+
+SetFunctionNoReturnRequest::SetFunctionNoReturnRequest(
+    ::google::protobuf::Arena* arena,
+    const SetFunctionNoReturnRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SetFunctionNoReturnRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.expected_context_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.expected_context_)
+                        : nullptr;
+  _impl_.target_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(
+                              arena, *from._impl_.target_)
+                        : nullptr;
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, expected_symbol_id_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, expected_symbol_id_),
+           offsetof(Impl_, expected_no_return_) -
+               offsetof(Impl_, expected_symbol_id_) +
+               sizeof(Impl_::expected_no_return_));
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.SetFunctionNoReturnRequest)
+}
+inline PROTOBUF_NDEBUG_INLINE SetFunctionNoReturnRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        profile_id_(arena) {}
+
+inline void SetFunctionNoReturnRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, expected_context_),
+           0,
+           offsetof(Impl_, expected_no_return_) -
+               offsetof(Impl_, expected_context_) +
+               sizeof(Impl_::expected_no_return_));
+}
+SetFunctionNoReturnRequest::~SetFunctionNoReturnRequest() {
+  // @@protoc_insertion_point(destructor:libghidra.SetFunctionNoReturnRequest)
+  SharedDtor(*this);
+}
+inline void SetFunctionNoReturnRequest::SharedDtor(MessageLite& self) {
+  SetFunctionNoReturnRequest& this_ = static_cast<SetFunctionNoReturnRequest&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.profile_id_.Destroy();
+  delete this_._impl_.expected_context_;
+  delete this_._impl_.target_;
+  this_._impl_.~Impl_();
+}
+
+inline void* SetFunctionNoReturnRequest::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) SetFunctionNoReturnRequest(arena);
+}
+constexpr auto SetFunctionNoReturnRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(SetFunctionNoReturnRequest),
+                                            alignof(SetFunctionNoReturnRequest));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull SetFunctionNoReturnRequest::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_SetFunctionNoReturnRequest_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &SetFunctionNoReturnRequest::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<SetFunctionNoReturnRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &SetFunctionNoReturnRequest::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<SetFunctionNoReturnRequest>(), &SetFunctionNoReturnRequest::ByteSizeLong,
+            &SetFunctionNoReturnRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_._cached_size_),
+        false,
+    },
+    &SetFunctionNoReturnRequest::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* SetFunctionNoReturnRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 6, 2, 55, 2> SetFunctionNoReturnRequest::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_._has_bits_),
+    0, // no _extensions_
+    6, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967232,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    6,  // num_field_entries
+    2,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::SetFunctionNoReturnRequest>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // .libghidra.ExpectedProgramContext expected_context = 1;
+    {::_pbi::TcParser::FastMtS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.expected_context_)}},
+    // .libghidra.QualifiedFunctionEntry target = 2;
+    {::_pbi::TcParser::FastMtS1,
+     {18, 1, 1, PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.target_)}},
+    // optional uint64 expected_symbol_id = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SetFunctionNoReturnRequest, _impl_.expected_symbol_id_), 2>(),
+     {24, 2, 0, PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.expected_symbol_id_)}},
+    // string profile_id = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.profile_id_)}},
+    // optional bool desired_no_return = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SetFunctionNoReturnRequest, _impl_.desired_no_return_), 3>(),
+     {40, 3, 0, PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.desired_no_return_)}},
+    // optional bool expected_no_return = 6;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SetFunctionNoReturnRequest, _impl_.expected_no_return_), 4>(),
+     {48, 4, 0, PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.expected_no_return_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .libghidra.ExpectedProgramContext expected_context = 1;
+    {PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.expected_context_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.QualifiedFunctionEntry target = 2;
+    {PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.target_), _Internal::kHasBitsOffset + 1, 1,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint64 expected_symbol_id = 3;
+    {PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.expected_symbol_id_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    // string profile_id = 4;
+    {PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.profile_id_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // optional bool desired_no_return = 5;
+    {PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.desired_no_return_), _Internal::kHasBitsOffset + 3, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // optional bool expected_no_return = 6;
+    {PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.expected_no_return_), _Internal::kHasBitsOffset + 4, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::QualifiedFunctionEntry>()},
+  }}, {{
+    "\44\0\0\0\12\0\0\0"
+    "libghidra.SetFunctionNoReturnRequest"
+    "profile_id"
+  }},
+};
+
+PROTOBUF_NOINLINE void SetFunctionNoReturnRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.SetFunctionNoReturnRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.profile_id_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(_impl_.expected_context_ != nullptr);
+      _impl_.expected_context_->Clear();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.target_ != nullptr);
+      _impl_.target_->Clear();
+    }
+  }
+  if (cached_has_bits & 0x0000001cu) {
+    ::memset(&_impl_.expected_symbol_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.expected_no_return_) -
+        reinterpret_cast<char*>(&_impl_.expected_symbol_id_)) + sizeof(_impl_.expected_no_return_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* SetFunctionNoReturnRequest::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const SetFunctionNoReturnRequest& this_ = static_cast<const SetFunctionNoReturnRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* SetFunctionNoReturnRequest::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const SetFunctionNoReturnRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.SetFunctionNoReturnRequest)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.ExpectedProgramContext expected_context = 1;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                1, *this_._impl_.expected_context_, this_._impl_.expected_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.QualifiedFunctionEntry target = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                2, *this_._impl_.target_, this_._impl_.target_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional uint64 expected_symbol_id = 3;
+          if (cached_has_bits & 0x00000004u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                3, this_._internal_expected_symbol_id(), target);
+          }
+
+          // string profile_id = 4;
+          if (!this_._internal_profile_id().empty()) {
+            const std::string& _s = this_._internal_profile_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.SetFunctionNoReturnRequest.profile_id");
+            target = stream->WriteStringMaybeAliased(4, _s, target);
+          }
+
+          // optional bool desired_no_return = 5;
+          if (cached_has_bits & 0x00000008u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                5, this_._internal_desired_no_return(), target);
+          }
+
+          // optional bool expected_no_return = 6;
+          if (cached_has_bits & 0x00000010u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                6, this_._internal_expected_no_return(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.SetFunctionNoReturnRequest)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t SetFunctionNoReturnRequest::ByteSizeLong(const MessageLite& base) {
+          const SetFunctionNoReturnRequest& this_ = static_cast<const SetFunctionNoReturnRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t SetFunctionNoReturnRequest::ByteSizeLong() const {
+          const SetFunctionNoReturnRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.SetFunctionNoReturnRequest)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string profile_id = 4;
+            if (!this_._internal_profile_id().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_profile_id());
+            }
+          }
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x0000001fu) {
+            // .libghidra.ExpectedProgramContext expected_context = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.expected_context_);
+            }
+            // .libghidra.QualifiedFunctionEntry target = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.target_);
+            }
+            // optional uint64 expected_symbol_id = 3;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_expected_symbol_id());
+            }
+            // optional bool desired_no_return = 5;
+            if (cached_has_bits & 0x00000008u) {
+              total_size += 2;
+            }
+            // optional bool expected_no_return = 6;
+            if (cached_has_bits & 0x00000010u) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void SetFunctionNoReturnRequest::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<SetFunctionNoReturnRequest*>(&to_msg);
+  auto& from = static_cast<const SetFunctionNoReturnRequest&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.SetFunctionNoReturnRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_profile_id().empty()) {
+    _this->_internal_set_profile_id(from._internal_profile_id());
+  }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000001fu) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(from._impl_.expected_context_ != nullptr);
+      if (_this->_impl_.expected_context_ == nullptr) {
+        _this->_impl_.expected_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.expected_context_);
+      } else {
+        _this->_impl_.expected_context_->MergeFrom(*from._impl_.expected_context_);
+      }
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.target_ != nullptr);
+      if (_this->_impl_.target_ == nullptr) {
+        _this->_impl_.target_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::QualifiedFunctionEntry>(arena, *from._impl_.target_);
+      } else {
+        _this->_impl_.target_->MergeFrom(*from._impl_.target_);
+      }
+    }
+    if (cached_has_bits & 0x00000004u) {
+      _this->_impl_.expected_symbol_id_ = from._impl_.expected_symbol_id_;
+    }
+    if (cached_has_bits & 0x00000008u) {
+      _this->_impl_.desired_no_return_ = from._impl_.desired_no_return_;
+    }
+    if (cached_has_bits & 0x00000010u) {
+      _this->_impl_.expected_no_return_ = from._impl_.expected_no_return_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void SetFunctionNoReturnRequest::CopyFrom(const SetFunctionNoReturnRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.SetFunctionNoReturnRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void SetFunctionNoReturnRequest::InternalSwap(SetFunctionNoReturnRequest* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.profile_id_, &other->_impl_.profile_id_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.expected_no_return_)
+      + sizeof(SetFunctionNoReturnRequest::_impl_.expected_no_return_)
+      - PROTOBUF_FIELD_OFFSET(SetFunctionNoReturnRequest, _impl_.expected_context_)>(
+          reinterpret_cast<char*>(&_impl_.expected_context_),
+          reinterpret_cast<char*>(&other->_impl_.expected_context_));
+}
+
+::google::protobuf::Metadata SetFunctionNoReturnRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class NoReturnChecks::_Internal {
+ public:
+};
+
+NoReturnChecks::NoReturnChecks(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.NoReturnChecks)
+}
+NoReturnChecks::NoReturnChecks(
+    ::google::protobuf::Arena* arena, const NoReturnChecks& from)
+    : NoReturnChecks(arena) {
+  MergeFrom(from);
+}
+inline PROTOBUF_NDEBUG_INLINE NoReturnChecks::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
+
+inline void NoReturnChecks::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, identity_profile_),
+           0,
+           offsetof(Impl_, postcondition_) -
+               offsetof(Impl_, identity_profile_) +
+               sizeof(Impl_::postcondition_));
+}
+NoReturnChecks::~NoReturnChecks() {
+  // @@protoc_insertion_point(destructor:libghidra.NoReturnChecks)
+  SharedDtor(*this);
+}
+inline void NoReturnChecks::SharedDtor(MessageLite& self) {
+  NoReturnChecks& this_ = static_cast<NoReturnChecks&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+inline void* NoReturnChecks::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) NoReturnChecks(arena);
+}
+constexpr auto NoReturnChecks::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(NoReturnChecks),
+                                            alignof(NoReturnChecks));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull NoReturnChecks::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_NoReturnChecks_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &NoReturnChecks::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<NoReturnChecks>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &NoReturnChecks::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<NoReturnChecks>(), &NoReturnChecks::ByteSizeLong,
+            &NoReturnChecks::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_._cached_size_),
+        false,
+    },
+    &NoReturnChecks::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* NoReturnChecks::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 4, 0, 0, 2> NoReturnChecks::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    4, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967280,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    4,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::NoReturnChecks>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // .libghidra.FunctionFactsCoverage postcondition = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnChecks, _impl_.postcondition_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.postcondition_)}},
+    // .libghidra.FunctionFactsCoverage identity_profile = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnChecks, _impl_.identity_profile_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.identity_profile_)}},
+    // .libghidra.FunctionFactsCoverage dependency_admission = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnChecks, _impl_.dependency_admission_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.dependency_admission_)}},
+    // .libghidra.FunctionFactsCoverage prior_annotation = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnChecks, _impl_.prior_annotation_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.prior_annotation_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // .libghidra.FunctionFactsCoverage identity_profile = 1;
+    {PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.identity_profile_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionFactsCoverage dependency_admission = 2;
+    {PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.dependency_admission_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionFactsCoverage prior_annotation = 3;
+    {PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.prior_annotation_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionFactsCoverage postcondition = 4;
+    {PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.postcondition_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+PROTOBUF_NOINLINE void NoReturnChecks::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.NoReturnChecks)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  ::memset(&_impl_.identity_profile_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.postcondition_) -
+      reinterpret_cast<char*>(&_impl_.identity_profile_)) + sizeof(_impl_.postcondition_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* NoReturnChecks::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const NoReturnChecks& this_ = static_cast<const NoReturnChecks&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* NoReturnChecks::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const NoReturnChecks& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.NoReturnChecks)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // .libghidra.FunctionFactsCoverage identity_profile = 1;
+          if (this_._internal_identity_profile() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                1, this_._internal_identity_profile(), target);
+          }
+
+          // .libghidra.FunctionFactsCoverage dependency_admission = 2;
+          if (this_._internal_dependency_admission() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                2, this_._internal_dependency_admission(), target);
+          }
+
+          // .libghidra.FunctionFactsCoverage prior_annotation = 3;
+          if (this_._internal_prior_annotation() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                3, this_._internal_prior_annotation(), target);
+          }
+
+          // .libghidra.FunctionFactsCoverage postcondition = 4;
+          if (this_._internal_postcondition() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                4, this_._internal_postcondition(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.NoReturnChecks)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t NoReturnChecks::ByteSizeLong(const MessageLite& base) {
+          const NoReturnChecks& this_ = static_cast<const NoReturnChecks&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t NoReturnChecks::ByteSizeLong() const {
+          const NoReturnChecks& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.NoReturnChecks)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // .libghidra.FunctionFactsCoverage identity_profile = 1;
+            if (this_._internal_identity_profile() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_identity_profile());
+            }
+            // .libghidra.FunctionFactsCoverage dependency_admission = 2;
+            if (this_._internal_dependency_admission() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_dependency_admission());
+            }
+            // .libghidra.FunctionFactsCoverage prior_annotation = 3;
+            if (this_._internal_prior_annotation() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_prior_annotation());
+            }
+            // .libghidra.FunctionFactsCoverage postcondition = 4;
+            if (this_._internal_postcondition() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_postcondition());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void NoReturnChecks::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<NoReturnChecks*>(&to_msg);
+  auto& from = static_cast<const NoReturnChecks&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.NoReturnChecks)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from._internal_identity_profile() != 0) {
+    _this->_impl_.identity_profile_ = from._impl_.identity_profile_;
+  }
+  if (from._internal_dependency_admission() != 0) {
+    _this->_impl_.dependency_admission_ = from._impl_.dependency_admission_;
+  }
+  if (from._internal_prior_annotation() != 0) {
+    _this->_impl_.prior_annotation_ = from._impl_.prior_annotation_;
+  }
+  if (from._internal_postcondition() != 0) {
+    _this->_impl_.postcondition_ = from._impl_.postcondition_;
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void NoReturnChecks::CopyFrom(const NoReturnChecks& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.NoReturnChecks)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void NoReturnChecks::InternalSwap(NoReturnChecks* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.postcondition_)
+      + sizeof(NoReturnChecks::_impl_.postcondition_)
+      - PROTOBUF_FIELD_OFFSET(NoReturnChecks, _impl_.identity_profile_)>(
+          reinterpret_cast<char*>(&_impl_.identity_profile_),
+          reinterpret_cast<char*>(&other->_impl_.identity_profile_));
+}
+
+::google::protobuf::Metadata NoReturnChecks::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class NoReturnMutationReport::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<NoReturnMutationReport>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_._has_bits_);
+};
+
+void NoReturnMutationReport::clear_validated_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.validated_context_ != nullptr) _impl_.validated_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+void NoReturnMutationReport::clear_observed_context() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.observed_context_ != nullptr) _impl_.observed_context_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000010u;
+}
+NoReturnMutationReport::NoReturnMutationReport(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.NoReturnMutationReport)
+}
+inline PROTOBUF_NDEBUG_INLINE NoReturnMutationReport::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::NoReturnMutationReport& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        profile_id_(arena, from.profile_id_) {}
+
+NoReturnMutationReport::NoReturnMutationReport(
+    ::google::protobuf::Arena* arena,
+    const NoReturnMutationReport& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  NoReturnMutationReport* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.validated_context_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.validated_context_)
+                        : nullptr;
+  _impl_.subject_ = (cached_has_bits & 0x00000004u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationSubject>(
+                              arena, *from._impl_.subject_)
+                        : nullptr;
+  _impl_.effective_owner_ = (cached_has_bits & 0x00000008u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationSubject>(
+                              arena, *from._impl_.effective_owner_)
+                        : nullptr;
+  _impl_.observed_context_ = (cached_has_bits & 0x00000010u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(
+                              arena, *from._impl_.observed_context_)
+                        : nullptr;
+  _impl_.checks_ = (cached_has_bits & 0x00000020u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::NoReturnChecks>(
+                              arena, *from._impl_.checks_)
+                        : nullptr;
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, observation_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, observation_),
+           offsetof(Impl_, analysis_) -
+               offsetof(Impl_, observation_) +
+               sizeof(Impl_::analysis_));
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.NoReturnMutationReport)
+}
+inline PROTOBUF_NDEBUG_INLINE NoReturnMutationReport::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        profile_id_(arena) {}
+
+inline void NoReturnMutationReport::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, validated_context_),
+           0,
+           offsetof(Impl_, analysis_) -
+               offsetof(Impl_, validated_context_) +
+               sizeof(Impl_::analysis_));
+}
+NoReturnMutationReport::~NoReturnMutationReport() {
+  // @@protoc_insertion_point(destructor:libghidra.NoReturnMutationReport)
+  SharedDtor(*this);
+}
+inline void NoReturnMutationReport::SharedDtor(MessageLite& self) {
+  NoReturnMutationReport& this_ = static_cast<NoReturnMutationReport&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.profile_id_.Destroy();
+  delete this_._impl_.validated_context_;
+  delete this_._impl_.subject_;
+  delete this_._impl_.effective_owner_;
+  delete this_._impl_.observed_context_;
+  delete this_._impl_.checks_;
+  this_._impl_.~Impl_();
+}
+
+inline void* NoReturnMutationReport::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) NoReturnMutationReport(arena);
+}
+constexpr auto NoReturnMutationReport::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(NoReturnMutationReport),
+                                            alignof(NoReturnMutationReport));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull NoReturnMutationReport::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_NoReturnMutationReport_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &NoReturnMutationReport::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<NoReturnMutationReport>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &NoReturnMutationReport::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<NoReturnMutationReport>(), &NoReturnMutationReport::ByteSizeLong,
+            &NoReturnMutationReport::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_._cached_size_),
+        false,
+    },
+    &NoReturnMutationReport::kDescriptorMethods,
+    &descriptor_table_libghidra_2ffunctions_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* NoReturnMutationReport::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<5, 17, 5, 67, 2> NoReturnMutationReport::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_._has_bits_),
+    0, // no _extensions_
+    17, 248,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294836224,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    17,  // num_field_entries
+    5,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::NoReturnMutationReport>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // optional string profile_id = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.profile_id_)}},
+    // .libghidra.ExpectedProgramContext validated_context = 2;
+    {::_pbi::TcParser::FastMtS1,
+     {18, 1, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.validated_context_)}},
+    // .libghidra.FunctionAnnotationSubject subject = 3;
+    {::_pbi::TcParser::FastMtS1,
+     {26, 2, 1, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.subject_)}},
+    // .libghidra.FunctionAnnotationSubject effective_owner = 4;
+    {::_pbi::TcParser::FastMtS1,
+     {34, 3, 2, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.effective_owner_)}},
+    // optional bool before_no_return = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(NoReturnMutationReport, _impl_.before_no_return_), 6>(),
+     {40, 6, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.before_no_return_)}},
+    // optional bool mutation_started = 6;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(NoReturnMutationReport, _impl_.mutation_started_), 7>(),
+     {48, 7, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.mutation_started_)}},
+    // .libghidra.NoReturnObservation observation = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnMutationReport, _impl_.observation_), 63>(),
+     {56, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.observation_)}},
+    // .libghidra.ExpectedProgramContext observed_context = 8;
+    {::_pbi::TcParser::FastMtS1,
+     {66, 4, 3, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.observed_context_)}},
+    // optional uint64 observed_function_id = 9;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(NoReturnMutationReport, _impl_.observed_function_id_), 9>(),
+     {72, 9, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.observed_function_id_)}},
+    // optional bool observed_no_return = 10;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(NoReturnMutationReport, _impl_.observed_no_return_), 8>(),
+     {80, 8, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.observed_no_return_)}},
+    // .libghidra.NoReturnPostcondition postcondition = 11;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnMutationReport, _impl_.postcondition_), 63>(),
+     {88, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.postcondition_)}},
+    // .libghidra.NoReturnChecks checks = 12;
+    {::_pbi::TcParser::FastMtS1,
+     {98, 5, 4, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.checks_)}},
+    // .libghidra.NoReturnCompletion completion = 13;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnMutationReport, _impl_.completion_), 63>(),
+     {104, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.completion_)}},
+    // .libghidra.NoReturnOutcome outcome = 14;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnMutationReport, _impl_.outcome_), 63>(),
+     {112, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.outcome_)}},
+    // .libghidra.FunctionAnnotationReason reason = 15;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(NoReturnMutationReport, _impl_.reason_), 63>(),
+     {120, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.reason_)}},
+    // .libghidra.NoReturnCancellation cancellation = 16;
+    {::_pbi::TcParser::FastV32S2,
+     {384, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.cancellation_)}},
+    // .libghidra.FunctionAnnotationAnalysis analysis = 17;
+    {::_pbi::TcParser::FastV32S2,
+     {392, 63, 0, PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.analysis_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // optional string profile_id = 1;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.profile_id_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // .libghidra.ExpectedProgramContext validated_context = 2;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.validated_context_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.FunctionAnnotationSubject subject = 3;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.subject_), _Internal::kHasBitsOffset + 2, 1,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.FunctionAnnotationSubject effective_owner = 4;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.effective_owner_), _Internal::kHasBitsOffset + 3, 2,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional bool before_no_return = 5;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.before_no_return_), _Internal::kHasBitsOffset + 6, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // optional bool mutation_started = 6;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.mutation_started_), _Internal::kHasBitsOffset + 7, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // .libghidra.NoReturnObservation observation = 7;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.observation_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.ExpectedProgramContext observed_context = 8;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.observed_context_), _Internal::kHasBitsOffset + 4, 3,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint64 observed_function_id = 9;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.observed_function_id_), _Internal::kHasBitsOffset + 9, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    // optional bool observed_no_return = 10;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.observed_no_return_), _Internal::kHasBitsOffset + 8, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+    // .libghidra.NoReturnPostcondition postcondition = 11;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.postcondition_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.NoReturnChecks checks = 12;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.checks_), _Internal::kHasBitsOffset + 5, 4,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .libghidra.NoReturnCompletion completion = 13;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.completion_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.NoReturnOutcome outcome = 14;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.outcome_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionAnnotationReason reason = 15;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.reason_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.NoReturnCancellation cancellation = 16;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.cancellation_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+    // .libghidra.FunctionAnnotationAnalysis analysis = 17;
+    {PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.analysis_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionAnnotationSubject>()},
+    {::_pbi::TcParser::GetTable<::libghidra::FunctionAnnotationSubject>()},
+    {::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>()},
+    {::_pbi::TcParser::GetTable<::libghidra::NoReturnChecks>()},
+  }}, {{
+    "\40\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+    "libghidra.NoReturnMutationReport"
+    "profile_id"
+  }},
+};
+
+PROTOBUF_NOINLINE void NoReturnMutationReport::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.NoReturnMutationReport)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000003fu) {
+    if (cached_has_bits & 0x00000001u) {
+      _impl_.profile_id_.ClearNonDefaultToEmpty();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.validated_context_ != nullptr);
+      _impl_.validated_context_->Clear();
+    }
+    if (cached_has_bits & 0x00000004u) {
+      ABSL_DCHECK(_impl_.subject_ != nullptr);
+      _impl_.subject_->Clear();
+    }
+    if (cached_has_bits & 0x00000008u) {
+      ABSL_DCHECK(_impl_.effective_owner_ != nullptr);
+      _impl_.effective_owner_->Clear();
+    }
+    if (cached_has_bits & 0x00000010u) {
+      ABSL_DCHECK(_impl_.observed_context_ != nullptr);
+      _impl_.observed_context_->Clear();
+    }
+    if (cached_has_bits & 0x00000020u) {
+      ABSL_DCHECK(_impl_.checks_ != nullptr);
+      _impl_.checks_->Clear();
+    }
+  }
+  _impl_.observation_ = 0;
+  if (cached_has_bits & 0x000000c0u) {
+    ::memset(&_impl_.before_no_return_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.mutation_started_) -
+        reinterpret_cast<char*>(&_impl_.before_no_return_)) + sizeof(_impl_.mutation_started_));
+  }
+  if (cached_has_bits & 0x00000300u) {
+    ::memset(&_impl_.observed_no_return_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.observed_function_id_) -
+        reinterpret_cast<char*>(&_impl_.observed_no_return_)) + sizeof(_impl_.observed_function_id_));
+  }
+  ::memset(&_impl_.postcondition_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.analysis_) -
+      reinterpret_cast<char*>(&_impl_.postcondition_)) + sizeof(_impl_.analysis_));
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* NoReturnMutationReport::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const NoReturnMutationReport& this_ = static_cast<const NoReturnMutationReport&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* NoReturnMutationReport::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const NoReturnMutationReport& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.NoReturnMutationReport)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional string profile_id = 1;
+          if (cached_has_bits & 0x00000001u) {
+            const std::string& _s = this_._internal_profile_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.NoReturnMutationReport.profile_id");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          // .libghidra.ExpectedProgramContext validated_context = 2;
+          if (cached_has_bits & 0x00000002u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                2, *this_._impl_.validated_context_, this_._impl_.validated_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.FunctionAnnotationSubject subject = 3;
+          if (cached_has_bits & 0x00000004u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                3, *this_._impl_.subject_, this_._impl_.subject_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.FunctionAnnotationSubject effective_owner = 4;
+          if (cached_has_bits & 0x00000008u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                4, *this_._impl_.effective_owner_, this_._impl_.effective_owner_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional bool before_no_return = 5;
+          if (cached_has_bits & 0x00000040u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                5, this_._internal_before_no_return(), target);
+          }
+
+          // optional bool mutation_started = 6;
+          if (cached_has_bits & 0x00000080u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                6, this_._internal_mutation_started(), target);
+          }
+
+          // .libghidra.NoReturnObservation observation = 7;
+          if (this_._internal_observation() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                7, this_._internal_observation(), target);
+          }
+
+          // .libghidra.ExpectedProgramContext observed_context = 8;
+          if (cached_has_bits & 0x00000010u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                8, *this_._impl_.observed_context_, this_._impl_.observed_context_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional uint64 observed_function_id = 9;
+          if (cached_has_bits & 0x00000200u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                9, this_._internal_observed_function_id(), target);
+          }
+
+          // optional bool observed_no_return = 10;
+          if (cached_has_bits & 0x00000100u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                10, this_._internal_observed_no_return(), target);
+          }
+
+          // .libghidra.NoReturnPostcondition postcondition = 11;
+          if (this_._internal_postcondition() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                11, this_._internal_postcondition(), target);
+          }
+
+          // .libghidra.NoReturnChecks checks = 12;
+          if (cached_has_bits & 0x00000020u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                12, *this_._impl_.checks_, this_._impl_.checks_->GetCachedSize(), target,
+                stream);
+          }
+
+          // .libghidra.NoReturnCompletion completion = 13;
+          if (this_._internal_completion() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                13, this_._internal_completion(), target);
+          }
+
+          // .libghidra.NoReturnOutcome outcome = 14;
+          if (this_._internal_outcome() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                14, this_._internal_outcome(), target);
+          }
+
+          // .libghidra.FunctionAnnotationReason reason = 15;
+          if (this_._internal_reason() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                15, this_._internal_reason(), target);
+          }
+
+          // .libghidra.NoReturnCancellation cancellation = 16;
+          if (this_._internal_cancellation() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                16, this_._internal_cancellation(), target);
+          }
+
+          // .libghidra.FunctionAnnotationAnalysis analysis = 17;
+          if (this_._internal_analysis() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteEnumToArray(
+                17, this_._internal_analysis(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.NoReturnMutationReport)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t NoReturnMutationReport::ByteSizeLong(const MessageLite& base) {
+          const NoReturnMutationReport& this_ = static_cast<const NoReturnMutationReport&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t NoReturnMutationReport::ByteSizeLong() const {
+          const NoReturnMutationReport& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.NoReturnMutationReport)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x0000003fu) {
+            // optional string profile_id = 1;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_profile_id());
+            }
+            // .libghidra.ExpectedProgramContext validated_context = 2;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.validated_context_);
+            }
+            // .libghidra.FunctionAnnotationSubject subject = 3;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.subject_);
+            }
+            // .libghidra.FunctionAnnotationSubject effective_owner = 4;
+            if (cached_has_bits & 0x00000008u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.effective_owner_);
+            }
+            // .libghidra.ExpectedProgramContext observed_context = 8;
+            if (cached_has_bits & 0x00000010u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.observed_context_);
+            }
+            // .libghidra.NoReturnChecks checks = 12;
+            if (cached_has_bits & 0x00000020u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.checks_);
+            }
+          }
+           {
+            // .libghidra.NoReturnObservation observation = 7;
+            if (this_._internal_observation() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_observation());
+            }
+          }
+          if (cached_has_bits & 0x000000c0u) {
+            // optional bool before_no_return = 5;
+            if (cached_has_bits & 0x00000040u) {
+              total_size += 2;
+            }
+            // optional bool mutation_started = 6;
+            if (cached_has_bits & 0x00000080u) {
+              total_size += 2;
+            }
+          }
+          if (cached_has_bits & 0x00000300u) {
+            // optional bool observed_no_return = 10;
+            if (cached_has_bits & 0x00000100u) {
+              total_size += 2;
+            }
+            // optional uint64 observed_function_id = 9;
+            if (cached_has_bits & 0x00000200u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_observed_function_id());
+            }
+          }
+           {
+            // .libghidra.NoReturnPostcondition postcondition = 11;
+            if (this_._internal_postcondition() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_postcondition());
+            }
+            // .libghidra.NoReturnCompletion completion = 13;
+            if (this_._internal_completion() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_completion());
+            }
+            // .libghidra.NoReturnOutcome outcome = 14;
+            if (this_._internal_outcome() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_outcome());
+            }
+            // .libghidra.FunctionAnnotationReason reason = 15;
+            if (this_._internal_reason() != 0) {
+              total_size += 1 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_reason());
+            }
+            // .libghidra.NoReturnCancellation cancellation = 16;
+            if (this_._internal_cancellation() != 0) {
+              total_size += 2 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_cancellation());
+            }
+            // .libghidra.FunctionAnnotationAnalysis analysis = 17;
+            if (this_._internal_analysis() != 0) {
+              total_size += 2 +
+                            ::_pbi::WireFormatLite::EnumSize(this_._internal_analysis());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void NoReturnMutationReport::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<NoReturnMutationReport*>(&to_msg);
+  auto& from = static_cast<const NoReturnMutationReport&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.NoReturnMutationReport)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x0000003fu) {
+    if (cached_has_bits & 0x00000001u) {
+      _this->_internal_set_profile_id(from._internal_profile_id());
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.validated_context_ != nullptr);
+      if (_this->_impl_.validated_context_ == nullptr) {
+        _this->_impl_.validated_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.validated_context_);
+      } else {
+        _this->_impl_.validated_context_->MergeFrom(*from._impl_.validated_context_);
+      }
+    }
+    if (cached_has_bits & 0x00000004u) {
+      ABSL_DCHECK(from._impl_.subject_ != nullptr);
+      if (_this->_impl_.subject_ == nullptr) {
+        _this->_impl_.subject_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationSubject>(arena, *from._impl_.subject_);
+      } else {
+        _this->_impl_.subject_->MergeFrom(*from._impl_.subject_);
+      }
+    }
+    if (cached_has_bits & 0x00000008u) {
+      ABSL_DCHECK(from._impl_.effective_owner_ != nullptr);
+      if (_this->_impl_.effective_owner_ == nullptr) {
+        _this->_impl_.effective_owner_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::FunctionAnnotationSubject>(arena, *from._impl_.effective_owner_);
+      } else {
+        _this->_impl_.effective_owner_->MergeFrom(*from._impl_.effective_owner_);
+      }
+    }
+    if (cached_has_bits & 0x00000010u) {
+      ABSL_DCHECK(from._impl_.observed_context_ != nullptr);
+      if (_this->_impl_.observed_context_ == nullptr) {
+        _this->_impl_.observed_context_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::ExpectedProgramContext>(arena, *from._impl_.observed_context_);
+      } else {
+        _this->_impl_.observed_context_->MergeFrom(*from._impl_.observed_context_);
+      }
+    }
+    if (cached_has_bits & 0x00000020u) {
+      ABSL_DCHECK(from._impl_.checks_ != nullptr);
+      if (_this->_impl_.checks_ == nullptr) {
+        _this->_impl_.checks_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::NoReturnChecks>(arena, *from._impl_.checks_);
+      } else {
+        _this->_impl_.checks_->MergeFrom(*from._impl_.checks_);
+      }
+    }
+  }
+  if (from._internal_observation() != 0) {
+    _this->_impl_.observation_ = from._impl_.observation_;
+  }
+  if (cached_has_bits & 0x000000c0u) {
+    if (cached_has_bits & 0x00000040u) {
+      _this->_impl_.before_no_return_ = from._impl_.before_no_return_;
+    }
+    if (cached_has_bits & 0x00000080u) {
+      _this->_impl_.mutation_started_ = from._impl_.mutation_started_;
+    }
+  }
+  if (cached_has_bits & 0x00000300u) {
+    if (cached_has_bits & 0x00000100u) {
+      _this->_impl_.observed_no_return_ = from._impl_.observed_no_return_;
+    }
+    if (cached_has_bits & 0x00000200u) {
+      _this->_impl_.observed_function_id_ = from._impl_.observed_function_id_;
+    }
+  }
+  if (from._internal_postcondition() != 0) {
+    _this->_impl_.postcondition_ = from._impl_.postcondition_;
+  }
+  if (from._internal_completion() != 0) {
+    _this->_impl_.completion_ = from._impl_.completion_;
+  }
+  if (from._internal_outcome() != 0) {
+    _this->_impl_.outcome_ = from._impl_.outcome_;
+  }
+  if (from._internal_reason() != 0) {
+    _this->_impl_.reason_ = from._impl_.reason_;
+  }
+  if (from._internal_cancellation() != 0) {
+    _this->_impl_.cancellation_ = from._impl_.cancellation_;
+  }
+  if (from._internal_analysis() != 0) {
+    _this->_impl_.analysis_ = from._impl_.analysis_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void NoReturnMutationReport::CopyFrom(const NoReturnMutationReport& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.NoReturnMutationReport)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void NoReturnMutationReport::InternalSwap(NoReturnMutationReport* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.profile_id_, &other->_impl_.profile_id_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.analysis_)
+      + sizeof(NoReturnMutationReport::_impl_.analysis_)
+      - PROTOBUF_FIELD_OFFSET(NoReturnMutationReport, _impl_.validated_context_)>(
+          reinterpret_cast<char*>(&_impl_.validated_context_),
+          reinterpret_cast<char*>(&other->_impl_.validated_context_));
+}
+
+::google::protobuf::Metadata NoReturnMutationReport::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================

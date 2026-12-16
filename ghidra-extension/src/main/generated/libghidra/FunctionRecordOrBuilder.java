@@ -84,4 +84,95 @@ public interface FunctionRecordOrBuilder extends
    * @return The parameterCount.
    */
   int getParameterCount();
+
+  /**
+   * <pre>
+   * Effective native annotation (including thunk inheritance), not path proof.
+   * Absent when unsupported/unknown; present false must remain distinct.
+   * </pre>
+   *
+   * <code>optional bool no_return = 10;</code>
+   * @return Whether the noReturn field is set.
+   */
+  boolean hasNoReturn();
+  /**
+   * <pre>
+   * Effective native annotation (including thunk inheritance), not path proof.
+   * Absent when unsupported/unknown; present false must remain distinct.
+   * </pre>
+   *
+   * <code>optional bool no_return = 10;</code>
+   * @return The noReturn.
+   */
+  boolean getNoReturn();
+
+  /**
+   * <pre>
+   * Native SourceType name, independent of the function symbol's name source.
+   * </pre>
+   *
+   * <code>optional string signature_source = 11;</code>
+   * @return Whether the signatureSource field is set.
+   */
+  boolean hasSignatureSource();
+  /**
+   * <pre>
+   * Native SourceType name, independent of the function symbol's name source.
+   * </pre>
+   *
+   * <code>optional string signature_source = 11;</code>
+   * @return The signatureSource.
+   */
+  java.lang.String getSignatureSource();
+  /**
+   * <pre>
+   * Native SourceType name, independent of the function symbol's name source.
+   * </pre>
+   *
+   * <code>optional string signature_source = 11;</code>
+   * @return The bytes for signatureSource.
+   */
+  com.google.protobuf.ByteString
+      getSignatureSourceBytes();
+
+  /**
+   * <pre>
+   * Actual native space of the same captured entry_address. Absence means
+   * unavailable; never infer a default/physical space from an absent value.
+   * This qualifies only the native entry offset, not body/start/end addresses,
+   * default-space membership, mappedness, operation eligibility or the original
+   * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+   * </pre>
+   *
+   * <code>optional string entry_address_space_name = 12;</code>
+   * @return Whether the entryAddressSpaceName field is set.
+   */
+  boolean hasEntryAddressSpaceName();
+  /**
+   * <pre>
+   * Actual native space of the same captured entry_address. Absence means
+   * unavailable; never infer a default/physical space from an absent value.
+   * This qualifies only the native entry offset, not body/start/end addresses,
+   * default-space membership, mappedness, operation eligibility or the original
+   * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+   * </pre>
+   *
+   * <code>optional string entry_address_space_name = 12;</code>
+   * @return The entryAddressSpaceName.
+   */
+  java.lang.String getEntryAddressSpaceName();
+  /**
+   * <pre>
+   * Actual native space of the same captured entry_address. Absence means
+   * unavailable; never infer a default/physical space from an absent value.
+   * This qualifies only the native entry offset, not body/start/end addresses,
+   * default-space membership, mappedness, operation eligibility or the original
+   * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+   * </pre>
+   *
+   * <code>optional string entry_address_space_name = 12;</code>
+   * @return The bytes for entryAddressSpaceName.
+   */
+  com.google.protobuf.ByteString
+      getEntryAddressSpaceNameBytes();
 }

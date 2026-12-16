@@ -175,6 +175,18 @@ pub struct OpenProgramRequest {
 }
 
 #[derive(Debug, Clone, Default)]
+pub struct AddressSpaceDescriptor {
+    pub name: String,
+    pub kind: String,
+    pub address_size_bits: u32,
+    pub addressable_unit_size_bytes: u32,
+    pub min_offset: u64,
+    pub max_offset: u64,
+    pub is_overlay: bool,
+    pub physical_space_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default)]
 pub struct OpenProgramResponse {
     pub program_name: String,
     pub language_id: String,
@@ -185,6 +197,11 @@ pub struct OpenProgramResponse {
     pub executable_format: String,
     pub entry_point: u64,
     pub has_entry_point: bool,
+    pub default_address_space: Option<AddressSpaceDescriptor>,
+    pub pointer_size_bytes: Option<u32>,
+    pub language_size_bits: Option<u32>,
+    pub processor: Option<String>,
+    pub endianness: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -202,6 +219,12 @@ pub struct DiscardProgramResponse {
     pub discarded: bool,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ExpectedProgramContext {
+    pub binding_id: String,
+    pub modification_number: Option<u64>,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct RevisionResponse {
     pub program_id: u64,
@@ -210,6 +233,7 @@ pub struct RevisionResponse {
     pub file_id: String,
     pub file_version: i32,
     pub file_last_modified_time: i64,
+    pub binding_id: String,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -252,6 +276,13 @@ pub struct MemoryBlockRecord {
     pub is_initialized: bool,
     pub source_name: String,
     pub comment: String,
+    pub address_space: Option<AddressSpaceDescriptor>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct MemoryBlockLookup {
+    pub contains_address: u64,
+    pub address_space: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -338,6 +369,10 @@ pub struct FunctionRecord {
     pub prototype: String,
     pub is_thunk: bool,
     pub parameter_count: u32,
+    pub no_return: Option<bool>,
+    pub signature_source: Option<String>,
+    /// Actual native entry space only. Absence never implies a default space.
+    pub entry_address_space_name: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -351,9 +386,129 @@ pub struct ListFunctionsResponse {
 }
 
 #[derive(Debug, Clone, Default)]
+pub struct FunctionMutationReceipt {
+    pub effect_context: ExpectedProgramContext,
+    pub subject_symbol_id: u64,
+    pub entry_address: u64,
+    pub address_space_name: String,
+}
+
+#[derive(Debug, Clone, Default)]
 pub struct RenameFunctionResponse {
     pub renamed: bool,
     pub name: String,
+    pub receipt: Option<FunctionMutationReceipt>,
+}
+
+pub const SINGLE_FUNCTION_DELETION_PROFILE: &str = "programdb.delete.single.shared.p1";
+pub const SINGLE_FUNCTION_DELETION_CAPABILITY: &str = "functions.delete.single.shared.v1";
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct QualifiedFunctionEntry {
+    pub address_space_name: String,
+    pub entry_address: Option<u64>,
+}
+
+#[derive(Debug, Clone)]
+pub struct DeleteFunctionDefinitionRequest {
+    pub expected_context: ExpectedProgramContext,
+    pub target: QualifiedFunctionEntry,
+    pub expected_symbol_id: Option<u64>,
+    pub preflight_profile_id: String,
+}
+
+impl Default for DeleteFunctionDefinitionRequest {
+    fn default() -> Self {
+        Self {
+            expected_context: ExpectedProgramContext::default(),
+            target: QualifiedFunctionEntry::default(),
+            expected_symbol_id: None,
+            preflight_profile_id: SINGLE_FUNCTION_DELETION_PROFILE.into(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionDeletionObservation {
+    #[default]
+    Unobserved,
+    Present,
+    Absent,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionDeletionCompletion {
+    #[default]
+    Unknown,
+    NotStarted,
+    Finalized,
+    Pending,
+    RolledBack,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionDeletionOutcome {
+    #[default]
+    Unknown,
+    RejectedBeforeMutation,
+    CancelledBeforeMutation,
+    Removed,
+    Unconfirmed,
+    RolledBack,
+    PartialOrUnknown,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionDeletionReason {
+    #[default]
+    Unknown,
+    ProfileUnsupported,
+    DependencyPresent,
+    PreflightLimit,
+    ContextMismatch,
+    ExpectedIdMismatch,
+    NativeFailure,
+    Busy,
+    InvalidRequest,
+    Cancelled,
+    MissingTarget,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionDeletionCancellation {
+    #[default]
+    Unobserved,
+    HonoredBeforeMutation,
+    Deferred,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct FunctionDeletionSubject {
+    pub entry: QualifiedFunctionEntry,
+    pub symbol_id: u64,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct FunctionDeletionPreflight {
+    pub children_examined: Option<u32>,
+    pub references_counted: Option<u32>,
+    pub body_records_examined: Option<u32>,
+    pub tag_mappings_examined: Option<u32>,
+    pub address_symbols_examined: Option<u32>,
+    pub incoming_thunk_present: Option<bool>,
+}
+
+/// Historical observations. Favorable error details remain an error, not a successful receipt.
+#[derive(Debug, Clone, Default)]
+pub struct FunctionDeletionReport {
+    pub profile_id: Option<String>,
+    pub validated_context: Option<ExpectedProgramContext>,
+    pub original_subject: Option<FunctionDeletionSubject>,
+    pub mutation_started: Option<bool>,
+    pub target_observation: FunctionDeletionObservation,
+    pub observed_context: Option<ExpectedProgramContext>,
+    pub observed_function_id: Option<u64>,
+    pub shared_completion: FunctionDeletionCompletion,
+    pub outcome: FunctionDeletionOutcome,
+    pub reason: FunctionDeletionReason,
+    pub preflight: Option<FunctionDeletionPreflight>,
+    pub cancellation: Option<FunctionDeletionCancellation>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -1180,4 +1335,312 @@ pub struct ParseDeclarationsResponse {
     pub types_created: i32,
     pub type_names: Vec<String>,
     pub errors: Vec<String>,
+}
+
+// Qualified scalar observations and originating annotation outcomes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionFactsGroup {
+    #[default]
+    Unknown,
+    Annotations,
+    AbiScalars,
+    FrameExtents,
+    SignatureStorage,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionFactsCoverage {
+    #[default]
+    Unknown,
+    NotRequested,
+    Complete,
+    UnavailableProfile,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionPurgeState {
+    #[default]
+    Unknown,
+    Known,
+    Invalid,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum NoReturnObservation {
+    #[default]
+    Unobserved,
+    Present,
+    Absent,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum NoReturnPostcondition {
+    #[default]
+    Unobserved,
+    Satisfied,
+    Mismatched,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum NoReturnCompletion {
+    #[default]
+    Unknown,
+    NotEntered,
+    PendingShared,
+    FinalizedShared,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum NoReturnOutcome {
+    #[default]
+    Unknown,
+    UnchangedObserved,
+    ChangedFinalized,
+    RejectedBeforeMutation,
+    CancelledBeforeDecision,
+    Unconfirmed,
+    PartialOrUnknown,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionAnnotationReason {
+    #[default]
+    Unknown,
+    InvalidRequest,
+    ProfileUnsupported,
+    UnmappedTarget,
+    MissingExactTarget,
+    ContextMismatch,
+    IdMismatch,
+    ExpectedValueMismatch,
+    OutgoingThunk,
+    IncomingDependency,
+    CoverageUnavailable,
+    LimitExceeded,
+    Busy,
+    InconsistentState,
+    Cancelled,
+    NativeFailure,
+    PostconditionFailed,
+    CompletionUnconfirmed,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum NoReturnCancellation {
+    #[default]
+    Unknown,
+    NotObservedAtDecision,
+    HonoredBeforeDecision,
+    DeferredAfterDecision,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum FunctionAnnotationAnalysis {
+    #[default]
+    Unknown,
+    NotAwaited,
+}
+pub const FUNCTION_FACTS_PROFILE: &str = "programdb.function.scalar.p1";
+pub const FUNCTION_NO_RETURN_PROFILE: &str = "programdb.function.no_return.shared.p1";
+pub const FUNCTION_FACTS_CAPABILITY: &str = "functions.facts.scalar.v1";
+pub const FUNCTION_NO_RETURN_CAPABILITY: &str = "functions.no_return.guarded.shared.v1";
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FunctionAnnotationSubject {
+    pub entry: Option<QualifiedFunctionEntry>,
+    pub symbol_id: Option<u64>,
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FunctionAnnotationFacts {
+    pub no_return: Option<bool>,
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FunctionAbiScalars {
+    pub raw_stack_purge: Option<i32>,
+    pub native_is_valid: Option<bool>,
+    pub purge_state: FunctionPurgeState,
+    pub custom_variable_storage: Option<bool>,
+    pub var_args: Option<bool>,
+    pub calling_convention_name: Option<String>,
+    pub signature_source: Option<String>,
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FunctionGroupFacts {
+    pub group: FunctionFactsGroup,
+    pub coverage: FunctionFactsCoverage,
+    pub annotations: Option<FunctionAnnotationFacts>,
+    pub abi_scalars: Option<FunctionAbiScalars>,
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FunctionFactsReport {
+    pub profile_id: Option<String>,
+    pub validated_context: Option<ExpectedProgramContext>,
+    pub subject: Option<FunctionAnnotationSubject>,
+    pub effective_owner: Option<FunctionAnnotationSubject>,
+    pub observed_context: Option<ExpectedProgramContext>,
+    pub groups: Vec<FunctionGroupFacts>,
+    pub reason: FunctionAnnotationReason,
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NoReturnChecks {
+    pub identity_profile: FunctionFactsCoverage,
+    pub dependency_admission: FunctionFactsCoverage,
+    pub prior_annotation: FunctionFactsCoverage,
+    pub postcondition: FunctionFactsCoverage,
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NoReturnMutationReport {
+    pub profile_id: Option<String>,
+    pub validated_context: Option<ExpectedProgramContext>,
+    pub subject: Option<FunctionAnnotationSubject>,
+    pub effective_owner: Option<FunctionAnnotationSubject>,
+    pub before_no_return: Option<bool>,
+    pub mutation_started: Option<bool>,
+    pub observation: NoReturnObservation,
+    pub observed_context: Option<ExpectedProgramContext>,
+    pub observed_function_id: Option<u64>,
+    pub observed_no_return: Option<bool>,
+    pub postcondition: NoReturnPostcondition,
+    pub checks: Option<NoReturnChecks>,
+    pub completion: NoReturnCompletion,
+    pub outcome: NoReturnOutcome,
+    pub reason: FunctionAnnotationReason,
+    pub cancellation: NoReturnCancellation,
+    pub analysis: FunctionAnnotationAnalysis,
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GetFunctionFactsRequest {
+    pub expected_context: ExpectedProgramContext,
+    pub target: QualifiedFunctionEntry,
+    pub expected_symbol_id: Option<u64>,
+    pub profile_id: String,
+    pub groups: Vec<FunctionFactsGroup>,
+    pub required_groups: Vec<FunctionFactsGroup>,
+}
+impl Default for GetFunctionFactsRequest {
+    fn default() -> Self {
+        Self {
+            expected_context: Default::default(),
+            target: Default::default(),
+            expected_symbol_id: Default::default(),
+            profile_id: FUNCTION_FACTS_PROFILE.into(),
+            groups: Default::default(),
+            required_groups: Default::default(),
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SetFunctionNoReturnRequest {
+    pub expected_context: ExpectedProgramContext,
+    pub target: QualifiedFunctionEntry,
+    pub expected_symbol_id: Option<u64>,
+    pub profile_id: String,
+    pub desired_no_return: Option<bool>,
+    pub expected_no_return: Option<bool>,
+}
+impl Default for SetFunctionNoReturnRequest {
+    fn default() -> Self {
+        Self {
+            expected_context: Default::default(),
+            target: Default::default(),
+            expected_symbol_id: Default::default(),
+            profile_id: FUNCTION_NO_RETURN_PROFILE.into(),
+            desired_no_return: Default::default(),
+            expected_no_return: Default::default(),
+        }
+    }
+}
+
+// Dynamic Java execution and host JVM sessions.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub enum JavaValue {
+    #[default]
+    Null,
+    Bool(bool),
+    Int(i64),
+    Uint(u64),
+    Double(f64),
+    String(String),
+    Bytes(Vec<u8>),
+    List(Vec<JavaValue>),
+    Object(std::collections::BTreeMap<String, JavaValue>),
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JavaSnippet {
+    pub source: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JavaSourceFile {
+    pub name: String,
+    pub source: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JavaScriptSource {
+    pub entry_class: String,
+    pub files: Vec<JavaSourceFile>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum JavaExecutionInput {
+    Snippet(JavaSnippet),
+    Script(JavaScriptSource),
+}
+
+impl Default for JavaExecutionInput {
+    fn default() -> Self {
+        Self::Snippet(JavaSnippet::default())
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum JavaTransactionMode {
+    Unspecified = 0,
+    #[default]
+    Commit = 1,
+    Preview = 2,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct JavaExecutionRequest {
+    pub input: JavaExecutionInput,
+    pub session_id: String,
+    pub arguments: std::collections::BTreeMap<String, JavaValue>,
+    pub script_args: Vec<String>,
+    pub transaction_mode: JavaTransactionMode,
+    pub timeout_ms: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JavaDiagnostic {
+    pub source_name: String,
+    pub severity: String,
+    pub message: String,
+    pub line: i64,
+    pub column: i64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JavaException {
+    pub r#type: String,
+    pub message: String,
+    pub stack_trace: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct JavaExecutionReport {
+    pub result: Option<JavaValue>,
+    pub stdout_text: String,
+    pub stderr_text: String,
+    pub diagnostics: Vec<JavaDiagnostic>,
+    pub exception: Option<JavaException>,
+    pub phase: String,
+    pub transaction: String,
+    pub elapsed_ms: u64,
+    pub stdout_truncated: bool,
+    pub stderr_truncated: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JavaSessionInfo {
+    pub session_id: String,
+    pub program_id: u64,
+    pub created_unix_ms: i64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CloseJavaSessionResponse {
+    pub closed: bool,
 }

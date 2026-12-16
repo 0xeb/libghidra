@@ -74,6 +74,7 @@ struct ComponentEntry {
     std::string name;
     int size = 0;
     int ordinal = 0;
+    std::string comment;  // DataTypeComponent.getComment() ("Comment" column)
 };
 
 // The program's data type manager, as stored in the project db.

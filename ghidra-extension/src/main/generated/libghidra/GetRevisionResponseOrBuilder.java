@@ -56,4 +56,24 @@ public interface GetRevisionResponseOrBuilder extends
    * @return The fileLastModifiedTime.
    */
   long getFileLastModifiedTime();
+
+  /**
+   * <pre>
+   * Opaque live source binding; empty means conditional mutations are unsupported.
+   * </pre>
+   *
+   * <code>string binding_id = 7;</code>
+   * @return The bindingId.
+   */
+  java.lang.String getBindingId();
+  /**
+   * <pre>
+   * Opaque live source binding; empty means conditional mutations are unsupported.
+   * </pre>
+   *
+   * <code>string binding_id = 7;</code>
+   * @return The bytes for bindingId.
+   */
+  com.google.protobuf.ByteString
+      getBindingIdBytes();
 }

@@ -40,7 +40,8 @@ class IMemoryClient {
                                                   const std::vector<std::uint8_t>& data) = 0;
   virtual StatusOr<PatchBytesBatchResponse> PatchBytesBatch(
       const std::vector<BytePatch>& patches) = 0;
-  virtual StatusOr<ListMemoryBlocksResponse> ListMemoryBlocks(int limit, int offset) = 0;
+  virtual StatusOr<ListMemoryBlocksResponse> ListMemoryBlocks(int limit, int offset,
+      std::optional<MemoryBlockLookup> lookup = std::nullopt) = 0;
   virtual StatusOr<CreateMemoryBlockResponse> CreateMemoryBlock(
       const CreateMemoryBlockSpec& spec) = 0;
   virtual StatusOr<RemoveMemoryBlockResponse> RemoveMemoryBlock(std::uint64_t address) = 0;

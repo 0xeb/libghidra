@@ -219,9 +219,12 @@ private static final long serialVersionUID = 0L;
    * Populated for the exact reads (exact_to_address, exact_from_function,
    * exact_to_function); empty in a range listing. These fields let clients
    * enrich a bounded call graph without issuing one function lookup per
-   * reference. With no function at the destination, to_function_address is the
-   * raw destination offset and to_function_name its primary symbol's name (an
-   * external destination's name is the import's).
+   * reference. to_function_address is the entry of the function containing the
+   * destination; with no function there it falls back to the destination
+   * offset itself, so it is the same value as for a call to a function's entry:
+   * a client that must know whether the destination is in a function resolves
+   * it (GetFunction). to_function_name is then the destination's primary
+   * symbol name (an external destination's name is the import's).
    * </pre>
    *
    * <code>uint64 from_function_address = 11;</code>
@@ -1332,9 +1335,12 @@ private static final long serialVersionUID = 0L;
      * Populated for the exact reads (exact_to_address, exact_from_function,
      * exact_to_function); empty in a range listing. These fields let clients
      * enrich a bounded call graph without issuing one function lookup per
-     * reference. With no function at the destination, to_function_address is the
-     * raw destination offset and to_function_name its primary symbol's name (an
-     * external destination's name is the import's).
+     * reference. to_function_address is the entry of the function containing the
+     * destination; with no function there it falls back to the destination
+     * offset itself, so it is the same value as for a call to a function's entry:
+     * a client that must know whether the destination is in a function resolves
+     * it (GetFunction). to_function_name is then the destination's primary
+     * symbol name (an external destination's name is the import's).
      * </pre>
      *
      * <code>uint64 from_function_address = 11;</code>
@@ -1349,9 +1355,12 @@ private static final long serialVersionUID = 0L;
      * Populated for the exact reads (exact_to_address, exact_from_function,
      * exact_to_function); empty in a range listing. These fields let clients
      * enrich a bounded call graph without issuing one function lookup per
-     * reference. With no function at the destination, to_function_address is the
-     * raw destination offset and to_function_name its primary symbol's name (an
-     * external destination's name is the import's).
+     * reference. to_function_address is the entry of the function containing the
+     * destination; with no function there it falls back to the destination
+     * offset itself, so it is the same value as for a call to a function's entry:
+     * a client that must know whether the destination is in a function resolves
+     * it (GetFunction). to_function_name is then the destination's primary
+     * symbol name (an external destination's name is the import's).
      * </pre>
      *
      * <code>uint64 from_function_address = 11;</code>
@@ -1370,9 +1379,12 @@ private static final long serialVersionUID = 0L;
      * Populated for the exact reads (exact_to_address, exact_from_function,
      * exact_to_function); empty in a range listing. These fields let clients
      * enrich a bounded call graph without issuing one function lookup per
-     * reference. With no function at the destination, to_function_address is the
-     * raw destination offset and to_function_name its primary symbol's name (an
-     * external destination's name is the import's).
+     * reference. to_function_address is the entry of the function containing the
+     * destination; with no function there it falls back to the destination
+     * offset itself, so it is the same value as for a call to a function's entry:
+     * a client that must know whether the destination is in a function resolves
+     * it (GetFunction). to_function_name is then the destination's primary
+     * symbol name (an external destination's name is the import's).
      * </pre>
      *
      * <code>uint64 from_function_address = 11;</code>

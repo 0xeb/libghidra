@@ -31,10 +31,20 @@ public final class CommonProto {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_libghidra_ErrorDetail_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_ExpectedProgramContext_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_ExpectedProgramContext_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_libghidra_Pagination_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_libghidra_Pagination_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_AddressSpaceDescriptor_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_AddressSpaceDescriptor_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
     internal_static_libghidra_AddressRange_descriptor;
   static final 
@@ -51,13 +61,22 @@ public final class CommonProto {
     java.lang.String[] descriptorData = {
       "\n\026libghidra/common.proto\022\tlibghidra\"<\n\013E" +
       "rrorDetail\022\014\n\004code\030\001 \001(\t\022\017\n\007message\030\002 \001(" +
-      "\t\022\016\n\006source\030\003 \001(\t\"+\n\nPagination\022\r\n\005limit" +
-      "\030\001 \001(\r\022\016\n\006offset\030\002 \001(\r\"*\n\014AddressRange\022\r" +
-      "\n\005start\030\001 \001(\004\022\013\n\003end\030\002 \001(\004*\202\001\n\016ShutdownP" +
-      "olicy\022\037\n\033SHUTDOWN_POLICY_UNSPECIFIED\020\000\022\030" +
-      "\n\024SHUTDOWN_POLICY_SAVE\020\001\022\033\n\027SHUTDOWN_POL" +
-      "ICY_DISCARD\020\002\022\030\n\024SHUTDOWN_POLICY_NONE\020\003B" +
-      "\032\n\tlibghidraB\013CommonProtoP\001b\006proto3"
+      "\t\022\016\n\006source\030\003 \001(\t\"f\n\026ExpectedProgramCont" +
+      "ext\022\022\n\nbinding_id\030\001 \001(\t\022 \n\023modification_" +
+      "number\030\002 \001(\004H\000\210\001\001B\026\n\024_modification_numbe" +
+      "r\"+\n\nPagination\022\r\n\005limit\030\001 \001(\r\022\016\n\006offset" +
+      "\030\002 \001(\r\"\352\001\n\026AddressSpaceDescriptor\022\014\n\004nam" +
+      "e\030\001 \001(\t\022\014\n\004kind\030\002 \001(\t\022\031\n\021address_size_bi" +
+      "ts\030\003 \001(\r\022#\n\033addressable_unit_size_bytes\030" +
+      "\004 \001(\r\022\022\n\nmin_offset\030\005 \001(\004\022\022\n\nmax_offset\030" +
+      "\006 \001(\004\022\022\n\nis_overlay\030\007 \001(\010\022 \n\023physical_sp" +
+      "ace_name\030\010 \001(\tH\000\210\001\001B\026\n\024_physical_space_n" +
+      "ame\"*\n\014AddressRange\022\r\n\005start\030\001 \001(\004\022\013\n\003en" +
+      "d\030\002 \001(\004*\202\001\n\016ShutdownPolicy\022\037\n\033SHUTDOWN_P" +
+      "OLICY_UNSPECIFIED\020\000\022\030\n\024SHUTDOWN_POLICY_S" +
+      "AVE\020\001\022\033\n\027SHUTDOWN_POLICY_DISCARD\020\002\022\030\n\024SH" +
+      "UTDOWN_POLICY_NONE\020\003B\032\n\tlibghidraB\013Commo" +
+      "nProtoP\001b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -69,14 +88,26 @@ public final class CommonProto {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ErrorDetail_descriptor,
         new java.lang.String[] { "Code", "Message", "Source", });
-    internal_static_libghidra_Pagination_descriptor =
+    internal_static_libghidra_ExpectedProgramContext_descriptor =
       getDescriptor().getMessageTypes().get(1);
+    internal_static_libghidra_ExpectedProgramContext_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_ExpectedProgramContext_descriptor,
+        new java.lang.String[] { "BindingId", "ModificationNumber", });
+    internal_static_libghidra_Pagination_descriptor =
+      getDescriptor().getMessageTypes().get(2);
     internal_static_libghidra_Pagination_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_Pagination_descriptor,
         new java.lang.String[] { "Limit", "Offset", });
+    internal_static_libghidra_AddressSpaceDescriptor_descriptor =
+      getDescriptor().getMessageTypes().get(3);
+    internal_static_libghidra_AddressSpaceDescriptor_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_AddressSpaceDescriptor_descriptor,
+        new java.lang.String[] { "Name", "Kind", "AddressSizeBits", "AddressableUnitSizeBytes", "MinOffset", "MaxOffset", "IsOverlay", "PhysicalSpaceName", });
     internal_static_libghidra_AddressRange_descriptor =
-      getDescriptor().getMessageTypes().get(2);
+      getDescriptor().getMessageTypes().get(4);
     internal_static_libghidra_AddressRange_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_AddressRange_descriptor,

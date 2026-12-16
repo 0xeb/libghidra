@@ -22,7 +22,10 @@ public final class FunctionsContract {
 		String namespaceName,
 		String prototype,
 		boolean isThunk,
-		int parameterCount) {
+		int parameterCount,
+		Boolean noReturn,
+		String signatureSource,
+		String entryAddressSpaceName) {
 	}
 
 	public record GetFunctionRequest(
@@ -55,15 +58,48 @@ public final class FunctionsContract {
 
 	public record RenameFunctionRequest(
 		long address,
-		String newName) {
+		String newName,
+		SessionContract.ExpectedProgramContext expectedContext) {
 	}
 
 	public record RenameFunctionResponse(
 		boolean renamed,
 		String name,
+		FunctionMutationReceipt receipt,
 		String errorCode,
 		String errorMessage) {
 	}
+
+	public record FunctionMutationReceipt(SessionContract.ExpectedProgramContext effectContext,
+		long subjectSymbolId, long entryAddress, String addressSpaceName) {
+	}
+
+	public record QualifiedFunctionEntry(String addressSpaceName, Long entryAddress) {}
+	public record DeleteFunctionDefinitionRequest(SessionContract.ExpectedProgramContext expectedContext,
+		QualifiedFunctionEntry target, Long expectedSymbolId, String preflightProfileId) {}
+	public record FunctionDeletionSubject(QualifiedFunctionEntry entry, Long symbolId) {}
+	public enum TargetObservation { UNOBSERVED, PRESENT, ABSENT }
+	public enum SharedCompletion { UNKNOWN, NOT_STARTED, FINALIZED, PENDING, ROLLED_BACK }
+	public enum DeletionOutcome {
+		UNKNOWN, REJECTED_BEFORE_MUTATION, CANCELLED_BEFORE_MUTATION, REMOVED,
+		UNCONFIRMED, ROLLED_BACK, PARTIAL_OR_UNKNOWN
+	}
+	public enum DeletionReason {
+		UNKNOWN, PROFILE_UNSUPPORTED, DEPENDENCY_PRESENT, PREFLIGHT_LIMIT,
+		CONTEXT_MISMATCH, EXPECTED_ID_MISMATCH, NATIVE_FAILURE, BUSY,
+		INVALID_REQUEST, CANCELLED, MISSING_TARGET
+	}
+	public enum DeletionCancellation { UNOBSERVED, HONORED_BEFORE_MUTATION, DEFERRED }
+	public record FunctionDeletionPreflight(Integer childrenExamined, Integer referencesCounted,
+		Integer bodyRecordsExamined, Integer tagMappingsExamined, Integer addressSymbolsExamined,
+		Boolean incomingThunkPresent) {}
+	/** Historical observations and matching shared completion, never a latest-state claim. */
+	public record FunctionDeletionReport(String profileId,
+		SessionContract.ExpectedProgramContext validatedContext, FunctionDeletionSubject originalSubject,
+		Boolean mutationStarted, TargetObservation targetObservation,
+		SessionContract.ExpectedProgramContext observedContext, Long observedFunctionId,
+		SharedCompletion sharedCompletion, DeletionOutcome outcome, DeletionReason reason,
+		FunctionDeletionPreflight preflight, DeletionCancellation cancellation) {}
 
 	public record BasicBlockRecord(
 		long functionEntry,

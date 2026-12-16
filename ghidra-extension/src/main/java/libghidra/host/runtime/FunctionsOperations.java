@@ -10,6 +10,19 @@ import libghidra.host.contract.FunctionsContract;
 
 public interface FunctionsOperations {
 
+	default libghidra.host.contract.FunctionAnnotationContract.FactsReport getFunctionFacts(libghidra.host.contract.FunctionAnnotationContract.FactsRequest request) {
+		throw new libghidra.host.runtime.SessionRpcException(libghidra.host.runtime.SessionRpcException.NOT_SUPPORTED, "qualified annotation profile unsupported");
+	}
+
+	default libghidra.host.contract.FunctionAnnotationContract.NoReturnReport setFunctionNoReturn(libghidra.host.contract.FunctionAnnotationContract.NoReturnRequest request) {
+		throw new libghidra.host.runtime.SessionRpcException(libghidra.host.runtime.SessionRpcException.NOT_SUPPORTED, "qualified annotation profile unsupported");
+	}
+
+	default FunctionsContract.FunctionDeletionReport deleteFunctionDefinition(
+			FunctionsContract.DeleteFunctionDefinitionRequest request) {
+		throw new SessionRpcException(SessionRpcException.NOT_SUPPORTED, "single definition deletion is not supported");
+	}
+
 	FunctionsContract.GetFunctionResponse getFunction(FunctionsContract.GetFunctionRequest request);
 
 	FunctionsContract.ListFunctionsResponse listFunctions(FunctionsContract.ListFunctionsRequest request);

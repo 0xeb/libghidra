@@ -122,6 +122,7 @@ bool MemoryImage::load(const std::string& gbf_path) {
         if (t.name != "File Bytes") continue;
         const int c_size = colByName(t.schema, "Size", 2);
         const int c_chain = colByName(t.schema, "Chain Buffer IDs", 3);
+        const int c_layered = colByName(t.schema, "Layered Chain Buffer IDs", 4);
         BTreeReader reader(bf);
         reader.iterateRecords(t.root_buffer_id, t.schema, [&](const Record& rec) -> bool {
             if (c_chain >= static_cast<int>(rec.fields.size())) return true;
@@ -144,6 +145,26 @@ bool MemoryImage::load(const std::string& gbf_path) {
                              std::to_string(bytes.size());
                     return false;
                 }
+            }
+            // Memory reads the layered (modified) bytes: relocations the loader
+            // applied live there, over the original stream (FileBytes
+            // .getModifiedBytes). An ELF's GOT slots and pointers differ.
+            int32_t layered_id = 0;
+            if (c_layered < static_cast<int>(rec.fields.size()) &&
+                !rec.fields[c_layered].is_null &&
+                decodeHeadBufferId(rec.fields[c_layered].binary_val, layered_id)) {
+                std::vector<uint8_t> modified;
+                if (!reader.readLayeredChain(layered_id, bytes, modified)) {
+                    error_ = "File Bytes layered chain read failed (buffer " +
+                             std::to_string(layered_id) + "): " + reader.getError();
+                    return false;
+                }
+                if (modified.size() != bytes.size()) {
+                    error_ = "File Bytes layered size mismatch: " + std::to_string(modified.size()) +
+                             " modified, " + std::to_string(bytes.size()) + " original";
+                    return false;
+                }
+                bytes = std::move(modified);
             }
             file_bytes_[rec.key.asLong()] = std::move(bytes);
             return true;

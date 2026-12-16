@@ -43,6 +43,7 @@ private static final long serialVersionUID = 0L;
             libghidra.RenameFunctionResponse.class, libghidra.RenameFunctionResponse.Builder.class);
   }
 
+  private int bitField0_;
   public static final int RENAMED_FIELD_NUMBER = 1;
   private boolean renamed_ = false;
   /**
@@ -93,6 +94,47 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int RECEIPT_FIELD_NUMBER = 3;
+  private libghidra.FunctionMutationReceipt receipt_;
+  /**
+   * <pre>
+   * Guarded calls only. Captured after the write under writer/binding exclusion;
+   * returned only after independent transaction completion. Not latest state.
+   * </pre>
+   *
+   * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+   * @return Whether the receipt field is set.
+   */
+  @java.lang.Override
+  public boolean hasReceipt() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * Guarded calls only. Captured after the write under writer/binding exclusion;
+   * returned only after independent transaction completion. Not latest state.
+   * </pre>
+   *
+   * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+   * @return The receipt.
+   */
+  @java.lang.Override
+  public libghidra.FunctionMutationReceipt getReceipt() {
+    return receipt_ == null ? libghidra.FunctionMutationReceipt.getDefaultInstance() : receipt_;
+  }
+  /**
+   * <pre>
+   * Guarded calls only. Captured after the write under writer/binding exclusion;
+   * returned only after independent transaction completion. Not latest state.
+   * </pre>
+   *
+   * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+   */
+  @java.lang.Override
+  public libghidra.FunctionMutationReceiptOrBuilder getReceiptOrBuilder() {
+    return receipt_ == null ? libghidra.FunctionMutationReceipt.getDefaultInstance() : receipt_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -113,6 +155,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(name_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 2, name_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeMessage(3, getReceipt());
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -128,6 +173,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(name_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(2, name_);
+    }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(3, getReceipt());
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -148,6 +197,11 @@ private static final long serialVersionUID = 0L;
         != other.getRenamed()) return false;
     if (!getName()
         .equals(other.getName())) return false;
+    if (hasReceipt() != other.hasReceipt()) return false;
+    if (hasReceipt()) {
+      if (!getReceipt()
+          .equals(other.getReceipt())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -164,6 +218,10 @@ private static final long serialVersionUID = 0L;
         getRenamed());
     hash = (37 * hash) + NAME_FIELD_NUMBER;
     hash = (53 * hash) + getName().hashCode();
+    if (hasReceipt()) {
+      hash = (37 * hash) + RECEIPT_FIELD_NUMBER;
+      hash = (53 * hash) + getReceipt().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -283,13 +341,19 @@ private static final long serialVersionUID = 0L;
 
     // Construct using libghidra.RenameFunctionResponse.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        getReceiptFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
@@ -297,6 +361,11 @@ private static final long serialVersionUID = 0L;
       bitField0_ = 0;
       renamed_ = false;
       name_ = "";
+      receipt_ = null;
+      if (receiptBuilder_ != null) {
+        receiptBuilder_.dispose();
+        receiptBuilder_ = null;
+      }
       return this;
     }
 
@@ -336,6 +405,14 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.name_ = name_;
       }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.receipt_ = receiptBuilder_ == null
+            ? receipt_
+            : receiptBuilder_.build();
+        to_bitField0_ |= 0x00000001;
+      }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -357,6 +434,9 @@ private static final long serialVersionUID = 0L;
         name_ = other.name_;
         bitField0_ |= 0x00000002;
         onChanged();
+      }
+      if (other.hasReceipt()) {
+        mergeReceipt(other.getReceipt());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -394,6 +474,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 18
+            case 26: {
+              input.readMessage(
+                  getReceiptFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 26
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -513,6 +600,172 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00000002;
       onChanged();
       return this;
+    }
+
+    private libghidra.FunctionMutationReceipt receipt_;
+    private com.google.protobuf.SingleFieldBuilder<
+        libghidra.FunctionMutationReceipt, libghidra.FunctionMutationReceipt.Builder, libghidra.FunctionMutationReceiptOrBuilder> receiptBuilder_;
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     * @return Whether the receipt field is set.
+     */
+    public boolean hasReceipt() {
+      return ((bitField0_ & 0x00000004) != 0);
+    }
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     * @return The receipt.
+     */
+    public libghidra.FunctionMutationReceipt getReceipt() {
+      if (receiptBuilder_ == null) {
+        return receipt_ == null ? libghidra.FunctionMutationReceipt.getDefaultInstance() : receipt_;
+      } else {
+        return receiptBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     */
+    public Builder setReceipt(libghidra.FunctionMutationReceipt value) {
+      if (receiptBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        receipt_ = value;
+      } else {
+        receiptBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     */
+    public Builder setReceipt(
+        libghidra.FunctionMutationReceipt.Builder builderForValue) {
+      if (receiptBuilder_ == null) {
+        receipt_ = builderForValue.build();
+      } else {
+        receiptBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     */
+    public Builder mergeReceipt(libghidra.FunctionMutationReceipt value) {
+      if (receiptBuilder_ == null) {
+        if (((bitField0_ & 0x00000004) != 0) &&
+          receipt_ != null &&
+          receipt_ != libghidra.FunctionMutationReceipt.getDefaultInstance()) {
+          getReceiptBuilder().mergeFrom(value);
+        } else {
+          receipt_ = value;
+        }
+      } else {
+        receiptBuilder_.mergeFrom(value);
+      }
+      if (receipt_ != null) {
+        bitField0_ |= 0x00000004;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     */
+    public Builder clearReceipt() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      receipt_ = null;
+      if (receiptBuilder_ != null) {
+        receiptBuilder_.dispose();
+        receiptBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     */
+    public libghidra.FunctionMutationReceipt.Builder getReceiptBuilder() {
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return getReceiptFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     */
+    public libghidra.FunctionMutationReceiptOrBuilder getReceiptOrBuilder() {
+      if (receiptBuilder_ != null) {
+        return receiptBuilder_.getMessageOrBuilder();
+      } else {
+        return receipt_ == null ?
+            libghidra.FunctionMutationReceipt.getDefaultInstance() : receipt_;
+      }
+    }
+    /**
+     * <pre>
+     * Guarded calls only. Captured after the write under writer/binding exclusion;
+     * returned only after independent transaction completion. Not latest state.
+     * </pre>
+     *
+     * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        libghidra.FunctionMutationReceipt, libghidra.FunctionMutationReceipt.Builder, libghidra.FunctionMutationReceiptOrBuilder> 
+        getReceiptFieldBuilder() {
+      if (receiptBuilder_ == null) {
+        receiptBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            libghidra.FunctionMutationReceipt, libghidra.FunctionMutationReceipt.Builder, libghidra.FunctionMutationReceiptOrBuilder>(
+                getReceipt(),
+                getParentForChildren(),
+                isClean());
+        receipt_ = null;
+      }
+      return receiptBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:libghidra.RenameFunctionResponse)

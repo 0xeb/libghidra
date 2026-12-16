@@ -29,6 +29,7 @@ private static final long serialVersionUID = 0L;
   private GetRevisionResponse() {
     programPath_ = "";
     fileId_ = "";
+    bindingId_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -166,6 +167,53 @@ private static final long serialVersionUID = 0L;
     return fileLastModifiedTime_;
   }
 
+  public static final int BINDING_ID_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object bindingId_ = "";
+  /**
+   * <pre>
+   * Opaque live source binding; empty means conditional mutations are unsupported.
+   * </pre>
+   *
+   * <code>string binding_id = 7;</code>
+   * @return The bindingId.
+   */
+  @java.lang.Override
+  public java.lang.String getBindingId() {
+    java.lang.Object ref = bindingId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      bindingId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Opaque live source binding; empty means conditional mutations are unsupported.
+   * </pre>
+   *
+   * <code>string binding_id = 7;</code>
+   * @return The bytes for bindingId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getBindingIdBytes() {
+    java.lang.Object ref = bindingId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      bindingId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -198,6 +246,9 @@ private static final long serialVersionUID = 0L;
     if (fileLastModifiedTime_ != 0L) {
       output.writeInt64(6, fileLastModifiedTime_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(bindingId_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 7, bindingId_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -229,6 +280,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeInt64Size(6, fileLastModifiedTime_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(bindingId_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(7, bindingId_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -256,6 +310,8 @@ private static final long serialVersionUID = 0L;
         != other.getFileVersion()) return false;
     if (getFileLastModifiedTime()
         != other.getFileLastModifiedTime()) return false;
+    if (!getBindingId()
+        .equals(other.getBindingId())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -282,6 +338,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + FILE_LAST_MODIFIED_TIME_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getFileLastModifiedTime());
+    hash = (37 * hash) + BINDING_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getBindingId().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -419,6 +477,7 @@ private static final long serialVersionUID = 0L;
       fileId_ = "";
       fileVersion_ = 0;
       fileLastModifiedTime_ = 0L;
+      bindingId_ = "";
       return this;
     }
 
@@ -470,6 +529,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000020) != 0)) {
         result.fileLastModifiedTime_ = fileLastModifiedTime_;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.bindingId_ = bindingId_;
+      }
     }
 
     @java.lang.Override
@@ -505,6 +567,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getFileLastModifiedTime() != 0L) {
         setFileLastModifiedTime(other.getFileLastModifiedTime());
+      }
+      if (!other.getBindingId().isEmpty()) {
+        bindingId_ = other.bindingId_;
+        bitField0_ |= 0x00000040;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -562,6 +629,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 48
+            case 58: {
+              bindingId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -847,6 +919,98 @@ private static final long serialVersionUID = 0L;
     public Builder clearFileLastModifiedTime() {
       bitField0_ = (bitField0_ & ~0x00000020);
       fileLastModifiedTime_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object bindingId_ = "";
+    /**
+     * <pre>
+     * Opaque live source binding; empty means conditional mutations are unsupported.
+     * </pre>
+     *
+     * <code>string binding_id = 7;</code>
+     * @return The bindingId.
+     */
+    public java.lang.String getBindingId() {
+      java.lang.Object ref = bindingId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        bindingId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Opaque live source binding; empty means conditional mutations are unsupported.
+     * </pre>
+     *
+     * <code>string binding_id = 7;</code>
+     * @return The bytes for bindingId.
+     */
+    public com.google.protobuf.ByteString
+        getBindingIdBytes() {
+      java.lang.Object ref = bindingId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        bindingId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Opaque live source binding; empty means conditional mutations are unsupported.
+     * </pre>
+     *
+     * <code>string binding_id = 7;</code>
+     * @param value The bindingId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBindingId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      bindingId_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Opaque live source binding; empty means conditional mutations are unsupported.
+     * </pre>
+     *
+     * <code>string binding_id = 7;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearBindingId() {
+      bindingId_ = getDefaultInstance().getBindingId();
+      bitField0_ = (bitField0_ & ~0x00000040);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Opaque live source binding; empty means conditional mutations are unsupported.
+     * </pre>
+     *
+     * <code>string binding_id = 7;</code>
+     * @param value The bytes for bindingId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBindingIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      bindingId_ = value;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }

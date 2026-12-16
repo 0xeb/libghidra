@@ -234,11 +234,37 @@ static void buildSignatures(BufferFile& bf, const std::vector<MasterTableEntry>&
         return sig;
     };
 
+    // A thunk whose symbol stores no name has a dynamic one: the name and
+    // parent namespace of the function it (transitively) thunks, as
+    // FunctionDB.getName()/getParentNamespace() answer. ELF PLT stubs are
+    // created this way, thunking an external function in its library.
+    std::map<int64_t, const ExternalSymbolEntry*> external_by_id;
+    for (const ExternalSymbolEntry& e : data.external_symbols) external_by_id[e.id] = &e;
+    auto thunkTarget = [&](int64_t id) {
+        int64_t cur = id;
+        for (int depth = 0; depth < 32; ++depth) {  // thunk chains are short
+            auto it = stored.find(cur);
+            if (it == stored.end() || it->second.thunk_of < 0) break;
+            cur = it->second.thunk_of;
+        }
+        return cur;
+    };
+
     data.signatures.reserve(function_by_id.size());
     for (const auto& [id, index] : function_by_id) {
         FunctionEntry& fn = data.functions[index];
         auto own = stored.find(id);
         fn.is_thunk = own != stored.end() && own->second.thunk_of >= 0;
+        if (fn.is_thunk && fn.name.empty()) {
+            const int64_t target = thunkTarget(id);
+            if (auto f = function_by_id.find(target); f != function_by_id.end()) {
+                fn.name = data.functions[f->second].name;
+                fn.namespace_id = data.functions[f->second].namespace_id;
+            } else if (auto e = external_by_id.find(target); e != external_by_id.end()) {
+                fn.name = e->second->name;
+                fn.namespace_id = e->second->namespace_id;
+            }
+        }
         data.signatures.push_back(make(id, fn.name, fn.address));
     }
     for (auto& [ext, id] : external_ids)
@@ -493,6 +519,35 @@ static void readExternalRefs(
 //   "Function Tags"            key = tag id, Name, Comment; "Function Tag Map"
 //                              column 0 = function symbol id, 1 = tag id
 //   "TO REFS"                  key = to address, packed ref list (WRITE ref types)
+// DataDB.getComment(EOL) with no EOL stored at the item's address: the chain of
+// offset-0 components (through typedefs), innermost component comment first.
+static std::string componentEolComment(const ProgramTypes& types, int64_t type_id, int depth = 0) {
+    if (depth > 16) return "";
+    for (int hop = 0; hop < 16 && dataTypeKind(type_id) == DataTypeKind::TYPEDEF; ++hop) {
+        auto t = types.types.find(type_id);
+        if (t == types.types.end()) return "";
+        type_id = t->second.target;
+    }
+    if (dataTypeKind(type_id) != DataTypeKind::COMPOSITE) return "";
+    auto t = types.types.find(type_id);
+    if (t == types.types.end() || t->second.is_union) return "";
+    auto comps = types.components.find(type_id);
+    if (comps == types.components.end()) return "";
+    const ComponentEntry* first = nullptr;
+    for (const ComponentEntry& c : comps->second)
+        if (c.offset == 0 && (first == nullptr || c.ordinal < first->ordinal)) first = &c;
+    if (first == nullptr) return "";
+    std::string inner = componentEolComment(types, first->type_id, depth + 1);
+    return !inner.empty() ? inner : first->comment;
+}
+
+static void deriveDataComponentComments(ProjectData& data) {
+    for (const DataEntry& d : data.data) {
+        std::string text = componentEolComment(data.types, d.type_id);
+        if (!text.empty()) data.data_component_eol[d.address] = std::move(text);
+    }
+}
+
 static void readListing(BufferFile& bf, const std::vector<MasterTableEntry>& tables,
                         const AddressDecoder& addr_dec,
                         const std::map<int64_t, size_t>& function_by_id, ProjectData& data) {
@@ -1064,6 +1119,7 @@ ProjectData GhidraProject::extract() {
     buildSignatures(bf, tables, stored, function_by_id, external_ids, data);
     readProgramTypes(bf, tables, data.types);
     readListing(bf, tables, addr_dec, function_by_id, data);
+    deriveDataComponentComments(data);
     std::sort(data.labels.begin(), data.labels.end(),
               [](const LabelEntry& a, const LabelEntry& b) {
                   return a.address != b.address ? a.address < b.address : a.id < b.id;

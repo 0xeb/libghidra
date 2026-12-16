@@ -36,6 +36,7 @@ inline constexpr RpcResponse::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         payload_{nullptr},
+        error_details_{nullptr},
         revision_{::uint64_t{0u}},
         success_{false} {}
 
@@ -119,17 +120,19 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::libghidra::RpcResponse, _impl_.error_message_),
         PROTOBUF_FIELD_OFFSET(::libghidra::RpcResponse, _impl_.payload_),
         PROTOBUF_FIELD_OFFSET(::libghidra::RpcResponse, _impl_.revision_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::RpcResponse, _impl_.error_details_),
         ~0u,
         ~0u,
         ~0u,
         0,
         ~0u,
+        1,
 };
 
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, 10, -1, sizeof(::libghidra::RpcRequest)},
-        {12, 25, -1, sizeof(::libghidra::RpcResponse)},
+        {12, 26, -1, sizeof(::libghidra::RpcResponse)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::libghidra::_RpcRequest_default_instance_._instance,
@@ -140,13 +143,14 @@ const char descriptor_table_protodef_libghidra_2frpc_2eproto[] ABSL_ATTRIBUTE_SE
     "\n\023libghidra/rpc.proto\022\tlibghidra\032\031google"
     "/protobuf/any.proto\"C\n\nRpcRequest\022\016\n\006met"
     "hod\030\001 \001(\t\022%\n\007payload\030\002 \001(\0132\024.google.prot"
-    "obuf.Any\"\202\001\n\013RpcResponse\022\017\n\007success\030\001 \001("
+    "obuf.Any\"\257\001\n\013RpcResponse\022\017\n\007success\030\001 \001("
     "\010\022\022\n\nerror_code\030\002 \001(\t\022\025\n\rerror_message\030\003"
     " \001(\t\022%\n\007payload\030\004 \001(\0132\024.google.protobuf."
-    "Any\022\020\n\010revision\030\005 \001(\0042C\n\nRpcService\0225\n\004C"
-    "all\022\025.libghidra.RpcRequest\032\026.libghidra.R"
-    "pcResponseB\027\n\tlibghidraB\010RpcProtoP\001b\006pro"
-    "to3"
+    "Any\022\020\n\010revision\030\005 \001(\004\022+\n\rerror_details\030\006"
+    " \001(\0132\024.google.protobuf.Any2C\n\nRpcService"
+    "\0225\n\004Call\022\025.libghidra.RpcRequest\032\026.libghi"
+    "dra.RpcResponseB\027\n\tlibghidraB\010RpcProtoP\001"
+    "b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_libghidra_2frpc_2eproto_deps[1] =
     {
@@ -156,7 +160,7 @@ static ::absl::once_flag descriptor_table_libghidra_2frpc_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_libghidra_2frpc_2eproto = {
     false,
     false,
-    363,
+    408,
     descriptor_table_protodef_libghidra_2frpc_2eproto,
     "libghidra/rpc.proto",
     &descriptor_table_libghidra_2frpc_2eproto_once,
@@ -475,6 +479,11 @@ void RpcResponse::clear_payload() {
   if (_impl_.payload_ != nullptr) _impl_.payload_->Clear();
   _impl_._has_bits_[0] &= ~0x00000001u;
 }
+void RpcResponse::clear_error_details() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_details_ != nullptr) _impl_.error_details_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
 RpcResponse::RpcResponse(::google::protobuf::Arena* arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
     : ::google::protobuf::Message(arena, _class_data_.base()) {
@@ -508,6 +517,9 @@ RpcResponse::RpcResponse(
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
   _impl_.payload_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::google::protobuf::Any>(
                               arena, *from._impl_.payload_)
+                        : nullptr;
+  _impl_.error_details_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::google::protobuf::Any>(
+                              arena, *from._impl_.error_details_)
                         : nullptr;
   ::memcpy(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, revision_),
@@ -546,6 +558,7 @@ inline void RpcResponse::SharedDtor(MessageLite& self) {
   this_._impl_.error_code_.Destroy();
   this_._impl_.error_message_.Destroy();
   delete this_._impl_.payload_;
+  delete this_._impl_.error_details_;
   this_._impl_.~Impl_();
 }
 
@@ -585,16 +598,16 @@ const ::google::protobuf::internal::ClassData* RpcResponse::GetClassData() const
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<3, 5, 1, 53, 2> RpcResponse::_table_ = {
+const ::_pbi::TcParseTable<3, 6, 2, 53, 2> RpcResponse::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(RpcResponse, _impl_._has_bits_),
     0, // no _extensions_
-    5, 56,  // max_field_number, fast_idx_mask
+    6, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967264,  // skipmap
+    4294967232,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    5,  // num_field_entries
-    1,  // num_aux_entries
+    6,  // num_field_entries
+    2,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
     nullptr,  // post_loop_handler
@@ -619,7 +632,9 @@ const ::_pbi::TcParseTable<3, 5, 1, 53, 2> RpcResponse::_table_ = {
     // uint64 revision = 5;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RpcResponse, _impl_.revision_), 63>(),
      {40, 63, 0, PROTOBUF_FIELD_OFFSET(RpcResponse, _impl_.revision_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // .google.protobuf.Any error_details = 6;
+    {::_pbi::TcParser::FastMtS1,
+     {50, 1, 1, PROTOBUF_FIELD_OFFSET(RpcResponse, _impl_.error_details_)}},
     {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
@@ -639,7 +654,11 @@ const ::_pbi::TcParseTable<3, 5, 1, 53, 2> RpcResponse::_table_ = {
     // uint64 revision = 5;
     {PROTOBUF_FIELD_OFFSET(RpcResponse, _impl_.revision_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
+    // .google.protobuf.Any error_details = 6;
+    {PROTOBUF_FIELD_OFFSET(RpcResponse, _impl_.error_details_), _Internal::kHasBitsOffset + 1, 1,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
   }}, {{
+    {::_pbi::TcParser::GetTable<::google::protobuf::Any>()},
     {::_pbi::TcParser::GetTable<::google::protobuf::Any>()},
   }}, {{
     "\25\0\12\15\0\0\0\0"
@@ -659,9 +678,15 @@ PROTOBUF_NOINLINE void RpcResponse::Clear() {
   _impl_.error_code_.ClearToEmpty();
   _impl_.error_message_.ClearToEmpty();
   cached_has_bits = _impl_._has_bits_[0];
-  if (cached_has_bits & 0x00000001u) {
-    ABSL_DCHECK(_impl_.payload_ != nullptr);
-    _impl_.payload_->Clear();
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(_impl_.payload_ != nullptr);
+      _impl_.payload_->Clear();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.error_details_ != nullptr);
+      _impl_.error_details_->Clear();
+    }
   }
   ::memset(&_impl_.revision_, 0, static_cast<::size_t>(
       reinterpret_cast<char*>(&_impl_.success_) -
@@ -723,6 +748,13 @@ PROTOBUF_NOINLINE void RpcResponse::Clear() {
                 5, this_._internal_revision(), target);
           }
 
+          // .google.protobuf.Any error_details = 6;
+          if (cached_has_bits & 0x00000002u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                6, *this_._impl_.error_details_, this_._impl_.error_details_->GetCachedSize(), target,
+                stream);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -759,12 +791,17 @@ PROTOBUF_NOINLINE void RpcResponse::Clear() {
                                               this_._internal_error_message());
             }
           }
-           {
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000003u) {
             // .google.protobuf.Any payload = 4;
-            cached_has_bits = this_._impl_._has_bits_[0];
             if (cached_has_bits & 0x00000001u) {
               total_size += 1 +
                             ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.payload_);
+            }
+            // .google.protobuf.Any error_details = 6;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.error_details_);
             }
           }
            {
@@ -798,13 +835,24 @@ void RpcResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::goo
     _this->_internal_set_error_message(from._internal_error_message());
   }
   cached_has_bits = from._impl_._has_bits_[0];
-  if (cached_has_bits & 0x00000001u) {
-    ABSL_DCHECK(from._impl_.payload_ != nullptr);
-    if (_this->_impl_.payload_ == nullptr) {
-      _this->_impl_.payload_ =
-          ::google::protobuf::Message::CopyConstruct<::google::protobuf::Any>(arena, *from._impl_.payload_);
-    } else {
-      _this->_impl_.payload_->MergeFrom(*from._impl_.payload_);
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      ABSL_DCHECK(from._impl_.payload_ != nullptr);
+      if (_this->_impl_.payload_ == nullptr) {
+        _this->_impl_.payload_ =
+            ::google::protobuf::Message::CopyConstruct<::google::protobuf::Any>(arena, *from._impl_.payload_);
+      } else {
+        _this->_impl_.payload_->MergeFrom(*from._impl_.payload_);
+      }
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.error_details_ != nullptr);
+      if (_this->_impl_.error_details_ == nullptr) {
+        _this->_impl_.error_details_ =
+            ::google::protobuf::Message::CopyConstruct<::google::protobuf::Any>(arena, *from._impl_.error_details_);
+      } else {
+        _this->_impl_.error_details_->MergeFrom(*from._impl_.error_details_);
+      }
     }
   }
   if (from._internal_revision() != 0) {

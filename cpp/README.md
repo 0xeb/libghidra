@@ -1210,3 +1210,120 @@ Examples:
 - `RISCV:LE:64:default` -- RISC-V 64-bit
 
 When `default_arch` is empty, the backend auto-detects from the binary's format headers (PE, ELF, Mach-O).
+
+## Dynamic Java on a live host
+
+`ExecuteJava` runs Java against the host's active Ghidra program. Install the
+updated LibGhidraHost extension once; subsequent source edits need no rebuild.
+The host needs a full JDK. `GetCapabilities()` advertises `java.execute` and
+`java.sessions`; the offline backend returns `not_supported`.
+
+```cpp
+auto client = ghidra::connect("http://127.0.0.1:18080");
+ghidra::JavaExecutionRequest request;
+request.input = ghidra::JavaSnippet{R"(
+    result(Map.of("name", currentProgram.getName(),
+                  "functions", currentProgram.getFunctionManager().getFunctionCount()));
+)"};
+auto execution = client->ExecuteJava(request);
+if (execution.ok() && execution.value->result) {
+    auto json = ghidra::JavaValueToJson(*execution.value->result);
+    if (json.ok()) std::cout << *json.value << '\n';
+}
+```
+
+Snippets have `currentProgram`, `currentAddress`, `currentSelection`,
+`currentHighlight`, `tool`, `monitor`, `api` (FlatProgramAPI), `args`, and `session`.
+`print`, `println`, `printerr`, and `result` helpers are imported. GUI bindings
+reflect the current tool state; GUI-only objects are null on headless hosts.
+Use typed `request.arguments` to pass values without constructing Java literals.
+Signed integers arrive as `Long`, unsigned integers as `BigInteger`; both implement
+`Number`. Use `longValue()` when passing an unsigned address's bit pattern to
+Ghidra's address APIs.
+
+For persistent imports, variables, and definitions, call `CreateJavaSession()`
+and set `request.session_id` to its ID. Empty means an independent execution.
+`ListJavaSessions`, `ResetJavaSession`, and `CloseJavaSession` manage sessions.
+Closing, switching, or discarding the program invalidates them. They are local
+to the running host, shared by clients that possess their IDs, and are not saved.
+
+For complete source, select `JavaScriptSource{entry_class, files}`; file names
+are logical names such as `probe/Probe.java`. Packages and helper files work.
+The entry must be a public `GhidraScript` subclass with a public no-argument
+constructor. Each submission compiles fresh. Import
+`libghidra.host.scripting.JavaExecution` to publish a result or access
+`arguments()`, `session()`, and `context()`. The shared session map retains chosen
+objects across scripts and snippets. The host initializes script state and
+arguments, invokes `run()`, and calls `cleanup(success)`; script metadata does
+not select analysis scheduling or transaction policy. Source files and classes
+are held in memory and are not installed in Ghidra's Script Manager.
+
+Successful calls commit edits to the active program's database state. Set
+`transaction_mode = ghidra::JavaTransactionMode::kPreview` to roll them back.
+Exceptions, compilation errors, cancellation, and unsupported results also roll
+back. The runner does not explicitly save or run analysis; GUI auto-analysis retains
+Ghidra's normal behavior. Balance
+any transactions opened directly by your Java code. Transaction rollback covers
+the bound program, not filesystem, GUI, other programs, or JVM side effects.
+Persistent Java variables survive failures and previews; reset the session when
+retained objects refer to rolled-back edits.
+
+`JavaValue` holds null, bool, int64, uint64, finite double, UTF-8 strings, bytes,
+lists, or string-keyed objects in its `value` variant. Java lists/maps and boxed
+primitives convert directly; nonnegative `BigInteger` represents uint64. Extract
+fields from Ghidra objects explicitly. `result(null)` differs from publishing no
+result. JSON uses natural objects/arrays and exact decimal integers; bytes become
+base64 strings. JSON alone does not preserve every typed distinction, and a JSON
+consumer must support large integers to retain their precision.
+
+Reports contain output, diagnostics, exception information, timing, and transaction
+disposition. On failure, `execution.ok()` is false and `execution.value` is unset;
+read `execution.status.details_as<ghidra::JavaExecutionReport>()` for the report.
+Output capture covers the execution thread; background threads use the normal
+host streams. Output is limited to 1 MiB per stream with truncation flags;
+values are limited to 8 MiB and depth 64. Non-finite, cyclic, oversized, and unsupported results fail
+before commit. Only explicitly published values become structured results.
+
+Execution uses the existing endpoint's authentication and runs trusted code in
+its JVM. Cancellation uses `monitor.checkCancelled()` and the existing scoped
+`HttpClient::Cancel()`; `timeout_ms` is a cooperative deadline. An HTTP timeout
+does not terminate Java. Executions are never automatically retried, including
+when HTTP retry overrides are set. UI work can be explicitly scheduled using
+Ghidra/Swing APIs; the RPC runner itself runs off the Swing event thread.
+
+The `api_java_execution` example demonstrates independent calls, persistent
+objects, complete source, and both transaction modes.
+
+### Launch a GUI project (C++)
+
+Install the current LibGhidraHost extension into the selected Ghidra distribution,
+then open an existing project and exactly one initial program:
+
+```cpp
+#include "libghidra/ghidra.hpp"
+ghidra::GuiProjectOptions options;
+options.ghidra_dir = "/opt/ghidra"; // GHIDRA_INSTALL_DIR is the fallback
+options.project_dir = "/work/projects";
+options.project_name = "demo";
+options.program_path = "/target.exe";
+auto gui = ghidra::launch_gui_project(options);
+auto status = gui->GetStatus();
+std::cerr << gui.base_url() << "\n" << gui.log_path() << "\n";
+```
+
+`GuiClient` is move-only and exposes `operator->`, `operator*`, `client()`,
+`base_url()`, and `log_path()`. It disconnects on destruction; Ghidra and its RPC
+host remain running. Save/discard and tool closure stay under GUI control.
+The active program follows the selected GUI tab after startup.
+
+`GuiProjectOptions` accepts `bind`, `port`, `auth_token`, `startup_timeout`, and
+`read_timeout`. Defaults are loopback, an automatically allocated port (`0`),
+300 seconds for startup, and 120 seconds for RPC reads. Startup returns only after
+GUI health and the requested program's revision identity have been verified.
+It does not wait for analysis to finish. Failures throw `std::runtime_error`
+with the failed phase and per-launch log path. A failed or timed-out startup
+cancels unfinished automatic host activation and leaves any opened GUI available.
+On Linux, an accessible X display is required. Ghidra's Windows scripts cannot
+represent `!` in launch paths; such paths fail with a diagnostic.
+
+See [GUI project example](examples/gui_project.cpp) for a complete executable.

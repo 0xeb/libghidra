@@ -27,6 +27,9 @@
 #  include <signal.h>
 #  include <sys/wait.h>
 #  include <unistd.h>
+#  ifdef __linux__
+#    include <sys/syscall.h>
+#  endif
 #endif
 
 namespace fs = std::filesystem;
@@ -217,6 +220,35 @@ class ProcessHandle {
 
 #else  // POSIX
 
+// Upper bound for close_inherited_fds()'s fallback sweep. Computed in the
+// parent, before fork(), because sysconf() is not async-signal-safe.
+static int inherited_fd_limit() {
+  long n = sysconf(_SC_OPEN_MAX);
+  if (n < 0 || n > (1L << 20)) n = 1L << 20;
+  return static_cast<int>(n);
+}
+
+// Close every descriptor above stderr except `keep` (-1 keeps none). A forked
+// child otherwise inherits every other host's pipes from this process: a
+// guardian that holds another host's lifetime write end keeps that host's
+// guardian from ever seeing EOF, and close() then blocks forever in waitpid().
+// Runs in a freshly forked child, so it makes async-signal-safe calls only.
+static void close_inherited_fds(int keep, int limit) {
+#if defined(__linux__) && defined(SYS_close_range)
+  const unsigned kAll = ~0u;
+  if (keep < 3) {
+    if (syscall(SYS_close_range, 3u, kAll, 0u) == 0) return;
+  } else if ((keep == 3 ||
+              syscall(SYS_close_range, 3u, static_cast<unsigned>(keep - 1), 0u) == 0) &&
+             syscall(SYS_close_range, static_cast<unsigned>(keep + 1), kAll, 0u) == 0) {
+    return;
+  }
+#endif
+  for (int fd = 3; fd < limit; ++fd) {
+    if (fd != keep) close(fd);
+  }
+}
+
 class ProcessHandle {
  public:
   ProcessHandle() = default;
@@ -228,6 +260,7 @@ class ProcessHandle {
   bool launch(const std::vector<std::string>& args, int write_fd) {
     int lifetime_pipe[2];
     if (pipe(lifetime_pipe) < 0) return false;
+    const int fd_limit = inherited_fd_limit();
 
     pid_ = fork();
     if (pid_ < 0) {
@@ -251,6 +284,8 @@ class ProcessHandle {
       dup2(write_fd, STDOUT_FILENO);
       dup2(write_fd, STDERR_FILENO);
       close(write_fd);
+      // The host keeps only stdin/stdout/stderr: no other host's pipes.
+      close_inherited_fds(-1, fd_limit);
       std::vector<char*> argv;
       for (auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
       argv.push_back(nullptr);
@@ -283,6 +318,14 @@ class ProcessHandle {
     }
     if (guardian_pid_ == 0) {
       close(lifetime_pipe[1]);
+      // Drop the host's stdout/stderr write end too. Holding it would keep
+      // the parent's reader from ever seeing EOF when the host exits, and
+      // the parent would block in read_line() while this guardian blocks
+      // waiting for the parent: neither side could make progress.
+      close(write_fd);
+      // Keep only this host's lifetime read end. Inheriting an earlier host's
+      // lifetime write end would make this guardian keep that host alive.
+      close_inherited_fds(lifetime_pipe[0], fd_limit);
       char ignored = 0;
       ssize_t n;
       do {

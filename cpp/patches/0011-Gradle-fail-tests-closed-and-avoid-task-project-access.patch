@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Elias Bachaalany <elias.bachaalany@gmail.com>
 Date: Sun, 11 Oct 2026 01:41:00 -0700
-Subject: [PATCH 11/11] Gradle: fail tests closed and avoid task project access
+Subject: [PATCH 11/13] Gradle: fail tests closed and avoid task project access
 
 Make failed or unexpectedly empty test tasks fail the build, and avoid
 deprecated Task.project access during task execution.

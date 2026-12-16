@@ -61,6 +61,81 @@ public final class FunctionsProto {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_libghidra_RenameFunctionResponse_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionMutationReceipt_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionMutationReceipt_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_QualifiedFunctionEntry_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_QualifiedFunctionEntry_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_DeleteFunctionDefinitionRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_DeleteFunctionDefinitionRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionDeletionSubject_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionDeletionSubject_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionDeletionPreflight_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionDeletionPreflight_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionDeletionReport_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionDeletionReport_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionAnnotationSubject_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionAnnotationSubject_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_GetFunctionFactsRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_GetFunctionFactsRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionAnnotationFacts_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionAnnotationFacts_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionAbiScalars_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionAbiScalars_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionGroupFacts_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionGroupFacts_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_FunctionFactsReport_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_FunctionFactsReport_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_SetFunctionNoReturnRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_SetFunctionNoReturnRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_NoReturnChecks_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_NoReturnChecks_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_libghidra_NoReturnMutationReport_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_libghidra_NoReturnMutationReport_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_libghidra_CreateFunctionRequest_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -265,109 +340,341 @@ public final class FunctionsProto {
   static {
     java.lang.String[] descriptorData = {
       "\n\031libghidra/functions.proto\022\tlibghidra\032\026" +
-      "libghidra/common.proto\"\305\001\n\016FunctionRecor" +
+      "libghidra/common.proto\"\343\002\n\016FunctionRecor" +
       "d\022\025\n\rentry_address\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\025" +
       "\n\rstart_address\030\003 \001(\004\022\023\n\013end_address\030\004 \001" +
       "(\004\022\014\n\004size\030\005 \001(\004\022\026\n\016namespace_name\030\006 \001(\t" +
       "\022\021\n\tprototype\030\007 \001(\t\022\020\n\010is_thunk\030\010 \001(\010\022\027\n" +
-      "\017parameter_count\030\t \001(\r\"%\n\022GetFunctionReq" +
-      "uest\022\017\n\007address\030\002 \001(\004\"B\n\023GetFunctionResp" +
-      "onse\022+\n\010function\030\001 \001(\0132\031.libghidra.Funct" +
-      "ionRecord\"c\n\024ListFunctionsRequest\022&\n\005ran" +
-      "ge\030\002 \001(\0132\027.libghidra.AddressRange\022#\n\004pag" +
-      "e\030\003 \001(\0132\025.libghidra.Pagination\"E\n\025ListFu" +
-      "nctionsResponse\022,\n\tfunctions\030\001 \003(\0132\031.lib" +
-      "ghidra.FunctionRecord\":\n\025RenameFunctionR" +
-      "equest\022\017\n\007address\030\002 \001(\004\022\020\n\010new_name\030\003 \001(" +
-      "\t\"7\n\026RenameFunctionResponse\022\017\n\007renamed\030\001" +
-      " \001(\010\022\014\n\004name\030\002 \001(\t\"D\n\025CreateFunctionRequ" +
-      "est\022\017\n\007address\030\002 \001(\004\022\021\n\004name\030\003 \001(\tH\000\210\001\001B" +
-      "\007\n\005_name\"V\n\026CreateFunctionResponse\022\017\n\007cr" +
-      "eated\030\001 \001(\010\022+\n\010function\030\002 \001(\0132\031.libghidr" +
-      "a.FunctionRecord\"}\n\020BasicBlockRecord\022\026\n\016" +
-      "function_entry\030\001 \001(\004\022\025\n\rstart_address\030\002 " +
-      "\001(\004\022\023\n\013end_address\030\003 \001(\004\022\021\n\tin_degree\030\004 " +
-      "\001(\r\022\022\n\nout_degree\030\005 \001(\r\"e\n\026ListBasicBloc" +
-      "ksRequest\022&\n\005range\030\002 \001(\0132\027.libghidra.Add" +
-      "ressRange\022#\n\004page\030\003 \001(\0132\025.libghidra.Pagi" +
-      "nation\"F\n\027ListBasicBlocksResponse\022+\n\006blo" +
-      "cks\030\001 \003(\0132\033.libghidra.BasicBlockRecord\"l" +
-      "\n\rCFGEdgeRecord\022\026\n\016function_entry\030\001 \001(\004\022" +
-      "\027\n\017src_block_start\030\002 \001(\004\022\027\n\017dst_block_st" +
-      "art\030\003 \001(\004\022\021\n\tedge_kind\030\004 \001(\t\"b\n\023ListCFGE" +
-      "dgesRequest\022&\n\005range\030\002 \001(\0132\027.libghidra.A" +
-      "ddressRange\022#\n\004page\030\003 \001(\0132\025.libghidra.Pa" +
-      "gination\"?\n\024ListCFGEdgesResponse\022\'\n\005edge" +
-      "s\030\001 \003(\0132\030.libghidra.CFGEdgeRecord\"2\n\021Fun" +
-      "ctionTagRecord\022\014\n\004name\030\001 \001(\t\022\017\n\007comment\030" +
-      "\002 \001(\t\"\031\n\027ListFunctionTagsRequest\"F\n\030List" +
-      "FunctionTagsResponse\022*\n\004tags\030\001 \003(\0132\034.lib" +
-      "ghidra.FunctionTagRecord\"9\n\030CreateFuncti" +
-      "onTagRequest\022\014\n\004name\030\002 \001(\t\022\017\n\007comment\030\003 " +
-      "\001(\t\",\n\031CreateFunctionTagResponse\022\017\n\007crea" +
-      "ted\030\001 \001(\010\"(\n\030DeleteFunctionTagRequest\022\014\n" +
-      "\004name\030\002 \001(\t\",\n\031DeleteFunctionTagResponse" +
-      "\022\017\n\007deleted\030\001 \001(\010\"D\n\030FunctionTagMappingR" +
-      "ecord\022\026\n\016function_entry\030\001 \001(\004\022\020\n\010tag_nam" +
-      "e\030\002 \001(\t\"8\n\036ListFunctionTagMappingsReques" +
-      "t\022\026\n\016function_entry\030\002 \001(\004\"X\n\037ListFunctio" +
-      "nTagMappingsResponse\0225\n\010mappings\030\001 \003(\0132#" +
-      ".libghidra.FunctionTagMappingRecord\">\n\022T" +
-      "agFunctionRequest\022\026\n\016function_entry\030\002 \001(" +
-      "\004\022\020\n\010tag_name\030\003 \001(\t\"&\n\023TagFunctionRespon" +
-      "se\022\017\n\007updated\030\001 \001(\010\"@\n\024UntagFunctionRequ" +
-      "est\022\026\n\016function_entry\030\002 \001(\004\022\020\n\010tag_name\030" +
-      "\003 \001(\t\"(\n\025UntagFunctionResponse\022\017\n\007update" +
-      "d\030\001 \001(\010\"9\n\020SwitchCaseRecord\022\r\n\005value\030\001 \001" +
-      "(\003\022\026\n\016target_address\030\002 \001(\004\"\234\001\n\021SwitchTab" +
-      "leRecord\022\026\n\016function_entry\030\001 \001(\004\022\026\n\016swit" +
-      "ch_address\030\002 \001(\004\022\022\n\ncase_count\030\003 \001(\r\022*\n\005" +
-      "cases\030\004 \003(\0132\033.libghidra.SwitchCaseRecord" +
-      "\022\027\n\017default_address\030\005 \001(\004\"f\n\027ListSwitchT" +
-      "ablesRequest\022&\n\005range\030\002 \001(\0132\027.libghidra." +
-      "AddressRange\022#\n\004page\030\003 \001(\0132\025.libghidra.P" +
-      "agination\"O\n\030ListSwitchTablesResponse\0223\n" +
-      "\rswitch_tables\030\001 \003(\0132\034.libghidra.SwitchT" +
-      "ableRecord\"w\n\017DominatorRecord\022\026\n\016functio" +
-      "n_entry\030\001 \001(\004\022\025\n\rblock_address\030\002 \001(\004\022\024\n\014" +
-      "idom_address\030\003 \001(\004\022\r\n\005depth\030\004 \001(\r\022\020\n\010is_" +
-      "entry\030\005 \001(\010\"d\n\025ListDominatorsRequest\022&\n\005" +
-      "range\030\002 \001(\0132\027.libghidra.AddressRange\022#\n\004" +
-      "page\030\003 \001(\0132\025.libghidra.Pagination\"H\n\026Lis" +
-      "tDominatorsResponse\022.\n\ndominators\030\001 \003(\0132" +
-      "\032.libghidra.DominatorRecord\"{\n\023PostDomin" +
-      "atorRecord\022\026\n\016function_entry\030\001 \001(\004\022\025\n\rbl" +
-      "ock_address\030\002 \001(\004\022\025\n\ripdom_address\030\003 \001(\004" +
-      "\022\r\n\005depth\030\004 \001(\r\022\017\n\007is_exit\030\005 \001(\010\"h\n\031List" +
-      "PostDominatorsRequest\022&\n\005range\030\002 \001(\0132\027.l" +
-      "ibghidra.AddressRange\022#\n\004page\030\003 \001(\0132\025.li" +
-      "bghidra.Pagination\"U\n\032ListPostDominators" +
-      "Response\0227\n\017post_dominators\030\001 \003(\0132\036.libg" +
-      "hidra.PostDominatorRecord\"\215\001\n\nLoopRecord" +
-      "\022\026\n\016function_entry\030\001 \001(\004\022\026\n\016header_addre" +
-      "ss\030\002 \001(\004\022\030\n\020back_edge_source\030\003 \001(\004\022\021\n\tlo" +
-      "op_kind\030\004 \001(\t\022\023\n\013block_count\030\005 \001(\r\022\r\n\005de" +
-      "pth\030\006 \001(\r\"_\n\020ListLoopsRequest\022&\n\005range\030\002" +
+      "\017parameter_count\030\t \001(\r\022\026\n\tno_return\030\n \001(" +
+      "\010H\000\210\001\001\022\035\n\020signature_source\030\013 \001(\tH\001\210\001\001\022%\n" +
+      "\030entry_address_space_name\030\014 \001(\tH\002\210\001\001B\014\n\n" +
+      "_no_returnB\023\n\021_signature_sourceB\033\n\031_entr" +
+      "y_address_space_name\"%\n\022GetFunctionReque" +
+      "st\022\017\n\007address\030\002 \001(\004\"B\n\023GetFunctionRespon" +
+      "se\022+\n\010function\030\001 \001(\0132\031.libghidra.Functio" +
+      "nRecord\"c\n\024ListFunctionsRequest\022&\n\005range" +
+      "\030\002 \001(\0132\027.libghidra.AddressRange\022#\n\004page\030" +
+      "\003 \001(\0132\025.libghidra.Pagination\"E\n\025ListFunc" +
+      "tionsResponse\022,\n\tfunctions\030\001 \003(\0132\031.libgh" +
+      "idra.FunctionRecord\"w\n\025RenameFunctionReq" +
+      "uest\022;\n\020expected_context\030\001 \001(\0132!.libghid" +
+      "ra.ExpectedProgramContext\022\017\n\007address\030\002 \001" +
+      "(\004\022\020\n\010new_name\030\003 \001(\t\"l\n\026RenameFunctionRe" +
+      "sponse\022\017\n\007renamed\030\001 \001(\010\022\014\n\004name\030\002 \001(\t\0223\n" +
+      "\007receipt\030\003 \001(\0132\".libghidra.FunctionMutat" +
+      "ionReceipt\"\242\001\n\027FunctionMutationReceipt\0229" +
+      "\n\016effect_context\030\001 \001(\0132!.libghidra.Expec" +
+      "tedProgramContext\022\031\n\021subject_symbol_id\030\002" +
+      " \001(\004\022\025\n\rentry_address\030\003 \001(\004\022\032\n\022address_s" +
+      "pace_name\030\004 \001(\t\"b\n\026QualifiedFunctionEntr" +
+      "y\022\032\n\022address_space_name\030\001 \001(\t\022\032\n\rentry_a" +
+      "ddress\030\002 \001(\004H\000\210\001\001B\020\n\016_entry_address\"\347\001\n\037" +
+      "DeleteFunctionDefinitionRequest\022;\n\020expec" +
+      "ted_context\030\001 \001(\0132!.libghidra.ExpectedPr" +
+      "ogramContext\0221\n\006target\030\002 \001(\0132!.libghidra" +
+      ".QualifiedFunctionEntry\022\037\n\022expected_symb" +
+      "ol_id\030\003 \001(\004H\000\210\001\001\022\034\n\024preflight_profile_id" +
+      "\030\004 \001(\tB\025\n\023_expected_symbol_id\"q\n\027Functio" +
+      "nDeletionSubject\0220\n\005entry\030\001 \001(\0132!.libghi" +
+      "dra.QualifiedFunctionEntry\022\026\n\tsymbol_id\030" +
+      "\002 \001(\004H\000\210\001\001B\014\n\n_symbol_id\"\211\003\n\031FunctionDel" +
+      "etionPreflight\022\036\n\021children_examined\030\001 \001(" +
+      "\rH\000\210\001\001\022\037\n\022references_counted\030\002 \001(\rH\001\210\001\001\022" +
+      "\"\n\025body_records_examined\030\003 \001(\rH\002\210\001\001\022\"\n\025t" +
+      "ag_mappings_examined\030\004 \001(\rH\003\210\001\001\022%\n\030addre" +
+      "ss_symbols_examined\030\005 \001(\rH\004\210\001\001\022#\n\026incomi" +
+      "ng_thunk_present\030\006 \001(\010H\005\210\001\001B\024\n\022_children" +
+      "_examinedB\025\n\023_references_countedB\030\n\026_bod" +
+      "y_records_examinedB\030\n\026_tag_mappings_exam" +
+      "inedB\033\n\031_address_symbols_examinedB\031\n\027_in" +
+      "coming_thunk_present\"\345\005\n\026FunctionDeletio" +
+      "nReport\022\027\n\nprofile_id\030\001 \001(\tH\000\210\001\001\022<\n\021vali" +
+      "dated_context\030\002 \001(\0132!.libghidra.Expected" +
+      "ProgramContext\022<\n\020original_subject\030\003 \001(\013" +
+      "2\".libghidra.FunctionDeletionSubject\022\035\n\020" +
+      "mutation_started\030\004 \001(\010H\001\210\001\001\022B\n\022target_ob" +
+      "servation\030\005 \001(\0162&.libghidra.FunctionDele" +
+      "tionObservation\022;\n\020observed_context\030\006 \001(" +
+      "\0132!.libghidra.ExpectedProgramContext\022!\n\024" +
+      "observed_function_id\030\007 \001(\004H\002\210\001\001\022@\n\021share" +
+      "d_completion\030\010 \001(\0162%.libghidra.FunctionD" +
+      "eletionCompletion\0223\n\007outcome\030\t \001(\0162\".lib" +
+      "ghidra.FunctionDeletionOutcome\0221\n\006reason" +
+      "\030\n \001(\0162!.libghidra.FunctionDeletionReaso" +
+      "n\0227\n\tpreflight\030\013 \001(\0132$.libghidra.Functio" +
+      "nDeletionPreflight\022B\n\014cancellation\030\014 \001(\016" +
+      "2\'.libghidra.FunctionDeletionCancellatio" +
+      "nH\003\210\001\001B\r\n\013_profile_idB\023\n\021_mutation_start" +
+      "edB\027\n\025_observed_function_idB\017\n\r_cancella" +
+      "tion\"s\n\031FunctionAnnotationSubject\0220\n\005ent" +
+      "ry\030\001 \001(\0132!.libghidra.QualifiedFunctionEn" +
+      "try\022\026\n\tsymbol_id\030\002 \001(\004H\000\210\001\001B\014\n\n_symbol_i" +
+      "d\"\274\002\n\027GetFunctionFactsRequest\022;\n\020expecte" +
+      "d_context\030\001 \001(\0132!.libghidra.ExpectedProg" +
+      "ramContext\0221\n\006target\030\002 \001(\0132!.libghidra.Q" +
+      "ualifiedFunctionEntry\022\037\n\022expected_symbol" +
+      "_id\030\003 \001(\004H\000\210\001\001\022\022\n\nprofile_id\030\004 \001(\t\022-\n\006gr" +
+      "oups\030\005 \003(\0162\035.libghidra.FunctionFactsGrou" +
+      "p\0226\n\017required_groups\030\006 \003(\0162\035.libghidra.F" +
+      "unctionFactsGroupB\025\n\023_expected_symbol_id" +
+      "\"?\n\027FunctionAnnotationFacts\022\026\n\tno_return" +
+      "\030\001 \001(\010H\000\210\001\001B\014\n\n_no_return\"\210\003\n\022FunctionAb" +
+      "iScalars\022\034\n\017raw_stack_purge\030\001 \001(\005H\000\210\001\001\022\034" +
+      "\n\017native_is_valid\030\002 \001(\010H\001\210\001\001\0222\n\013purge_st" +
+      "ate\030\003 \001(\0162\035.libghidra.FunctionPurgeState" +
+      "\022$\n\027custom_variable_storage\030\004 \001(\010H\002\210\001\001\022\025" +
+      "\n\010var_args\030\005 \001(\010H\003\210\001\001\022$\n\027calling_convent" +
+      "ion_name\030\006 \001(\tH\004\210\001\001\022\035\n\020signature_source\030" +
+      "\007 \001(\tH\005\210\001\001B\022\n\020_raw_stack_purgeB\022\n\020_nativ" +
+      "e_is_validB\032\n\030_custom_variable_storageB\013" +
+      "\n\t_var_argsB\032\n\030_calling_convention_nameB" +
+      "\023\n\021_signature_source\"\343\001\n\022FunctionGroupFa" +
+      "cts\022,\n\005group\030\001 \001(\0162\035.libghidra.FunctionF" +
+      "actsGroup\0222\n\010coverage\030\002 \001(\0162 .libghidra." +
+      "FunctionFactsCoverage\0227\n\013annotations\030\003 \001" +
+      "(\0132\".libghidra.FunctionAnnotationFacts\0222" +
+      "\n\013abi_scalars\030\004 \001(\0132\035.libghidra.Function" +
+      "AbiScalars\"\222\003\n\023FunctionFactsReport\022\027\n\npr" +
+      "ofile_id\030\001 \001(\tH\000\210\001\001\022<\n\021validated_context" +
+      "\030\002 \001(\0132!.libghidra.ExpectedProgramContex" +
+      "t\0225\n\007subject\030\003 \001(\0132$.libghidra.FunctionA" +
+      "nnotationSubject\022=\n\017effective_owner\030\004 \001(" +
+      "\0132$.libghidra.FunctionAnnotationSubject\022" +
+      ";\n\020observed_context\030\005 \001(\0132!.libghidra.Ex" +
+      "pectedProgramContext\022-\n\006groups\030\006 \003(\0132\035.l" +
+      "ibghidra.FunctionGroupFacts\0223\n\006reason\030\007 " +
+      "\001(\0162#.libghidra.FunctionAnnotationReason" +
+      "B\r\n\013_profile_id\"\306\002\n\032SetFunctionNoReturnR" +
+      "equest\022;\n\020expected_context\030\001 \001(\0132!.libgh" +
+      "idra.ExpectedProgramContext\0221\n\006target\030\002 " +
+      "\001(\0132!.libghidra.QualifiedFunctionEntry\022\037" +
+      "\n\022expected_symbol_id\030\003 \001(\004H\000\210\001\001\022\022\n\nprofi" +
+      "le_id\030\004 \001(\t\022\036\n\021desired_no_return\030\005 \001(\010H\001" +
+      "\210\001\001\022\037\n\022expected_no_return\030\006 \001(\010H\002\210\001\001B\025\n\023" +
+      "_expected_symbol_idB\024\n\022_desired_no_retur" +
+      "nB\025\n\023_expected_no_return\"\201\002\n\016NoReturnChe" +
+      "cks\022:\n\020identity_profile\030\001 \001(\0162 .libghidr" +
+      "a.FunctionFactsCoverage\022>\n\024dependency_ad" +
+      "mission\030\002 \001(\0162 .libghidra.FunctionFactsC" +
+      "overage\022:\n\020prior_annotation\030\003 \001(\0162 .libg" +
+      "hidra.FunctionFactsCoverage\0227\n\rpostcondi" +
+      "tion\030\004 \001(\0162 .libghidra.FunctionFactsCove" +
+      "rage\"\253\007\n\026NoReturnMutationReport\022\027\n\nprofi" +
+      "le_id\030\001 \001(\tH\000\210\001\001\022<\n\021validated_context\030\002 " +
+      "\001(\0132!.libghidra.ExpectedProgramContext\0225" +
+      "\n\007subject\030\003 \001(\0132$.libghidra.FunctionAnno" +
+      "tationSubject\022=\n\017effective_owner\030\004 \001(\0132$" +
+      ".libghidra.FunctionAnnotationSubject\022\035\n\020" +
+      "before_no_return\030\005 \001(\010H\001\210\001\001\022\035\n\020mutation_" +
+      "started\030\006 \001(\010H\002\210\001\001\0223\n\013observation\030\007 \001(\0162" +
+      "\036.libghidra.NoReturnObservation\022;\n\020obser" +
+      "ved_context\030\010 \001(\0132!.libghidra.ExpectedPr" +
+      "ogramContext\022!\n\024observed_function_id\030\t \001" +
+      "(\004H\003\210\001\001\022\037\n\022observed_no_return\030\n \001(\010H\004\210\001\001" +
+      "\0227\n\rpostcondition\030\013 \001(\0162 .libghidra.NoRe" +
+      "turnPostcondition\022)\n\006checks\030\014 \001(\0132\031.libg" +
+      "hidra.NoReturnChecks\0221\n\ncompletion\030\r \001(\016" +
+      "2\035.libghidra.NoReturnCompletion\022+\n\007outco" +
+      "me\030\016 \001(\0162\032.libghidra.NoReturnOutcome\0223\n\006" +
+      "reason\030\017 \001(\0162#.libghidra.FunctionAnnotat" +
+      "ionReason\0225\n\014cancellation\030\020 \001(\0162\037.libghi" +
+      "dra.NoReturnCancellation\0227\n\010analysis\030\021 \001" +
+      "(\0162%.libghidra.FunctionAnnotationAnalysi" +
+      "sB\r\n\013_profile_idB\023\n\021_before_no_returnB\023\n" +
+      "\021_mutation_startedB\027\n\025_observed_function" +
+      "_idB\025\n\023_observed_no_return\"D\n\025CreateFunc" +
+      "tionRequest\022\017\n\007address\030\002 \001(\004\022\021\n\004name\030\003 \001" +
+      "(\tH\000\210\001\001B\007\n\005_name\"V\n\026CreateFunctionRespon" +
+      "se\022\017\n\007created\030\001 \001(\010\022+\n\010function\030\002 \001(\0132\031." +
+      "libghidra.FunctionRecord\"}\n\020BasicBlockRe" +
+      "cord\022\026\n\016function_entry\030\001 \001(\004\022\025\n\rstart_ad" +
+      "dress\030\002 \001(\004\022\023\n\013end_address\030\003 \001(\004\022\021\n\tin_d" +
+      "egree\030\004 \001(\r\022\022\n\nout_degree\030\005 \001(\r\"e\n\026ListB" +
+      "asicBlocksRequest\022&\n\005range\030\002 \001(\0132\027.libgh" +
+      "idra.AddressRange\022#\n\004page\030\003 \001(\0132\025.libghi" +
+      "dra.Pagination\"F\n\027ListBasicBlocksRespons" +
+      "e\022+\n\006blocks\030\001 \003(\0132\033.libghidra.BasicBlock" +
+      "Record\"l\n\rCFGEdgeRecord\022\026\n\016function_entr" +
+      "y\030\001 \001(\004\022\027\n\017src_block_start\030\002 \001(\004\022\027\n\017dst_" +
+      "block_start\030\003 \001(\004\022\021\n\tedge_kind\030\004 \001(\t\"b\n\023" +
+      "ListCFGEdgesRequest\022&\n\005range\030\002 \001(\0132\027.lib" +
+      "ghidra.AddressRange\022#\n\004page\030\003 \001(\0132\025.libg" +
+      "hidra.Pagination\"?\n\024ListCFGEdgesResponse" +
+      "\022\'\n\005edges\030\001 \003(\0132\030.libghidra.CFGEdgeRecor" +
+      "d\"2\n\021FunctionTagRecord\022\014\n\004name\030\001 \001(\t\022\017\n\007" +
+      "comment\030\002 \001(\t\"\031\n\027ListFunctionTagsRequest" +
+      "\"F\n\030ListFunctionTagsResponse\022*\n\004tags\030\001 \003" +
+      "(\0132\034.libghidra.FunctionTagRecord\"9\n\030Crea" +
+      "teFunctionTagRequest\022\014\n\004name\030\002 \001(\t\022\017\n\007co" +
+      "mment\030\003 \001(\t\",\n\031CreateFunctionTagResponse" +
+      "\022\017\n\007created\030\001 \001(\010\"(\n\030DeleteFunctionTagRe" +
+      "quest\022\014\n\004name\030\002 \001(\t\",\n\031DeleteFunctionTag" +
+      "Response\022\017\n\007deleted\030\001 \001(\010\"D\n\030FunctionTag" +
+      "MappingRecord\022\026\n\016function_entry\030\001 \001(\004\022\020\n" +
+      "\010tag_name\030\002 \001(\t\"8\n\036ListFunctionTagMappin" +
+      "gsRequest\022\026\n\016function_entry\030\002 \001(\004\"X\n\037Lis" +
+      "tFunctionTagMappingsResponse\0225\n\010mappings" +
+      "\030\001 \003(\0132#.libghidra.FunctionTagMappingRec" +
+      "ord\">\n\022TagFunctionRequest\022\026\n\016function_en" +
+      "try\030\002 \001(\004\022\020\n\010tag_name\030\003 \001(\t\"&\n\023TagFuncti" +
+      "onResponse\022\017\n\007updated\030\001 \001(\010\"@\n\024UntagFunc" +
+      "tionRequest\022\026\n\016function_entry\030\002 \001(\004\022\020\n\010t" +
+      "ag_name\030\003 \001(\t\"(\n\025UntagFunctionResponse\022\017" +
+      "\n\007updated\030\001 \001(\010\"9\n\020SwitchCaseRecord\022\r\n\005v" +
+      "alue\030\001 \001(\003\022\026\n\016target_address\030\002 \001(\004\"\234\001\n\021S" +
+      "witchTableRecord\022\026\n\016function_entry\030\001 \001(\004" +
+      "\022\026\n\016switch_address\030\002 \001(\004\022\022\n\ncase_count\030\003" +
+      " \001(\r\022*\n\005cases\030\004 \003(\0132\033.libghidra.SwitchCa" +
+      "seRecord\022\027\n\017default_address\030\005 \001(\004\"f\n\027Lis" +
+      "tSwitchTablesRequest\022&\n\005range\030\002 \001(\0132\027.li" +
+      "bghidra.AddressRange\022#\n\004page\030\003 \001(\0132\025.lib" +
+      "ghidra.Pagination\"O\n\030ListSwitchTablesRes" +
+      "ponse\0223\n\rswitch_tables\030\001 \003(\0132\034.libghidra" +
+      ".SwitchTableRecord\"w\n\017DominatorRecord\022\026\n" +
+      "\016function_entry\030\001 \001(\004\022\025\n\rblock_address\030\002" +
+      " \001(\004\022\024\n\014idom_address\030\003 \001(\004\022\r\n\005depth\030\004 \001(" +
+      "\r\022\020\n\010is_entry\030\005 \001(\010\"d\n\025ListDominatorsReq" +
+      "uest\022&\n\005range\030\002 \001(\0132\027.libghidra.AddressR" +
+      "ange\022#\n\004page\030\003 \001(\0132\025.libghidra.Paginatio" +
+      "n\"H\n\026ListDominatorsResponse\022.\n\ndominator" +
+      "s\030\001 \003(\0132\032.libghidra.DominatorRecord\"{\n\023P" +
+      "ostDominatorRecord\022\026\n\016function_entry\030\001 \001" +
+      "(\004\022\025\n\rblock_address\030\002 \001(\004\022\025\n\ripdom_addre" +
+      "ss\030\003 \001(\004\022\r\n\005depth\030\004 \001(\r\022\017\n\007is_exit\030\005 \001(\010" +
+      "\"h\n\031ListPostDominatorsRequest\022&\n\005range\030\002" +
       " \001(\0132\027.libghidra.AddressRange\022#\n\004page\030\003 " +
-      "\001(\0132\025.libghidra.Pagination\"9\n\021ListLoopsR" +
-      "esponse\022$\n\005loops\030\001 \003(\0132\025.libghidra.LoopR" +
-      "ecord\"\257\001\n\023StackVariableRecord\022\016\n\006var_id\030" +
-      "\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\021\n\tdata_type\030\003 \001(\t\022\024" +
-      "\n\014stack_offset\030\004 \001(\003\022\014\n\004size\030\005 \001(\r\022\024\n\014is" +
-      "_parameter\030\006 \001(\010\022\030\n\020first_use_offset\030\007 \001" +
-      "(\005\022\023\n\013source_type\030\010 \001(\t\"\227\002\n\023FunctionFram" +
-      "eRecord\022\026\n\016function_entry\030\001 \001(\004\022\022\n\nframe" +
-      "_size\030\002 \001(\003\022\022\n\nlocal_size\030\003 \001(\003\022\026\n\016param" +
-      "eter_size\030\004 \001(\003\022\030\n\020parameter_offset\030\005 \001(" +
-      "\003\022\035\n\025return_address_offset\030\006 \001(\003\022\026\n\016grow" +
-      "s_negative\030\007 \001(\010\022\036\n\026stack_pointer_regist" +
-      "er\030\010 \001(\t\0227\n\017stack_variables\030\t \003(\0132\036.libg" +
-      "hidra.StackVariableRecord\"h\n\031ListFunctio" +
-      "nFramesRequest\022&\n\005range\030\002 \001(\0132\027.libghidr" +
-      "a.AddressRange\022#\n\004page\030\003 \001(\0132\025.libghidra" +
-      ".Pagination\"L\n\032ListFunctionFramesRespons" +
-      "e\022.\n\006frames\030\001 \003(\0132\036.libghidra.FunctionFr" +
-      "ameRecord2\330\014\n\020FunctionsService\022L\n\013GetFun" +
+      "\001(\0132\025.libghidra.Pagination\"U\n\032ListPostDo" +
+      "minatorsResponse\0227\n\017post_dominators\030\001 \003(" +
+      "\0132\036.libghidra.PostDominatorRecord\"\215\001\n\nLo" +
+      "opRecord\022\026\n\016function_entry\030\001 \001(\004\022\026\n\016head" +
+      "er_address\030\002 \001(\004\022\030\n\020back_edge_source\030\003 \001" +
+      "(\004\022\021\n\tloop_kind\030\004 \001(\t\022\023\n\013block_count\030\005 \001" +
+      "(\r\022\r\n\005depth\030\006 \001(\r\"_\n\020ListLoopsRequest\022&\n" +
+      "\005range\030\002 \001(\0132\027.libghidra.AddressRange\022#\n" +
+      "\004page\030\003 \001(\0132\025.libghidra.Pagination\"9\n\021Li" +
+      "stLoopsResponse\022$\n\005loops\030\001 \003(\0132\025.libghid" +
+      "ra.LoopRecord\"\257\001\n\023StackVariableRecord\022\016\n" +
+      "\006var_id\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\021\n\tdata_type" +
+      "\030\003 \001(\t\022\024\n\014stack_offset\030\004 \001(\003\022\014\n\004size\030\005 \001" +
+      "(\r\022\024\n\014is_parameter\030\006 \001(\010\022\030\n\020first_use_of" +
+      "fset\030\007 \001(\005\022\023\n\013source_type\030\010 \001(\t\"\227\002\n\023Func" +
+      "tionFrameRecord\022\026\n\016function_entry\030\001 \001(\004\022" +
+      "\022\n\nframe_size\030\002 \001(\003\022\022\n\nlocal_size\030\003 \001(\003\022" +
+      "\026\n\016parameter_size\030\004 \001(\003\022\030\n\020parameter_off" +
+      "set\030\005 \001(\003\022\035\n\025return_address_offset\030\006 \001(\003" +
+      "\022\026\n\016grows_negative\030\007 \001(\010\022\036\n\026stack_pointe" +
+      "r_register\030\010 \001(\t\0227\n\017stack_variables\030\t \003(" +
+      "\0132\036.libghidra.StackVariableRecord\"h\n\031Lis" +
+      "tFunctionFramesRequest\022&\n\005range\030\002 \001(\0132\027." +
+      "libghidra.AddressRange\022#\n\004page\030\003 \001(\0132\025.l" +
+      "ibghidra.Pagination\"L\n\032ListFunctionFrame" +
+      "sResponse\022.\n\006frames\030\001 \003(\0132\036.libghidra.Fu" +
+      "nctionFrameRecord*\240\001\n\033FunctionDeletionOb" +
+      "servation\022,\n(FUNCTION_DELETION_OBSERVATI" +
+      "ON_UNOBSERVED\020\000\022)\n%FUNCTION_DELETION_OBS" +
+      "ERVATION_PRESENT\020\001\022(\n$FUNCTION_DELETION_" +
+      "OBSERVATION_ABSENT\020\002*\370\001\n\032FunctionDeletio" +
+      "nCompletion\022(\n$FUNCTION_DELETION_COMPLET" +
+      "ION_UNKNOWN\020\000\022,\n(FUNCTION_DELETION_COMPL" +
+      "ETION_NOT_STARTED\020\001\022*\n&FUNCTION_DELETION" +
+      "_COMPLETION_FINALIZED\020\002\022(\n$FUNCTION_DELE" +
+      "TION_COMPLETION_PENDING\020\003\022,\n(FUNCTION_DE" +
+      "LETION_COMPLETION_ROLLED_BACK\020\004*\340\002\n\027Func" +
+      "tionDeletionOutcome\022%\n!FUNCTION_DELETION" +
+      "_OUTCOME_UNKNOWN\020\000\0226\n2FUNCTION_DELETION_" +
+      "OUTCOME_REJECTED_BEFORE_MUTATION\020\001\0227\n3FU" +
+      "NCTION_DELETION_OUTCOME_CANCELLED_BEFORE" +
+      "_MUTATION\020\002\022%\n!FUNCTION_DELETION_OUTCOME" +
+      "_REMOVED\020\003\022)\n%FUNCTION_DELETION_OUTCOME_" +
+      "UNCONFIRMED\020\004\022)\n%FUNCTION_DELETION_OUTCO" +
+      "ME_ROLLED_BACK\020\005\0220\n,FUNCTION_DELETION_OU" +
+      "TCOME_PARTIAL_OR_UNKNOWN\020\006*\204\004\n\026FunctionD" +
+      "eletionReason\022$\n FUNCTION_DELETION_REASO" +
+      "N_UNKNOWN\020\000\0220\n,FUNCTION_DELETION_REASON_" +
+      "PROFILE_UNSUPPORTED\020\001\022/\n+FUNCTION_DELETI" +
+      "ON_REASON_DEPENDENCY_PRESENT\020\002\022,\n(FUNCTI" +
+      "ON_DELETION_REASON_PREFLIGHT_LIMIT\020\003\022-\n)" +
+      "FUNCTION_DELETION_REASON_CONTEXT_MISMATC" +
+      "H\020\004\0221\n-FUNCTION_DELETION_REASON_EXPECTED" +
+      "_ID_MISMATCH\020\005\022+\n\'FUNCTION_DELETION_REAS" +
+      "ON_NATIVE_FAILURE\020\006\022!\n\035FUNCTION_DELETION" +
+      "_REASON_BUSY\020\007\022,\n(FUNCTION_DELETION_REAS" +
+      "ON_INVALID_REQUEST\020\010\022&\n\"FUNCTION_DELETIO" +
+      "N_REASON_CANCELLED\020\t\022+\n\'FUNCTION_DELETIO" +
+      "N_REASON_MISSING_TARGET\020\n*\266\001\n\034FunctionDe" +
+      "letionCancellation\022-\n)FUNCTION_DELETION_" +
+      "CANCELLATION_UNOBSERVED\020\000\022:\n6FUNCTION_DE" +
+      "LETION_CANCELLATION_HONORED_BEFORE_MUTAT" +
+      "ION\020\001\022+\n\'FUNCTION_DELETION_CANCELLATION_" +
+      "DEFERRED\020\002*\326\001\n\022FunctionFactsGroup\022 \n\034FUN" +
+      "CTION_FACTS_GROUP_UNKNOWN\020\000\022$\n FUNCTION_" +
+      "FACTS_GROUP_ANNOTATIONS\020\001\022$\n FUNCTION_FA" +
+      "CTS_GROUP_ABI_SCALARS\020\002\022&\n\"FUNCTION_FACT" +
+      "S_GROUP_FRAME_EXTENTS\020\003\022*\n&FUNCTION_FACT" +
+      "S_GROUP_SIGNATURE_STORAGE\020\004*\276\001\n\025Function" +
+      "FactsCoverage\022#\n\037FUNCTION_FACTS_COVERAGE" +
+      "_UNKNOWN\020\000\022)\n%FUNCTION_FACTS_COVERAGE_NO" +
+      "T_REQUESTED\020\001\022$\n FUNCTION_FACTS_COVERAGE" +
+      "_COMPLETE\020\002\022/\n+FUNCTION_FACTS_COVERAGE_U" +
+      "NAVAILABLE_PROFILE\020\003*x\n\022FunctionPurgeSta" +
+      "te\022 \n\034FUNCTION_PURGE_STATE_UNKNOWN\020\000\022\036\n\032" +
+      "FUNCTION_PURGE_STATE_KNOWN\020\001\022 \n\034FUNCTION" +
+      "_PURGE_STATE_INVALID\020\002*\200\001\n\023NoReturnObser" +
+      "vation\022$\n NO_RETURN_OBSERVATION_UNOBSERV" +
+      "ED\020\000\022!\n\035NO_RETURN_OBSERVATION_PRESENT\020\001\022" +
+      " \n\034NO_RETURN_OBSERVATION_ABSENT\020\002*\216\001\n\025No" +
+      "ReturnPostcondition\022&\n\"NO_RETURN_POSTCON" +
+      "DITION_UNOBSERVED\020\000\022%\n!NO_RETURN_POSTCON" +
+      "DITION_SATISFIED\020\001\022&\n\"NO_RETURN_POSTCOND" +
+      "ITION_MISMATCHED\020\002*\260\001\n\022NoReturnCompletio" +
+      "n\022 \n\034NO_RETURN_COMPLETION_UNKNOWN\020\000\022$\n N" +
+      "O_RETURN_COMPLETION_NOT_ENTERED\020\001\022\'\n#NO_" +
+      "RETURN_COMPLETION_PENDING_SHARED\020\002\022)\n%NO" +
+      "_RETURN_COMPLETION_FINALIZED_SHARED\020\003*\261\002" +
+      "\n\017NoReturnOutcome\022\035\n\031NO_RETURN_OUTCOME_U" +
+      "NKNOWN\020\000\022(\n$NO_RETURN_OUTCOME_UNCHANGED_" +
+      "OBSERVED\020\001\022\'\n#NO_RETURN_OUTCOME_CHANGED_" +
+      "FINALIZED\020\002\022.\n*NO_RETURN_OUTCOME_REJECTE" +
+      "D_BEFORE_MUTATION\020\003\022/\n+NO_RETURN_OUTCOME" +
+      "_CANCELLED_BEFORE_DECISION\020\004\022!\n\035NO_RETUR" +
+      "N_OUTCOME_UNCONFIRMED\020\005\022(\n$NO_RETURN_OUT" +
+      "COME_PARTIAL_OR_UNKNOWN\020\006*\204\007\n\030FunctionAn" +
+      "notationReason\022&\n\"FUNCTION_ANNOTATION_RE" +
+      "ASON_UNKNOWN\020\000\022.\n*FUNCTION_ANNOTATION_RE" +
+      "ASON_INVALID_REQUEST\020\001\0222\n.FUNCTION_ANNOT" +
+      "ATION_REASON_PROFILE_UNSUPPORTED\020\002\022.\n*FU" +
+      "NCTION_ANNOTATION_REASON_UNMAPPED_TARGET" +
+      "\020\003\0223\n/FUNCTION_ANNOTATION_REASON_MISSING" +
+      "_EXACT_TARGET\020\004\022/\n+FUNCTION_ANNOTATION_R" +
+      "EASON_CONTEXT_MISMATCH\020\005\022*\n&FUNCTION_ANN" +
+      "OTATION_REASON_ID_MISMATCH\020\006\0226\n2FUNCTION" +
+      "_ANNOTATION_REASON_EXPECTED_VALUE_MISMAT" +
+      "CH\020\007\022-\n)FUNCTION_ANNOTATION_REASON_OUTGO" +
+      "ING_THUNK\020\010\0222\n.FUNCTION_ANNOTATION_REASO" +
+      "N_INCOMING_DEPENDENCY\020\t\0223\n/FUNCTION_ANNO" +
+      "TATION_REASON_COVERAGE_UNAVAILABLE\020\n\022-\n)" +
+      "FUNCTION_ANNOTATION_REASON_LIMIT_EXCEEDE" +
+      "D\020\013\022#\n\037FUNCTION_ANNOTATION_REASON_BUSY\020\014" +
+      "\0221\n-FUNCTION_ANNOTATION_REASON_INCONSIST" +
+      "ENT_STATE\020\r\022(\n$FUNCTION_ANNOTATION_REASO" +
+      "N_CANCELLED\020\016\022-\n)FUNCTION_ANNOTATION_REA" +
+      "SON_NATIVE_FAILURE\020\017\0223\n/FUNCTION_ANNOTAT" +
+      "ION_REASON_POSTCONDITION_FAILED\020\020\0225\n1FUN" +
+      "CTION_ANNOTATION_REASON_COMPLETION_UNCON" +
+      "FIRMED\020\021*\327\001\n\024NoReturnCancellation\022\"\n\036NO_" +
+      "RETURN_CANCELLATION_UNKNOWN\020\000\0223\n/NO_RETU" +
+      "RN_CANCELLATION_NOT_OBSERVED_AT_DECISION" +
+      "\020\001\0222\n.NO_RETURN_CANCELLATION_HONORED_BEF" +
+      "ORE_DECISION\020\002\0222\n.NO_RETURN_CANCELLATION" +
+      "_DEFERRED_AFTER_DECISION\020\003*t\n\032FunctionAn" +
+      "notationAnalysis\022(\n$FUNCTION_ANNOTATION_" +
+      "ANALYSIS_UNKNOWN\020\000\022,\n(FUNCTION_ANNOTATIO" +
+      "N_ANALYSIS_NOT_AWAITED\020\0012\374\016\n\020FunctionsSe" +
+      "rvice\022V\n\020GetFunctionFacts\022\".libghidra.Ge" +
+      "tFunctionFactsRequest\032\036.libghidra.Functi" +
+      "onFactsReport\022_\n\023SetFunctionNoReturn\022%.l" +
+      "ibghidra.SetFunctionNoReturnRequest\032!.li" +
+      "bghidra.NoReturnMutationReport\022L\n\013GetFun" +
       "ction\022\035.libghidra.GetFunctionRequest\032\036.l" +
       "ibghidra.GetFunctionResponse\022R\n\rListFunc" +
       "tions\022\037.libghidra.ListFunctionsRequest\032 " +
@@ -378,37 +685,40 @@ public final class FunctionsProto {
       "ctionRequest\032!.libghidra.CreateFunctionR" +
       "esponse\022U\n\016RenameFunction\022 .libghidra.Re" +
       "nameFunctionRequest\032!.libghidra.RenameFu" +
-      "nctionResponse\022X\n\017ListBasicBlocks\022!.libg" +
-      "hidra.ListBasicBlocksRequest\032\".libghidra" +
-      ".ListBasicBlocksResponse\022O\n\014ListCFGEdges" +
-      "\022\036.libghidra.ListCFGEdgesRequest\032\037.libgh" +
-      "idra.ListCFGEdgesResponse\022[\n\020ListFunctio" +
-      "nTags\022\".libghidra.ListFunctionTagsReques" +
-      "t\032#.libghidra.ListFunctionTagsResponse\022^" +
-      "\n\021CreateFunctionTag\022#.libghidra.CreateFu" +
-      "nctionTagRequest\032$.libghidra.CreateFunct" +
-      "ionTagResponse\022^\n\021DeleteFunctionTag\022#.li" +
-      "bghidra.DeleteFunctionTagRequest\032$.libgh" +
-      "idra.DeleteFunctionTagResponse\022p\n\027ListFu" +
-      "nctionTagMappings\022).libghidra.ListFuncti" +
-      "onTagMappingsRequest\032*.libghidra.ListFun" +
-      "ctionTagMappingsResponse\022L\n\013TagFunction\022" +
-      "\035.libghidra.TagFunctionRequest\032\036.libghid" +
-      "ra.TagFunctionResponse\022R\n\rUntagFunction\022" +
-      "\037.libghidra.UntagFunctionRequest\032 .libgh" +
-      "idra.UntagFunctionResponse\022[\n\020ListSwitch" +
-      "Tables\022\".libghidra.ListSwitchTablesReque" +
-      "st\032#.libghidra.ListSwitchTablesResponse\022" +
-      "U\n\016ListDominators\022 .libghidra.ListDomina" +
-      "torsRequest\032!.libghidra.ListDominatorsRe" +
-      "sponse\022a\n\022ListPostDominators\022$.libghidra" +
-      ".ListPostDominatorsRequest\032%.libghidra.L" +
-      "istPostDominatorsResponse\022F\n\tListLoops\022\033" +
-      ".libghidra.ListLoopsRequest\032\034.libghidra." +
-      "ListLoopsResponse\022a\n\022ListFunctionFrames\022" +
-      "$.libghidra.ListFunctionFramesRequest\032%." +
-      "libghidra.ListFunctionFramesResponseB\035\n\t" +
-      "libghidraB\016FunctionsProtoP\001b\006proto3"
+      "nctionResponse\022i\n\030DeleteFunctionDefiniti" +
+      "on\022*.libghidra.DeleteFunctionDefinitionR" +
+      "equest\032!.libghidra.FunctionDeletionRepor" +
+      "t\022X\n\017ListBasicBlocks\022!.libghidra.ListBas" +
+      "icBlocksRequest\032\".libghidra.ListBasicBlo" +
+      "cksResponse\022O\n\014ListCFGEdges\022\036.libghidra." +
+      "ListCFGEdgesRequest\032\037.libghidra.ListCFGE" +
+      "dgesResponse\022[\n\020ListFunctionTags\022\".libgh" +
+      "idra.ListFunctionTagsRequest\032#.libghidra" +
+      ".ListFunctionTagsResponse\022^\n\021CreateFunct" +
+      "ionTag\022#.libghidra.CreateFunctionTagRequ" +
+      "est\032$.libghidra.CreateFunctionTagRespons" +
+      "e\022^\n\021DeleteFunctionTag\022#.libghidra.Delet" +
+      "eFunctionTagRequest\032$.libghidra.DeleteFu" +
+      "nctionTagResponse\022p\n\027ListFunctionTagMapp" +
+      "ings\022).libghidra.ListFunctionTagMappings" +
+      "Request\032*.libghidra.ListFunctionTagMappi" +
+      "ngsResponse\022L\n\013TagFunction\022\035.libghidra.T" +
+      "agFunctionRequest\032\036.libghidra.TagFunctio" +
+      "nResponse\022R\n\rUntagFunction\022\037.libghidra.U" +
+      "ntagFunctionRequest\032 .libghidra.UntagFun" +
+      "ctionResponse\022[\n\020ListSwitchTables\022\".libg" +
+      "hidra.ListSwitchTablesRequest\032#.libghidr" +
+      "a.ListSwitchTablesResponse\022U\n\016ListDomina" +
+      "tors\022 .libghidra.ListDominatorsRequest\032!" +
+      ".libghidra.ListDominatorsResponse\022a\n\022Lis" +
+      "tPostDominators\022$.libghidra.ListPostDomi" +
+      "natorsRequest\032%.libghidra.ListPostDomina" +
+      "torsResponse\022F\n\tListLoops\022\033.libghidra.Li" +
+      "stLoopsRequest\032\034.libghidra.ListLoopsResp" +
+      "onse\022a\n\022ListFunctionFrames\022$.libghidra.L" +
+      "istFunctionFramesRequest\032%.libghidra.Lis" +
+      "tFunctionFramesResponseB\035\n\tlibghidraB\016Fu" +
+      "nctionsProtoP\001b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -420,7 +730,7 @@ public final class FunctionsProto {
     internal_static_libghidra_FunctionRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_FunctionRecord_descriptor,
-        new java.lang.String[] { "EntryAddress", "Name", "StartAddress", "EndAddress", "Size", "NamespaceName", "Prototype", "IsThunk", "ParameterCount", });
+        new java.lang.String[] { "EntryAddress", "Name", "StartAddress", "EndAddress", "Size", "NamespaceName", "Prototype", "IsThunk", "ParameterCount", "NoReturn", "SignatureSource", "EntryAddressSpaceName", });
     internal_static_libghidra_GetFunctionRequest_descriptor =
       getDescriptor().getMessageTypes().get(1);
     internal_static_libghidra_GetFunctionRequest_fieldAccessorTable = new
@@ -450,243 +760,333 @@ public final class FunctionsProto {
     internal_static_libghidra_RenameFunctionRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_RenameFunctionRequest_descriptor,
-        new java.lang.String[] { "Address", "NewName", });
+        new java.lang.String[] { "ExpectedContext", "Address", "NewName", });
     internal_static_libghidra_RenameFunctionResponse_descriptor =
       getDescriptor().getMessageTypes().get(6);
     internal_static_libghidra_RenameFunctionResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_RenameFunctionResponse_descriptor,
-        new java.lang.String[] { "Renamed", "Name", });
-    internal_static_libghidra_CreateFunctionRequest_descriptor =
+        new java.lang.String[] { "Renamed", "Name", "Receipt", });
+    internal_static_libghidra_FunctionMutationReceipt_descriptor =
       getDescriptor().getMessageTypes().get(7);
+    internal_static_libghidra_FunctionMutationReceipt_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionMutationReceipt_descriptor,
+        new java.lang.String[] { "EffectContext", "SubjectSymbolId", "EntryAddress", "AddressSpaceName", });
+    internal_static_libghidra_QualifiedFunctionEntry_descriptor =
+      getDescriptor().getMessageTypes().get(8);
+    internal_static_libghidra_QualifiedFunctionEntry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_QualifiedFunctionEntry_descriptor,
+        new java.lang.String[] { "AddressSpaceName", "EntryAddress", });
+    internal_static_libghidra_DeleteFunctionDefinitionRequest_descriptor =
+      getDescriptor().getMessageTypes().get(9);
+    internal_static_libghidra_DeleteFunctionDefinitionRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_DeleteFunctionDefinitionRequest_descriptor,
+        new java.lang.String[] { "ExpectedContext", "Target", "ExpectedSymbolId", "PreflightProfileId", });
+    internal_static_libghidra_FunctionDeletionSubject_descriptor =
+      getDescriptor().getMessageTypes().get(10);
+    internal_static_libghidra_FunctionDeletionSubject_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionDeletionSubject_descriptor,
+        new java.lang.String[] { "Entry", "SymbolId", });
+    internal_static_libghidra_FunctionDeletionPreflight_descriptor =
+      getDescriptor().getMessageTypes().get(11);
+    internal_static_libghidra_FunctionDeletionPreflight_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionDeletionPreflight_descriptor,
+        new java.lang.String[] { "ChildrenExamined", "ReferencesCounted", "BodyRecordsExamined", "TagMappingsExamined", "AddressSymbolsExamined", "IncomingThunkPresent", });
+    internal_static_libghidra_FunctionDeletionReport_descriptor =
+      getDescriptor().getMessageTypes().get(12);
+    internal_static_libghidra_FunctionDeletionReport_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionDeletionReport_descriptor,
+        new java.lang.String[] { "ProfileId", "ValidatedContext", "OriginalSubject", "MutationStarted", "TargetObservation", "ObservedContext", "ObservedFunctionId", "SharedCompletion", "Outcome", "Reason", "Preflight", "Cancellation", });
+    internal_static_libghidra_FunctionAnnotationSubject_descriptor =
+      getDescriptor().getMessageTypes().get(13);
+    internal_static_libghidra_FunctionAnnotationSubject_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionAnnotationSubject_descriptor,
+        new java.lang.String[] { "Entry", "SymbolId", });
+    internal_static_libghidra_GetFunctionFactsRequest_descriptor =
+      getDescriptor().getMessageTypes().get(14);
+    internal_static_libghidra_GetFunctionFactsRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_GetFunctionFactsRequest_descriptor,
+        new java.lang.String[] { "ExpectedContext", "Target", "ExpectedSymbolId", "ProfileId", "Groups", "RequiredGroups", });
+    internal_static_libghidra_FunctionAnnotationFacts_descriptor =
+      getDescriptor().getMessageTypes().get(15);
+    internal_static_libghidra_FunctionAnnotationFacts_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionAnnotationFacts_descriptor,
+        new java.lang.String[] { "NoReturn", });
+    internal_static_libghidra_FunctionAbiScalars_descriptor =
+      getDescriptor().getMessageTypes().get(16);
+    internal_static_libghidra_FunctionAbiScalars_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionAbiScalars_descriptor,
+        new java.lang.String[] { "RawStackPurge", "NativeIsValid", "PurgeState", "CustomVariableStorage", "VarArgs", "CallingConventionName", "SignatureSource", });
+    internal_static_libghidra_FunctionGroupFacts_descriptor =
+      getDescriptor().getMessageTypes().get(17);
+    internal_static_libghidra_FunctionGroupFacts_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionGroupFacts_descriptor,
+        new java.lang.String[] { "Group", "Coverage", "Annotations", "AbiScalars", });
+    internal_static_libghidra_FunctionFactsReport_descriptor =
+      getDescriptor().getMessageTypes().get(18);
+    internal_static_libghidra_FunctionFactsReport_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_FunctionFactsReport_descriptor,
+        new java.lang.String[] { "ProfileId", "ValidatedContext", "Subject", "EffectiveOwner", "ObservedContext", "Groups", "Reason", });
+    internal_static_libghidra_SetFunctionNoReturnRequest_descriptor =
+      getDescriptor().getMessageTypes().get(19);
+    internal_static_libghidra_SetFunctionNoReturnRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_SetFunctionNoReturnRequest_descriptor,
+        new java.lang.String[] { "ExpectedContext", "Target", "ExpectedSymbolId", "ProfileId", "DesiredNoReturn", "ExpectedNoReturn", });
+    internal_static_libghidra_NoReturnChecks_descriptor =
+      getDescriptor().getMessageTypes().get(20);
+    internal_static_libghidra_NoReturnChecks_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_NoReturnChecks_descriptor,
+        new java.lang.String[] { "IdentityProfile", "DependencyAdmission", "PriorAnnotation", "Postcondition", });
+    internal_static_libghidra_NoReturnMutationReport_descriptor =
+      getDescriptor().getMessageTypes().get(21);
+    internal_static_libghidra_NoReturnMutationReport_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_libghidra_NoReturnMutationReport_descriptor,
+        new java.lang.String[] { "ProfileId", "ValidatedContext", "Subject", "EffectiveOwner", "BeforeNoReturn", "MutationStarted", "Observation", "ObservedContext", "ObservedFunctionId", "ObservedNoReturn", "Postcondition", "Checks", "Completion", "Outcome", "Reason", "Cancellation", "Analysis", });
+    internal_static_libghidra_CreateFunctionRequest_descriptor =
+      getDescriptor().getMessageTypes().get(22);
     internal_static_libghidra_CreateFunctionRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_CreateFunctionRequest_descriptor,
         new java.lang.String[] { "Address", "Name", });
     internal_static_libghidra_CreateFunctionResponse_descriptor =
-      getDescriptor().getMessageTypes().get(8);
+      getDescriptor().getMessageTypes().get(23);
     internal_static_libghidra_CreateFunctionResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_CreateFunctionResponse_descriptor,
         new java.lang.String[] { "Created", "Function", });
     internal_static_libghidra_BasicBlockRecord_descriptor =
-      getDescriptor().getMessageTypes().get(9);
+      getDescriptor().getMessageTypes().get(24);
     internal_static_libghidra_BasicBlockRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_BasicBlockRecord_descriptor,
         new java.lang.String[] { "FunctionEntry", "StartAddress", "EndAddress", "InDegree", "OutDegree", });
     internal_static_libghidra_ListBasicBlocksRequest_descriptor =
-      getDescriptor().getMessageTypes().get(10);
+      getDescriptor().getMessageTypes().get(25);
     internal_static_libghidra_ListBasicBlocksRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListBasicBlocksRequest_descriptor,
         new java.lang.String[] { "Range", "Page", });
     internal_static_libghidra_ListBasicBlocksResponse_descriptor =
-      getDescriptor().getMessageTypes().get(11);
+      getDescriptor().getMessageTypes().get(26);
     internal_static_libghidra_ListBasicBlocksResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListBasicBlocksResponse_descriptor,
         new java.lang.String[] { "Blocks", });
     internal_static_libghidra_CFGEdgeRecord_descriptor =
-      getDescriptor().getMessageTypes().get(12);
+      getDescriptor().getMessageTypes().get(27);
     internal_static_libghidra_CFGEdgeRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_CFGEdgeRecord_descriptor,
         new java.lang.String[] { "FunctionEntry", "SrcBlockStart", "DstBlockStart", "EdgeKind", });
     internal_static_libghidra_ListCFGEdgesRequest_descriptor =
-      getDescriptor().getMessageTypes().get(13);
+      getDescriptor().getMessageTypes().get(28);
     internal_static_libghidra_ListCFGEdgesRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListCFGEdgesRequest_descriptor,
         new java.lang.String[] { "Range", "Page", });
     internal_static_libghidra_ListCFGEdgesResponse_descriptor =
-      getDescriptor().getMessageTypes().get(14);
+      getDescriptor().getMessageTypes().get(29);
     internal_static_libghidra_ListCFGEdgesResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListCFGEdgesResponse_descriptor,
         new java.lang.String[] { "Edges", });
     internal_static_libghidra_FunctionTagRecord_descriptor =
-      getDescriptor().getMessageTypes().get(15);
+      getDescriptor().getMessageTypes().get(30);
     internal_static_libghidra_FunctionTagRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_FunctionTagRecord_descriptor,
         new java.lang.String[] { "Name", "Comment", });
     internal_static_libghidra_ListFunctionTagsRequest_descriptor =
-      getDescriptor().getMessageTypes().get(16);
+      getDescriptor().getMessageTypes().get(31);
     internal_static_libghidra_ListFunctionTagsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListFunctionTagsRequest_descriptor,
         new java.lang.String[] { });
     internal_static_libghidra_ListFunctionTagsResponse_descriptor =
-      getDescriptor().getMessageTypes().get(17);
+      getDescriptor().getMessageTypes().get(32);
     internal_static_libghidra_ListFunctionTagsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListFunctionTagsResponse_descriptor,
         new java.lang.String[] { "Tags", });
     internal_static_libghidra_CreateFunctionTagRequest_descriptor =
-      getDescriptor().getMessageTypes().get(18);
+      getDescriptor().getMessageTypes().get(33);
     internal_static_libghidra_CreateFunctionTagRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_CreateFunctionTagRequest_descriptor,
         new java.lang.String[] { "Name", "Comment", });
     internal_static_libghidra_CreateFunctionTagResponse_descriptor =
-      getDescriptor().getMessageTypes().get(19);
+      getDescriptor().getMessageTypes().get(34);
     internal_static_libghidra_CreateFunctionTagResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_CreateFunctionTagResponse_descriptor,
         new java.lang.String[] { "Created", });
     internal_static_libghidra_DeleteFunctionTagRequest_descriptor =
-      getDescriptor().getMessageTypes().get(20);
+      getDescriptor().getMessageTypes().get(35);
     internal_static_libghidra_DeleteFunctionTagRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_DeleteFunctionTagRequest_descriptor,
         new java.lang.String[] { "Name", });
     internal_static_libghidra_DeleteFunctionTagResponse_descriptor =
-      getDescriptor().getMessageTypes().get(21);
+      getDescriptor().getMessageTypes().get(36);
     internal_static_libghidra_DeleteFunctionTagResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_DeleteFunctionTagResponse_descriptor,
         new java.lang.String[] { "Deleted", });
     internal_static_libghidra_FunctionTagMappingRecord_descriptor =
-      getDescriptor().getMessageTypes().get(22);
+      getDescriptor().getMessageTypes().get(37);
     internal_static_libghidra_FunctionTagMappingRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_FunctionTagMappingRecord_descriptor,
         new java.lang.String[] { "FunctionEntry", "TagName", });
     internal_static_libghidra_ListFunctionTagMappingsRequest_descriptor =
-      getDescriptor().getMessageTypes().get(23);
+      getDescriptor().getMessageTypes().get(38);
     internal_static_libghidra_ListFunctionTagMappingsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListFunctionTagMappingsRequest_descriptor,
         new java.lang.String[] { "FunctionEntry", });
     internal_static_libghidra_ListFunctionTagMappingsResponse_descriptor =
-      getDescriptor().getMessageTypes().get(24);
+      getDescriptor().getMessageTypes().get(39);
     internal_static_libghidra_ListFunctionTagMappingsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListFunctionTagMappingsResponse_descriptor,
         new java.lang.String[] { "Mappings", });
     internal_static_libghidra_TagFunctionRequest_descriptor =
-      getDescriptor().getMessageTypes().get(25);
+      getDescriptor().getMessageTypes().get(40);
     internal_static_libghidra_TagFunctionRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_TagFunctionRequest_descriptor,
         new java.lang.String[] { "FunctionEntry", "TagName", });
     internal_static_libghidra_TagFunctionResponse_descriptor =
-      getDescriptor().getMessageTypes().get(26);
+      getDescriptor().getMessageTypes().get(41);
     internal_static_libghidra_TagFunctionResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_TagFunctionResponse_descriptor,
         new java.lang.String[] { "Updated", });
     internal_static_libghidra_UntagFunctionRequest_descriptor =
-      getDescriptor().getMessageTypes().get(27);
+      getDescriptor().getMessageTypes().get(42);
     internal_static_libghidra_UntagFunctionRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_UntagFunctionRequest_descriptor,
         new java.lang.String[] { "FunctionEntry", "TagName", });
     internal_static_libghidra_UntagFunctionResponse_descriptor =
-      getDescriptor().getMessageTypes().get(28);
+      getDescriptor().getMessageTypes().get(43);
     internal_static_libghidra_UntagFunctionResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_UntagFunctionResponse_descriptor,
         new java.lang.String[] { "Updated", });
     internal_static_libghidra_SwitchCaseRecord_descriptor =
-      getDescriptor().getMessageTypes().get(29);
+      getDescriptor().getMessageTypes().get(44);
     internal_static_libghidra_SwitchCaseRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_SwitchCaseRecord_descriptor,
         new java.lang.String[] { "Value", "TargetAddress", });
     internal_static_libghidra_SwitchTableRecord_descriptor =
-      getDescriptor().getMessageTypes().get(30);
+      getDescriptor().getMessageTypes().get(45);
     internal_static_libghidra_SwitchTableRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_SwitchTableRecord_descriptor,
         new java.lang.String[] { "FunctionEntry", "SwitchAddress", "CaseCount", "Cases", "DefaultAddress", });
     internal_static_libghidra_ListSwitchTablesRequest_descriptor =
-      getDescriptor().getMessageTypes().get(31);
+      getDescriptor().getMessageTypes().get(46);
     internal_static_libghidra_ListSwitchTablesRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListSwitchTablesRequest_descriptor,
         new java.lang.String[] { "Range", "Page", });
     internal_static_libghidra_ListSwitchTablesResponse_descriptor =
-      getDescriptor().getMessageTypes().get(32);
+      getDescriptor().getMessageTypes().get(47);
     internal_static_libghidra_ListSwitchTablesResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListSwitchTablesResponse_descriptor,
         new java.lang.String[] { "SwitchTables", });
     internal_static_libghidra_DominatorRecord_descriptor =
-      getDescriptor().getMessageTypes().get(33);
+      getDescriptor().getMessageTypes().get(48);
     internal_static_libghidra_DominatorRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_DominatorRecord_descriptor,
         new java.lang.String[] { "FunctionEntry", "BlockAddress", "IdomAddress", "Depth", "IsEntry", });
     internal_static_libghidra_ListDominatorsRequest_descriptor =
-      getDescriptor().getMessageTypes().get(34);
+      getDescriptor().getMessageTypes().get(49);
     internal_static_libghidra_ListDominatorsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListDominatorsRequest_descriptor,
         new java.lang.String[] { "Range", "Page", });
     internal_static_libghidra_ListDominatorsResponse_descriptor =
-      getDescriptor().getMessageTypes().get(35);
+      getDescriptor().getMessageTypes().get(50);
     internal_static_libghidra_ListDominatorsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListDominatorsResponse_descriptor,
         new java.lang.String[] { "Dominators", });
     internal_static_libghidra_PostDominatorRecord_descriptor =
-      getDescriptor().getMessageTypes().get(36);
+      getDescriptor().getMessageTypes().get(51);
     internal_static_libghidra_PostDominatorRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_PostDominatorRecord_descriptor,
         new java.lang.String[] { "FunctionEntry", "BlockAddress", "IpdomAddress", "Depth", "IsExit", });
     internal_static_libghidra_ListPostDominatorsRequest_descriptor =
-      getDescriptor().getMessageTypes().get(37);
+      getDescriptor().getMessageTypes().get(52);
     internal_static_libghidra_ListPostDominatorsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListPostDominatorsRequest_descriptor,
         new java.lang.String[] { "Range", "Page", });
     internal_static_libghidra_ListPostDominatorsResponse_descriptor =
-      getDescriptor().getMessageTypes().get(38);
+      getDescriptor().getMessageTypes().get(53);
     internal_static_libghidra_ListPostDominatorsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListPostDominatorsResponse_descriptor,
         new java.lang.String[] { "PostDominators", });
     internal_static_libghidra_LoopRecord_descriptor =
-      getDescriptor().getMessageTypes().get(39);
+      getDescriptor().getMessageTypes().get(54);
     internal_static_libghidra_LoopRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_LoopRecord_descriptor,
         new java.lang.String[] { "FunctionEntry", "HeaderAddress", "BackEdgeSource", "LoopKind", "BlockCount", "Depth", });
     internal_static_libghidra_ListLoopsRequest_descriptor =
-      getDescriptor().getMessageTypes().get(40);
+      getDescriptor().getMessageTypes().get(55);
     internal_static_libghidra_ListLoopsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListLoopsRequest_descriptor,
         new java.lang.String[] { "Range", "Page", });
     internal_static_libghidra_ListLoopsResponse_descriptor =
-      getDescriptor().getMessageTypes().get(41);
+      getDescriptor().getMessageTypes().get(56);
     internal_static_libghidra_ListLoopsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListLoopsResponse_descriptor,
         new java.lang.String[] { "Loops", });
     internal_static_libghidra_StackVariableRecord_descriptor =
-      getDescriptor().getMessageTypes().get(42);
+      getDescriptor().getMessageTypes().get(57);
     internal_static_libghidra_StackVariableRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_StackVariableRecord_descriptor,
         new java.lang.String[] { "VarId", "Name", "DataType", "StackOffset", "Size", "IsParameter", "FirstUseOffset", "SourceType", });
     internal_static_libghidra_FunctionFrameRecord_descriptor =
-      getDescriptor().getMessageTypes().get(43);
+      getDescriptor().getMessageTypes().get(58);
     internal_static_libghidra_FunctionFrameRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_FunctionFrameRecord_descriptor,
         new java.lang.String[] { "FunctionEntry", "FrameSize", "LocalSize", "ParameterSize", "ParameterOffset", "ReturnAddressOffset", "GrowsNegative", "StackPointerRegister", "StackVariables", });
     internal_static_libghidra_ListFunctionFramesRequest_descriptor =
-      getDescriptor().getMessageTypes().get(44);
+      getDescriptor().getMessageTypes().get(59);
     internal_static_libghidra_ListFunctionFramesRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListFunctionFramesRequest_descriptor,
         new java.lang.String[] { "Range", "Page", });
     internal_static_libghidra_ListFunctionFramesResponse_descriptor =
-      getDescriptor().getMessageTypes().get(45);
+      getDescriptor().getMessageTypes().get(60);
     internal_static_libghidra_ListFunctionFramesResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListFunctionFramesResponse_descriptor,

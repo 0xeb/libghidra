@@ -240,126 +240,133 @@ public final class SessionProto {
       "e\030\002 \001(\t\022\024\n\014program_path\030\003 \001(\t\022\021\n\tread_on" +
       "ly\030\005 \001(\010\022\023\n\013language_id\030\006 \001(\t\022\030\n\020compile" +
       "r_spec_id\030\007 \001(\t\022\016\n\006format\030\010 \001(\t\022\024\n\014base_" +
-      "address\030\t \001(\004J\004\010\004\020\005R\007analyze\"\321\001\n\023OpenPro" +
+      "address\030\t \001(\004J\004\010\004\020\005R\007analyze\"\321\003\n\023OpenPro" +
       "gramResponse\022\024\n\014program_name\030\002 \001(\t\022\023\n\013la" +
       "nguage_id\030\003 \001(\t\022\025\n\rcompiler_spec\030\004 \001(\t\022\022" +
       "\n\nimage_base\030\005 \001(\004\022\013\n\003md5\030\006 \001(\t\022\016\n\006sha25" +
       "6\030\007 \001(\t\022\031\n\021executable_format\030\010 \001(\t\022\023\n\013en" +
       "try_point\030\t \001(\004\022\027\n\017has_entry_point\030\n \001(\010" +
-      "\"c\n\022OpenProjectRequest\022\024\n\014project_path\030\001" +
-      " \001(\t\022\024\n\014project_name\030\002 \001(\t\022\016\n\006create\030\003 \001" +
-      "(\010\022\021\n\tread_only\030\004 \001(\010\"R\n\023OpenProjectResp" +
-      "onse\022\024\n\014project_path\030\001 \001(\t\022\024\n\014project_na" +
-      "me\030\002 \001(\t\022\017\n\007created\030\003 \001(\010\"I\n\023CloseProjec" +
-      "tRequest\0222\n\017shutdown_policy\030\001 \001(\0162\031.libg" +
-      "hidra.ShutdownPolicy\"&\n\024CloseProjectResp" +
-      "onse\022\016\n\006closed\030\001 \001(\010\"\230\001\n\013ProjectFile\022\014\n\004" +
-      "path\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\023\n\013folder_path\030" +
-      "\003 \001(\t\022\024\n\014content_type\030\004 \001(\t\022\033\n\023domain_ob" +
-      "ject_class\030\005 \001(\t\022\021\n\tis_folder\030\006 \001(\010\022\022\n\ni" +
-      "s_program\030\007 \001(\010\"I\n\027ListProjectFilesReque" +
-      "st\022\027\n\017include_folders\030\001 \001(\010\022\025\n\rprograms_" +
-      "only\030\002 \001(\010\"A\n\030ListProjectFilesResponse\022%" +
-      "\n\005files\030\001 \003(\0132\026.libghidra.ProjectFile\"(\n" +
-      "\tLoaderArg\022\014\n\004name\030\001 \001(\t\022\r\n\005value\030\002 \001(\t\"" +
-      "\237\002\n\024ImportProgramRequest\022\023\n\013source_path\030" +
-      "\001 \001(\t\022\033\n\023project_folder_path\030\002 \001(\t\022\024\n\014pr" +
-      "ogram_name\030\003 \001(\t\022\021\n\toverwrite\030\004 \001(\010\022\017\n\007a" +
-      "nalyze\030\005 \001(\010\022\023\n\013language_id\030\006 \001(\t\022\030\n\020com" +
-      "piler_spec_id\030\007 \001(\t\022\024\n\014loader_class\030\010 \001(" +
-      "\t\022)\n\013loader_args\030\t \003(\0132\024.libghidra.Loade" +
-      "rArg\022\025\n\ranalyzers_off\030\n \003(\t\022\024\n\014analyzers" +
-      "_on\030\013 \003(\t\"I\n\024AnalyzerPatternMatch\022\017\n\007pat" +
-      "tern\030\001 \001(\t\022\017\n\007enabled\030\002 \001(\010\022\017\n\007options\030\003" +
-      " \003(\t\"\207\001\n\025ImportProgramResponse\022\025\n\rprogra" +
-      "m_paths\030\001 \003(\t\022\034\n\024primary_program_path\030\002 " +
-      "\001(\t\0229\n\020analyzer_matches\030\003 \003(\0132\037.libghidr" +
-      "a.AnalyzerPatternMatch\"I\n\023CloseProgramRe" +
-      "quest\0222\n\017shutdown_policy\030\002 \001(\0162\031.libghid" +
-      "ra.ShutdownPolicy\"&\n\024CloseProgramRespons" +
-      "e\022\016\n\006closed\030\001 \001(\010\"\024\n\022SaveProgramRequest\"" +
-      "$\n\023SaveProgramResponse\022\r\n\005saved\030\001 \001(\010\"\027\n" +
-      "\025DiscardProgramRequest\"+\n\026DiscardProgram" +
-      "Response\022\021\n\tdiscarded\030\001 \001(\010\"\024\n\022GetRevisi" +
-      "onRequest\"\244\001\n\023GetRevisionResponse\022\022\n\npro" +
-      "gram_id\030\001 \001(\004\022\033\n\023modification_number\030\002 \001" +
-      "(\004\022\024\n\014program_path\030\003 \001(\t\022\017\n\007file_id\030\004 \001(" +
-      "\t\022\024\n\014file_version\030\005 \001(\005\022\037\n\027file_last_mod" +
-      "ified_time\030\006 \001(\003\"E\n\017ShutdownRequest\0222\n\017s" +
-      "hutdown_policy\030\001 \001(\0162\031.libghidra.Shutdow" +
-      "nPolicy\"$\n\020ShutdownResponse\022\020\n\010accepted\030" +
-      "\001 \001(\010\"\352\001\n\023PerfBenchmarkRecord\022\020\n\010bench_i" +
-      "d\030\001 \001(\t\022\024\n\014query_family\030\002 \001(\t\022\027\n\017dataset" +
-      "_profile\030\003 \001(\t\022\023\n\013cold_ms_p50\030\004 \001(\001\022\023\n\013c" +
-      "old_ms_p95\030\005 \001(\001\022\023\n\013warm_ms_p50\030\006 \001(\001\022\023\n" +
-      "\013warm_ms_p95\030\007 \001(\001\022\026\n\016throughput_qps\030\010 \001" +
-      "(\001\022\026\n\016regression_pct\030\t \001(\001\022\016\n\006status\030\n \001" +
-      "(\t\"I\n\027AddPerfBenchmarkRequest\022.\n\006record\030" +
-      "\001 \001(\0132\036.libghidra.PerfBenchmarkRecord\")\n" +
-      "\030AddPerfBenchmarkResponse\022\r\n\005added\030\001 \001(\010" +
-      "\"\033\n\031ListPerfBenchmarksRequest\"M\n\032ListPer" +
-      "fBenchmarksResponse\022/\n\007records\030\001 \003(\0132\036.l" +
-      "ibghidra.PerfBenchmarkRecord\"\034\n\032ClearPer" +
-      "fBenchmarksRequest\"E\n\033ClearPerfBenchmark" +
-      "sResponse\022\017\n\007cleared\030\001 \001(\010\022\025\n\rremoved_co" +
-      "unt\030\002 \001(\r\".\n\032DeletePerfBenchmarkRequest\022" +
-      "\020\n\010bench_id\030\001 \001(\t\".\n\033DeletePerfBenchmark" +
-      "Response\022\017\n\007deleted\030\001 \001(\010\"\250\001\n\023ProgramOpt" +
-      "ionRecord\022\020\n\010category\030\001 \001(\t\022\014\n\004name\030\002 \001(" +
-      "\t\022\r\n\005value\030\003 \001(\t\022\014\n\004type\030\004 \001(\t\022\023\n\013descri" +
-      "ption\030\005 \001(\t\022\025\n\rdefault_value\030\006 \001(\t\022\020\n\010se" +
-      "ttable\030\007 \001(\010\022\026\n\016allowed_values\030\010 \003(\t\"B\n\031" +
-      "ListProgramOptionsRequest\022\020\n\010category\030\001 " +
-      "\001(\t\022\023\n\013name_filter\030\002 \001(\t\"M\n\032ListProgramO" +
-      "ptionsResponse\022/\n\007options\030\001 \003(\0132\036.libghi" +
-      "dra.ProgramOptionRecord\"H\n\027SetProgramOpt" +
-      "ionRequest\022\020\n\010category\030\001 \001(\t\022\014\n\004name\030\002 \001" +
-      "(\t\022\r\n\005value\030\003 \001(\t\"C\n\030SetProgramOptionRes" +
-      "ponse\022\017\n\007applied\030\001 \001(\010\022\026\n\016previous_value" +
-      "\030\002 \001(\t\"_\n\021TransactionRecord\022\020\n\010position\030" +
-      "\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\014\n\004kind\030\003 \001(\t\022\034\n\024ope" +
-      "n_subtransactions\030\004 \003(\t\"\031\n\027ListTransacti" +
-      "onsRequest\"N\n\030ListTransactionsResponse\0222" +
-      "\n\014transactions\030\001 \003(\0132\034.libghidra.Transac" +
-      "tionRecord2\340\013\n\016SessionService\022L\n\013OpenPro" +
-      "ject\022\035.libghidra.OpenProjectRequest\032\036.li" +
-      "bghidra.OpenProjectResponse\022O\n\014CloseProj" +
-      "ect\022\036.libghidra.CloseProjectRequest\032\037.li" +
-      "bghidra.CloseProjectResponse\022[\n\020ListProj" +
-      "ectFiles\022\".libghidra.ListProjectFilesReq" +
-      "uest\032#.libghidra.ListProjectFilesRespons" +
-      "e\022R\n\rImportProgram\022\037.libghidra.ImportPro" +
-      "gramRequest\032 .libghidra.ImportProgramRes" +
-      "ponse\022L\n\013OpenProgram\022\035.libghidra.OpenPro" +
-      "gramRequest\032\036.libghidra.OpenProgramRespo" +
-      "nse\022O\n\014CloseProgram\022\036.libghidra.ClosePro" +
-      "gramRequest\032\037.libghidra.CloseProgramResp" +
-      "onse\022L\n\013SaveProgram\022\035.libghidra.SaveProg" +
-      "ramRequest\032\036.libghidra.SaveProgramRespon" +
-      "se\022U\n\016DiscardProgram\022 .libghidra.Discard" +
-      "ProgramRequest\032!.libghidra.DiscardProgra" +
-      "mResponse\022L\n\013GetRevision\022\035.libghidra.Get" +
-      "RevisionRequest\032\036.libghidra.GetRevisionR" +
-      "esponse\022C\n\010Shutdown\022\032.libghidra.Shutdown" +
-      "Request\032\033.libghidra.ShutdownResponse\022[\n\020" +
-      "AddPerfBenchmark\022\".libghidra.AddPerfBenc" +
-      "hmarkRequest\032#.libghidra.AddPerfBenchmar" +
-      "kResponse\022a\n\022ListPerfBenchmarks\022$.libghi" +
-      "dra.ListPerfBenchmarksRequest\032%.libghidr" +
-      "a.ListPerfBenchmarksResponse\022d\n\023ClearPer" +
-      "fBenchmarks\022%.libghidra.ClearPerfBenchma" +
-      "rksRequest\032&.libghidra.ClearPerfBenchmar" +
-      "ksResponse\022d\n\023DeletePerfBenchmark\022%.libg" +
-      "hidra.DeletePerfBenchmarkRequest\032&.libgh" +
-      "idra.DeletePerfBenchmarkResponse\022a\n\022List" +
-      "ProgramOptions\022$.libghidra.ListProgramOp" +
-      "tionsRequest\032%.libghidra.ListProgramOpti" +
-      "onsResponse\022[\n\020SetProgramOption\022\".libghi" +
-      "dra.SetProgramOptionRequest\032#.libghidra." +
-      "SetProgramOptionResponse\022[\n\020ListTransact" +
-      "ions\022\".libghidra.ListTransactionsRequest" +
-      "\032#.libghidra.ListTransactionsResponseB\033\n" +
-      "\tlibghidraB\014SessionProtoP\001b\006proto3"
+      "\022@\n\025default_address_space\030\013 \001(\0132!.libghi" +
+      "dra.AddressSpaceDescriptor\022\037\n\022pointer_si" +
+      "ze_bytes\030\014 \001(\rH\000\210\001\001\022\037\n\022language_size_bit" +
+      "s\030\r \001(\rH\001\210\001\001\022\026\n\tprocessor\030\016 \001(\tH\002\210\001\001\022\027\n\n" +
+      "endianness\030\017 \001(\tH\003\210\001\001B\025\n\023_pointer_size_b" +
+      "ytesB\025\n\023_language_size_bitsB\014\n\n_processo" +
+      "rB\r\n\013_endianness\"c\n\022OpenProjectRequest\022\024" +
+      "\n\014project_path\030\001 \001(\t\022\024\n\014project_name\030\002 \001" +
+      "(\t\022\016\n\006create\030\003 \001(\010\022\021\n\tread_only\030\004 \001(\010\"R\n" +
+      "\023OpenProjectResponse\022\024\n\014project_path\030\001 \001" +
+      "(\t\022\024\n\014project_name\030\002 \001(\t\022\017\n\007created\030\003 \001(" +
+      "\010\"I\n\023CloseProjectRequest\0222\n\017shutdown_pol" +
+      "icy\030\001 \001(\0162\031.libghidra.ShutdownPolicy\"&\n\024" +
+      "CloseProjectResponse\022\016\n\006closed\030\001 \001(\010\"\230\001\n" +
+      "\013ProjectFile\022\014\n\004path\030\001 \001(\t\022\014\n\004name\030\002 \001(\t" +
+      "\022\023\n\013folder_path\030\003 \001(\t\022\024\n\014content_type\030\004 " +
+      "\001(\t\022\033\n\023domain_object_class\030\005 \001(\t\022\021\n\tis_f" +
+      "older\030\006 \001(\010\022\022\n\nis_program\030\007 \001(\010\"I\n\027ListP" +
+      "rojectFilesRequest\022\027\n\017include_folders\030\001 " +
+      "\001(\010\022\025\n\rprograms_only\030\002 \001(\010\"A\n\030ListProjec" +
+      "tFilesResponse\022%\n\005files\030\001 \003(\0132\026.libghidr" +
+      "a.ProjectFile\"(\n\tLoaderArg\022\014\n\004name\030\001 \001(\t" +
+      "\022\r\n\005value\030\002 \001(\t\"\237\002\n\024ImportProgramRequest" +
+      "\022\023\n\013source_path\030\001 \001(\t\022\033\n\023project_folder_" +
+      "path\030\002 \001(\t\022\024\n\014program_name\030\003 \001(\t\022\021\n\tover" +
+      "write\030\004 \001(\010\022\017\n\007analyze\030\005 \001(\010\022\023\n\013language" +
+      "_id\030\006 \001(\t\022\030\n\020compiler_spec_id\030\007 \001(\t\022\024\n\014l" +
+      "oader_class\030\010 \001(\t\022)\n\013loader_args\030\t \003(\0132\024" +
+      ".libghidra.LoaderArg\022\025\n\ranalyzers_off\030\n " +
+      "\003(\t\022\024\n\014analyzers_on\030\013 \003(\t\"I\n\024AnalyzerPat" +
+      "ternMatch\022\017\n\007pattern\030\001 \001(\t\022\017\n\007enabled\030\002 " +
+      "\001(\010\022\017\n\007options\030\003 \003(\t\"\207\001\n\025ImportProgramRe" +
+      "sponse\022\025\n\rprogram_paths\030\001 \003(\t\022\034\n\024primary" +
+      "_program_path\030\002 \001(\t\0229\n\020analyzer_matches\030" +
+      "\003 \003(\0132\037.libghidra.AnalyzerPatternMatch\"I" +
+      "\n\023CloseProgramRequest\0222\n\017shutdown_policy" +
+      "\030\002 \001(\0162\031.libghidra.ShutdownPolicy\"&\n\024Clo" +
+      "seProgramResponse\022\016\n\006closed\030\001 \001(\010\"\024\n\022Sav" +
+      "eProgramRequest\"$\n\023SaveProgramResponse\022\r" +
+      "\n\005saved\030\001 \001(\010\"\027\n\025DiscardProgramRequest\"+" +
+      "\n\026DiscardProgramResponse\022\021\n\tdiscarded\030\001 " +
+      "\001(\010\"\024\n\022GetRevisionRequest\"\270\001\n\023GetRevisio" +
+      "nResponse\022\022\n\nprogram_id\030\001 \001(\004\022\033\n\023modific" +
+      "ation_number\030\002 \001(\004\022\024\n\014program_path\030\003 \001(\t" +
+      "\022\017\n\007file_id\030\004 \001(\t\022\024\n\014file_version\030\005 \001(\005\022" +
+      "\037\n\027file_last_modified_time\030\006 \001(\003\022\022\n\nbind" +
+      "ing_id\030\007 \001(\t\"E\n\017ShutdownRequest\0222\n\017shutd" +
+      "own_policy\030\001 \001(\0162\031.libghidra.ShutdownPol" +
+      "icy\"$\n\020ShutdownResponse\022\020\n\010accepted\030\001 \001(" +
+      "\010\"\352\001\n\023PerfBenchmarkRecord\022\020\n\010bench_id\030\001 " +
+      "\001(\t\022\024\n\014query_family\030\002 \001(\t\022\027\n\017dataset_pro" +
+      "file\030\003 \001(\t\022\023\n\013cold_ms_p50\030\004 \001(\001\022\023\n\013cold_" +
+      "ms_p95\030\005 \001(\001\022\023\n\013warm_ms_p50\030\006 \001(\001\022\023\n\013war" +
+      "m_ms_p95\030\007 \001(\001\022\026\n\016throughput_qps\030\010 \001(\001\022\026" +
+      "\n\016regression_pct\030\t \001(\001\022\016\n\006status\030\n \001(\t\"I" +
+      "\n\027AddPerfBenchmarkRequest\022.\n\006record\030\001 \001(" +
+      "\0132\036.libghidra.PerfBenchmarkRecord\")\n\030Add" +
+      "PerfBenchmarkResponse\022\r\n\005added\030\001 \001(\010\"\033\n\031" +
+      "ListPerfBenchmarksRequest\"M\n\032ListPerfBen" +
+      "chmarksResponse\022/\n\007records\030\001 \003(\0132\036.libgh" +
+      "idra.PerfBenchmarkRecord\"\034\n\032ClearPerfBen" +
+      "chmarksRequest\"E\n\033ClearPerfBenchmarksRes" +
+      "ponse\022\017\n\007cleared\030\001 \001(\010\022\025\n\rremoved_count\030" +
+      "\002 \001(\r\".\n\032DeletePerfBenchmarkRequest\022\020\n\010b" +
+      "ench_id\030\001 \001(\t\".\n\033DeletePerfBenchmarkResp" +
+      "onse\022\017\n\007deleted\030\001 \001(\010\"\250\001\n\023ProgramOptionR" +
+      "ecord\022\020\n\010category\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\r\n" +
+      "\005value\030\003 \001(\t\022\014\n\004type\030\004 \001(\t\022\023\n\013descriptio" +
+      "n\030\005 \001(\t\022\025\n\rdefault_value\030\006 \001(\t\022\020\n\010settab" +
+      "le\030\007 \001(\010\022\026\n\016allowed_values\030\010 \003(\t\"B\n\031List" +
+      "ProgramOptionsRequest\022\020\n\010category\030\001 \001(\t\022" +
+      "\023\n\013name_filter\030\002 \001(\t\"M\n\032ListProgramOptio" +
+      "nsResponse\022/\n\007options\030\001 \003(\0132\036.libghidra." +
+      "ProgramOptionRecord\"H\n\027SetProgramOptionR" +
+      "equest\022\020\n\010category\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\r" +
+      "\n\005value\030\003 \001(\t\"C\n\030SetProgramOptionRespons" +
+      "e\022\017\n\007applied\030\001 \001(\010\022\026\n\016previous_value\030\002 \001" +
+      "(\t\"_\n\021TransactionRecord\022\020\n\010position\030\001 \001(" +
+      "\r\022\014\n\004name\030\002 \001(\t\022\014\n\004kind\030\003 \001(\t\022\034\n\024open_su" +
+      "btransactions\030\004 \003(\t\"\031\n\027ListTransactionsR" +
+      "equest\"N\n\030ListTransactionsResponse\0222\n\014tr" +
+      "ansactions\030\001 \003(\0132\034.libghidra.Transaction" +
+      "Record2\340\013\n\016SessionService\022L\n\013OpenProject" +
+      "\022\035.libghidra.OpenProjectRequest\032\036.libghi" +
+      "dra.OpenProjectResponse\022O\n\014CloseProject\022" +
+      "\036.libghidra.CloseProjectRequest\032\037.libghi" +
+      "dra.CloseProjectResponse\022[\n\020ListProjectF" +
+      "iles\022\".libghidra.ListProjectFilesRequest" +
+      "\032#.libghidra.ListProjectFilesResponse\022R\n" +
+      "\rImportProgram\022\037.libghidra.ImportProgram" +
+      "Request\032 .libghidra.ImportProgramRespons" +
+      "e\022L\n\013OpenProgram\022\035.libghidra.OpenProgram" +
+      "Request\032\036.libghidra.OpenProgramResponse\022" +
+      "O\n\014CloseProgram\022\036.libghidra.CloseProgram" +
+      "Request\032\037.libghidra.CloseProgramResponse" +
+      "\022L\n\013SaveProgram\022\035.libghidra.SaveProgramR" +
+      "equest\032\036.libghidra.SaveProgramResponse\022U" +
+      "\n\016DiscardProgram\022 .libghidra.DiscardProg" +
+      "ramRequest\032!.libghidra.DiscardProgramRes" +
+      "ponse\022L\n\013GetRevision\022\035.libghidra.GetRevi" +
+      "sionRequest\032\036.libghidra.GetRevisionRespo" +
+      "nse\022C\n\010Shutdown\022\032.libghidra.ShutdownRequ" +
+      "est\032\033.libghidra.ShutdownResponse\022[\n\020AddP" +
+      "erfBenchmark\022\".libghidra.AddPerfBenchmar" +
+      "kRequest\032#.libghidra.AddPerfBenchmarkRes" +
+      "ponse\022a\n\022ListPerfBenchmarks\022$.libghidra." +
+      "ListPerfBenchmarksRequest\032%.libghidra.Li" +
+      "stPerfBenchmarksResponse\022d\n\023ClearPerfBen" +
+      "chmarks\022%.libghidra.ClearPerfBenchmarksR" +
+      "equest\032&.libghidra.ClearPerfBenchmarksRe" +
+      "sponse\022d\n\023DeletePerfBenchmark\022%.libghidr" +
+      "a.DeletePerfBenchmarkRequest\032&.libghidra" +
+      ".DeletePerfBenchmarkResponse\022a\n\022ListProg" +
+      "ramOptions\022$.libghidra.ListProgramOption" +
+      "sRequest\032%.libghidra.ListProgramOptionsR" +
+      "esponse\022[\n\020SetProgramOption\022\".libghidra." +
+      "SetProgramOptionRequest\032#.libghidra.SetP" +
+      "rogramOptionResponse\022[\n\020ListTransactions" +
+      "\022\".libghidra.ListTransactionsRequest\032#.l" +
+      "ibghidra.ListTransactionsResponseB\033\n\tlib" +
+      "ghidraB\014SessionProtoP\001b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -377,7 +384,7 @@ public final class SessionProto {
     internal_static_libghidra_OpenProgramResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_OpenProgramResponse_descriptor,
-        new java.lang.String[] { "ProgramName", "LanguageId", "CompilerSpec", "ImageBase", "Md5", "Sha256", "ExecutableFormat", "EntryPoint", "HasEntryPoint", });
+        new java.lang.String[] { "ProgramName", "LanguageId", "CompilerSpec", "ImageBase", "Md5", "Sha256", "ExecutableFormat", "EntryPoint", "HasEntryPoint", "DefaultAddressSpace", "PointerSizeBytes", "LanguageSizeBits", "Processor", "Endianness", });
     internal_static_libghidra_OpenProjectRequest_descriptor =
       getDescriptor().getMessageTypes().get(2);
     internal_static_libghidra_OpenProjectRequest_fieldAccessorTable = new
@@ -491,7 +498,7 @@ public final class SessionProto {
     internal_static_libghidra_GetRevisionResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_GetRevisionResponse_descriptor,
-        new java.lang.String[] { "ProgramId", "ModificationNumber", "ProgramPath", "FileId", "FileVersion", "FileLastModifiedTime", });
+        new java.lang.String[] { "ProgramId", "ModificationNumber", "ProgramPath", "FileId", "FileVersion", "FileLastModifiedTime", "BindingId", });
     internal_static_libghidra_ShutdownRequest_descriptor =
       getDescriptor().getMessageTypes().get(21);
     internal_static_libghidra_ShutdownRequest_fieldAccessorTable = new

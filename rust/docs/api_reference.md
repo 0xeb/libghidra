@@ -337,7 +337,7 @@ if let Some(f) = &resp.function {
 }
 ```
 
-**Returns:** `FunctionRecord { entry_address, name, start_address, end_address, size, namespace_name, prototype, is_thunk, parameter_count }`.
+**Returns:** `FunctionRecord { entry_address, name, start_address, end_address, size, namespace_name, prototype, is_thunk, parameter_count, no_return, signature_source, entry_address_space_name }`. The last three fields are optional; an absent entry space is unqualified and never implies a default space. The space qualifies only the native entry offset, not body ranges or operation eligibility.
 
 ### `fn list_functions(&self, range_start: u64, range_end: u64, limit: i32, offset: i32) -> Result<ListFunctionsResponse>`
 

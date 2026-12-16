@@ -9,6 +9,9 @@
 # Examples demonstrating the libghidra C++ SDK.
 
 # -- HTTP backend example --
+add_executable(api_java_execution java_execution.cpp)
+target_link_libraries(api_java_execution PRIVATE libghidra::client)
+
 add_executable(api_quickstart quickstart.cpp)
 target_link_libraries(api_quickstart PRIVATE libghidra::client)
 if(MSVC)
@@ -115,4 +118,10 @@ if(TARGET libghidra_local)
     add_local_example(structural_analysis)
     add_local_example(decompile_tokens)
     add_local_example(session_lifecycle)
+endif()
+
+add_executable(api_gui_project gui_project.cpp)
+target_link_libraries(api_gui_project PRIVATE libghidra::client)
+if(MINGW)
+    target_link_options(api_gui_project PRIVATE -municode)
 endif()

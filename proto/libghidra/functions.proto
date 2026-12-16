@@ -25,6 +25,17 @@ message FunctionRecord {
   string prototype = 7;
   bool is_thunk = 8;
   uint32 parameter_count = 9;
+  // Effective native annotation (including thunk inheritance), not path proof.
+  // Absent when unsupported/unknown; present false must remain distinct.
+  optional bool no_return = 10;
+  // Native SourceType name, independent of the function symbol's name source.
+  optional string signature_source = 11;
+  // Actual native space of the same captured entry_address. Absence means
+  // unavailable; never infer a default/physical space from an absent value.
+  // This qualifies only the native entry offset, not body/start/end addresses,
+  // default-space membership, mappedness, operation eligibility or the original
+  // segment:offset spelling. Native names are exact strict UTF-8, <=256 bytes.
+  optional string entry_address_space_name = 12;
 }
 
 // Field 1 reserved for future common request context.
@@ -41,6 +52,8 @@ message GetFunctionResponse {
 }
 
 // Field 1 reserved for future common request context.
+// Entries in the default memory address space only, unsigned entry order.
+// Range endpoints are inclusive; offset skips matches and is not a rank seek.
 message ListFunctionsRequest {
   AddressRange range = 2;
   Pagination page = 3;
@@ -50,8 +63,10 @@ message ListFunctionsResponse {
   repeated FunctionRecord functions = 1;
 }
 
-// Field 1 reserved for future common request context.
+// With expected_context, mismatch fails with access_conflict before changing the name.
+// Unsupported backends must reject the guard, never perform an unconditional rename.
 message RenameFunctionRequest {
+  ExpectedProgramContext expected_context = 1;
   uint64 address = 2;
   string new_name = 3;
 }
@@ -59,6 +74,268 @@ message RenameFunctionRequest {
 message RenameFunctionResponse {
   bool renamed = 1;
   string name = 2;
+  // Guarded calls only. Captured after the write under writer/binding exclusion;
+  // returned only after independent transaction completion. Not latest state.
+  FunctionMutationReceipt receipt = 3;
+}
+
+message FunctionMutationReceipt {
+  ExpectedProgramContext effect_context = 1;
+  uint64 subject_symbol_id = 2;
+  uint64 entry_address = 3;
+  string address_space_name = 4;
+}
+
+// One exact definition under a required original source fence. No implicit cascade.
+message QualifiedFunctionEntry {
+  // Exact native name, at most 256 UTF-8 bytes. No alias/default inference.
+  string address_space_name = 1;
+  optional uint64 entry_address = 2;
+}
+
+message DeleteFunctionDefinitionRequest {
+  // Required full E; binding ID at most 1,024 UTF-8 bytes. Whole request <=8 KiB.
+  ExpectedProgramContext expected_context = 1;
+  QualifiedFunctionEntry target = 2;
+  optional uint64 expected_symbol_id = 3;
+  string preflight_profile_id = 4;
+}
+
+message FunctionDeletionSubject {
+  QualifiedFunctionEntry entry = 1;
+  optional uint64 symbol_id = 2;
+}
+
+enum FunctionDeletionObservation {
+  FUNCTION_DELETION_OBSERVATION_UNOBSERVED = 0;
+  FUNCTION_DELETION_OBSERVATION_PRESENT = 1;
+  FUNCTION_DELETION_OBSERVATION_ABSENT = 2;
+}
+
+enum FunctionDeletionCompletion {
+  FUNCTION_DELETION_COMPLETION_UNKNOWN = 0;
+  FUNCTION_DELETION_COMPLETION_NOT_STARTED = 1;
+  FUNCTION_DELETION_COMPLETION_FINALIZED = 2;
+  FUNCTION_DELETION_COMPLETION_PENDING = 3;
+  FUNCTION_DELETION_COMPLETION_ROLLED_BACK = 4;
+}
+
+enum FunctionDeletionOutcome {
+  FUNCTION_DELETION_OUTCOME_UNKNOWN = 0;
+  FUNCTION_DELETION_OUTCOME_REJECTED_BEFORE_MUTATION = 1;
+  FUNCTION_DELETION_OUTCOME_CANCELLED_BEFORE_MUTATION = 2;
+  FUNCTION_DELETION_OUTCOME_REMOVED = 3;
+  FUNCTION_DELETION_OUTCOME_UNCONFIRMED = 4;
+  FUNCTION_DELETION_OUTCOME_ROLLED_BACK = 5;
+  FUNCTION_DELETION_OUTCOME_PARTIAL_OR_UNKNOWN = 6;
+}
+
+enum FunctionDeletionReason {
+  FUNCTION_DELETION_REASON_UNKNOWN = 0;
+  FUNCTION_DELETION_REASON_PROFILE_UNSUPPORTED = 1;
+  FUNCTION_DELETION_REASON_DEPENDENCY_PRESENT = 2;
+  FUNCTION_DELETION_REASON_PREFLIGHT_LIMIT = 3;
+  FUNCTION_DELETION_REASON_CONTEXT_MISMATCH = 4;
+  FUNCTION_DELETION_REASON_EXPECTED_ID_MISMATCH = 5;
+  FUNCTION_DELETION_REASON_NATIVE_FAILURE = 6;
+  FUNCTION_DELETION_REASON_BUSY = 7;
+  FUNCTION_DELETION_REASON_INVALID_REQUEST = 8;
+  FUNCTION_DELETION_REASON_CANCELLED = 9;
+  FUNCTION_DELETION_REASON_MISSING_TARGET = 10;
+}
+
+enum FunctionDeletionCancellation {
+  FUNCTION_DELETION_CANCELLATION_UNOBSERVED = 0;
+  FUNCTION_DELETION_CANCELLATION_HONORED_BEFORE_MUTATION = 1;
+  FUNCTION_DELETION_CANCELLATION_DEFERRED = 2;
+}
+
+message FunctionDeletionPreflight {
+  optional uint32 children_examined = 1;
+  // Bounded lower bound from per-address counts, saturated at 65 on rejection.
+  // This is not a total fanout or a count of enumerated reference records.
+  optional uint32 references_counted = 2;
+  optional uint32 body_records_examined = 3;
+  optional uint32 tag_mappings_examined = 4;
+  optional uint32 address_symbols_examined = 5;
+  optional bool incoming_thunk_present = 6;
+}
+
+// Historical observations only. Errors carry this same type in error_details;
+// favorable error details are never a successful receipt. Missing facts stay absent.
+message FunctionDeletionReport {
+  optional string profile_id = 1;
+  ExpectedProgramContext validated_context = 2;
+  FunctionDeletionSubject original_subject = 3;
+  optional bool mutation_started = 4;
+  FunctionDeletionObservation target_observation = 5;
+  ExpectedProgramContext observed_context = 6;
+  optional uint64 observed_function_id = 7;
+  FunctionDeletionCompletion shared_completion = 8;
+  FunctionDeletionOutcome outcome = 9;
+  FunctionDeletionReason reason = 10;
+  FunctionDeletionPreflight preflight = 11;
+  optional FunctionDeletionCancellation cancellation = 12;
+}
+
+// Scalar-only qualified observations. No frame/storage acquisition or implicit thunk owner.
+enum FunctionFactsGroup {
+  FUNCTION_FACTS_GROUP_UNKNOWN = 0;
+  FUNCTION_FACTS_GROUP_ANNOTATIONS = 1;
+  FUNCTION_FACTS_GROUP_ABI_SCALARS = 2;
+  FUNCTION_FACTS_GROUP_FRAME_EXTENTS = 3;
+  FUNCTION_FACTS_GROUP_SIGNATURE_STORAGE = 4;
+}
+
+enum FunctionFactsCoverage {
+  FUNCTION_FACTS_COVERAGE_UNKNOWN = 0;
+  FUNCTION_FACTS_COVERAGE_NOT_REQUESTED = 1;
+  FUNCTION_FACTS_COVERAGE_COMPLETE = 2;
+  FUNCTION_FACTS_COVERAGE_UNAVAILABLE_PROFILE = 3;
+}
+
+enum FunctionPurgeState {
+  FUNCTION_PURGE_STATE_UNKNOWN = 0;
+  FUNCTION_PURGE_STATE_KNOWN = 1;
+  FUNCTION_PURGE_STATE_INVALID = 2;
+}
+
+enum NoReturnObservation {
+  NO_RETURN_OBSERVATION_UNOBSERVED = 0;
+  NO_RETURN_OBSERVATION_PRESENT = 1;
+  NO_RETURN_OBSERVATION_ABSENT = 2;
+}
+
+enum NoReturnPostcondition {
+  NO_RETURN_POSTCONDITION_UNOBSERVED = 0;
+  NO_RETURN_POSTCONDITION_SATISFIED = 1;
+  NO_RETURN_POSTCONDITION_MISMATCHED = 2;
+}
+
+enum NoReturnCompletion {
+  NO_RETURN_COMPLETION_UNKNOWN = 0;
+  NO_RETURN_COMPLETION_NOT_ENTERED = 1;
+  NO_RETURN_COMPLETION_PENDING_SHARED = 2;
+  NO_RETURN_COMPLETION_FINALIZED_SHARED = 3;
+}
+
+enum NoReturnOutcome {
+  NO_RETURN_OUTCOME_UNKNOWN = 0;
+  NO_RETURN_OUTCOME_UNCHANGED_OBSERVED = 1;
+  NO_RETURN_OUTCOME_CHANGED_FINALIZED = 2;
+  NO_RETURN_OUTCOME_REJECTED_BEFORE_MUTATION = 3;
+  NO_RETURN_OUTCOME_CANCELLED_BEFORE_DECISION = 4;
+  NO_RETURN_OUTCOME_UNCONFIRMED = 5;
+  NO_RETURN_OUTCOME_PARTIAL_OR_UNKNOWN = 6;
+}
+
+enum FunctionAnnotationReason {
+  FUNCTION_ANNOTATION_REASON_UNKNOWN = 0;
+  FUNCTION_ANNOTATION_REASON_INVALID_REQUEST = 1;
+  FUNCTION_ANNOTATION_REASON_PROFILE_UNSUPPORTED = 2;
+  FUNCTION_ANNOTATION_REASON_UNMAPPED_TARGET = 3;
+  FUNCTION_ANNOTATION_REASON_MISSING_EXACT_TARGET = 4;
+  FUNCTION_ANNOTATION_REASON_CONTEXT_MISMATCH = 5;
+  FUNCTION_ANNOTATION_REASON_ID_MISMATCH = 6;
+  FUNCTION_ANNOTATION_REASON_EXPECTED_VALUE_MISMATCH = 7;
+  FUNCTION_ANNOTATION_REASON_OUTGOING_THUNK = 8;
+  FUNCTION_ANNOTATION_REASON_INCOMING_DEPENDENCY = 9;
+  FUNCTION_ANNOTATION_REASON_COVERAGE_UNAVAILABLE = 10;
+  FUNCTION_ANNOTATION_REASON_LIMIT_EXCEEDED = 11;
+  FUNCTION_ANNOTATION_REASON_BUSY = 12;
+  FUNCTION_ANNOTATION_REASON_INCONSISTENT_STATE = 13;
+  FUNCTION_ANNOTATION_REASON_CANCELLED = 14;
+  FUNCTION_ANNOTATION_REASON_NATIVE_FAILURE = 15;
+  FUNCTION_ANNOTATION_REASON_POSTCONDITION_FAILED = 16;
+  FUNCTION_ANNOTATION_REASON_COMPLETION_UNCONFIRMED = 17;
+}
+
+enum NoReturnCancellation {
+  NO_RETURN_CANCELLATION_UNKNOWN = 0;
+  NO_RETURN_CANCELLATION_NOT_OBSERVED_AT_DECISION = 1;
+  NO_RETURN_CANCELLATION_HONORED_BEFORE_DECISION = 2;
+  NO_RETURN_CANCELLATION_DEFERRED_AFTER_DECISION = 3;
+}
+
+enum FunctionAnnotationAnalysis {
+  FUNCTION_ANNOTATION_ANALYSIS_UNKNOWN = 0;
+  FUNCTION_ANNOTATION_ANALYSIS_NOT_AWAITED = 1;
+}
+
+message FunctionAnnotationSubject {
+  QualifiedFunctionEntry entry = 1;
+  optional uint64 symbol_id = 2;
+}
+message GetFunctionFactsRequest {
+  ExpectedProgramContext expected_context = 1;
+  QualifiedFunctionEntry target = 2;
+  optional uint64 expected_symbol_id = 3;
+  string profile_id = 4;
+  repeated FunctionFactsGroup groups = 5;
+  repeated FunctionFactsGroup required_groups = 6;
+}
+message FunctionAnnotationFacts {
+  optional bool no_return = 1;
+}
+message FunctionAbiScalars {
+  optional int32 raw_stack_purge = 1;
+  optional bool native_is_valid = 2;
+  FunctionPurgeState purge_state = 3;
+  optional bool custom_variable_storage = 4;
+  optional bool var_args = 5;
+  optional string calling_convention_name = 6;
+  optional string signature_source = 7;
+}
+message FunctionGroupFacts {
+  FunctionFactsGroup group = 1;
+  FunctionFactsCoverage coverage = 2;
+  FunctionAnnotationFacts annotations = 3;
+  FunctionAbiScalars abi_scalars = 4;
+}
+// Historical coherent observation under original E, not a committed/saved-state claim.
+message FunctionFactsReport {
+  optional string profile_id = 1;
+  ExpectedProgramContext validated_context = 2;
+  FunctionAnnotationSubject subject = 3;
+  FunctionAnnotationSubject effective_owner = 4;
+  ExpectedProgramContext observed_context = 5;
+  repeated FunctionGroupFacts groups = 6;
+  FunctionAnnotationReason reason = 7;
+}
+message SetFunctionNoReturnRequest {
+  ExpectedProgramContext expected_context = 1;
+  QualifiedFunctionEntry target = 2;
+  optional uint64 expected_symbol_id = 3;
+  string profile_id = 4;
+  optional bool desired_no_return = 5;
+  optional bool expected_no_return = 6;
+}
+message NoReturnChecks {
+  FunctionFactsCoverage identity_profile = 1;
+  FunctionFactsCoverage dependency_admission = 2;
+  FunctionFactsCoverage prior_annotation = 3;
+  FunctionFactsCoverage postcondition = 4;
+}
+// Historical originating outcome, also carried on error. Never interpret an error as success.
+// Unchanged opens no own transaction. Changed completion can include foreign changes/grouped undo.
+message NoReturnMutationReport {
+  optional string profile_id = 1;
+  ExpectedProgramContext validated_context = 2;
+  FunctionAnnotationSubject subject = 3;
+  FunctionAnnotationSubject effective_owner = 4;
+  optional bool before_no_return = 5;
+  optional bool mutation_started = 6;
+  NoReturnObservation observation = 7;
+  ExpectedProgramContext observed_context = 8;
+  optional uint64 observed_function_id = 9;
+  optional bool observed_no_return = 10;
+  NoReturnPostcondition postcondition = 11;
+  NoReturnChecks checks = 12;
+  NoReturnCompletion completion = 13;
+  NoReturnOutcome outcome = 14;
+  FunctionAnnotationReason reason = 15;
+  NoReturnCancellation cancellation = 16;
+  FunctionAnnotationAnalysis analysis = 17;
 }
 
 // Define a new function whose entry is `address`, optionally naming it. An
@@ -302,6 +579,9 @@ message ListFunctionFramesResponse {
 }
 
 service FunctionsService {
+  rpc GetFunctionFacts(GetFunctionFactsRequest) returns (FunctionFactsReport);
+  // Never retry or redirect this mutation. Negotiate positive support first.
+  rpc SetFunctionNoReturn(SetFunctionNoReturnRequest) returns (NoReturnMutationReport);
   rpc GetFunction(GetFunctionRequest) returns (GetFunctionResponse);
   rpc ListFunctions(ListFunctionsRequest) returns (ListFunctionsResponse);
   // Leaf functions (no outgoing calls), resolved natively by the host rather
@@ -310,6 +590,9 @@ service FunctionsService {
   rpc ListLeafFunctions(ListFunctionsRequest) returns (ListFunctionsResponse);
   rpc CreateFunction(CreateFunctionRequest) returns (CreateFunctionResponse);
   rpc RenameFunction(RenameFunctionRequest) returns (RenameFunctionResponse);
+  // Shared transaction completion, possibly grouped undo and partial failure.
+  // Negotiate positive support before dispatch; never retry a dispatched mutation.
+  rpc DeleteFunctionDefinition(DeleteFunctionDefinitionRequest) returns (FunctionDeletionReport);
   rpc ListBasicBlocks(ListBasicBlocksRequest) returns (ListBasicBlocksResponse);
   rpc ListCFGEdges(ListCFGEdgesRequest) returns (ListCFGEdgesResponse);
   rpc ListFunctionTags(ListFunctionTagsRequest) returns (ListFunctionTagsResponse);

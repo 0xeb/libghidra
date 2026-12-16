@@ -227,6 +227,11 @@ struct ProjectData {
     // references from Ghidra's special EXT_FROM_ADDRESS ("FROM REFS" key -2).
     std::set<uint64_t> entry_points;
     std::vector<CommentEntry> comments;
+    // The EOL comment a data item reports with none stored at its address: its
+    // data type's component comment at offset 0 (DataDB.getComment delegates to
+    // that component, DataComponent falls back to DataTypeComponent.getComment()),
+    // innermost first. By data item address; only where that yields one.
+    std::map<uint64_t, std::string> data_component_eol;
     std::vector<BookmarkEntry> bookmarks;
     std::vector<FunctionTagEntry> function_tags;
     // Addresses a WRITE reference targets ("TO REFS"): memory in a read-only

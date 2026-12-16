@@ -8,6 +8,8 @@ package libghidra;
 /**
  * <pre>
  * Field 1 reserved for future common request context.
+ * Entries in the default memory address space only, unsigned entry order.
+ * Range endpoints are inclusive; offset skips matches and is not a rank seek.
  * </pre>
  *
  * Protobuf type {@code libghidra.ListFunctionsRequest}
@@ -280,6 +282,8 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * Field 1 reserved for future common request context.
+   * Entries in the default memory address space only, unsigned entry order.
+   * Range endpoints are inclusive; offset skips matches and is not a rank seek.
    * </pre>
    *
    * Protobuf type {@code libghidra.ListFunctionsRequest}

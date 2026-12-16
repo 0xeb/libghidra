@@ -41,14 +41,23 @@ public final class SessionRpcException extends RuntimeException {
 	public static final String UNKNOWN_METHOD = "unknown_method";
 	public static final String INVALID_PAYLOAD = "invalid_payload";
 	public static final String CONFIG_ERROR = "config_error";
+	public static final String EXECUTION_ERROR = "execution_error";
 	public static final String UNKNOWN_TYPE = "unknown_type";
 
 	private final String code;
+	private final Object details;
 
 	public SessionRpcException(String code, String message) {
+		this(code, message, null);
+	}
+
+	public SessionRpcException(String code, String message, Object details) {
 		super(message);
 		this.code = code != null ? code : INTERNAL_ERROR;
+		this.details = details;
 	}
+
+	public Object details() { return details; }
 
 	public String code() {
 		return code;

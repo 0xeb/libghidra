@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Elias Bachaalany <elias.bachaalany@gmail.com>
 Date: Sun, 11 Oct 2026 01:41:00 -0700
-Subject: [PATCH 08/11] CParser: resolve prefix choices and preserve strings
+Subject: [PATCH 08/13] CParser: resolve prefix choices and preserve strings
 
 Resolve each C/CPP JavaCC prefix ambiguity with local grammar choices.
 Correct trailing initializer commas, array/attribute ambiguity, and adjacent

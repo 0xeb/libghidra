@@ -95,10 +95,27 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 	private String activeBind;
 	private String lastRequestedBind;
 	private int lastRequestedPort;
-	private final String authToken;
+	private String authToken;
+	private boolean disposed;
+	private boolean automaticSuppressed;
+	private boolean automaticServer;
+	private boolean startingServer;
+	private boolean startingAutomatic;
+	private long serverGeneration;
+	@FunctionalInterface
+	interface ServerBinder {
+		int start(LibGhidraHttpServer server, String bind, int port, String token,
+			LibGhidraHttpServer.Callbacks callbacks) throws IOException;
+	}
+	private final ServerBinder serverBinder;
 
 	public LibGhidraHostPlugin(PluginTool tool) {
+		this(tool, LibGhidraHttpServer::start);
+	}
+
+	LibGhidraHostPlugin(PluginTool tool, ServerBinder binder) {
 		super(tool);
+		serverBinder = java.util.Objects.requireNonNull(binder);
 		configuredBind = System.getProperty("libghidra.host.bind", "127.0.0.1");
 		configuredPort = Integer.getInteger("libghidra.host.port", Integer.valueOf(18080)).intValue();
 		lastRequestedBind = configuredBind;
@@ -111,7 +128,8 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 	@Override
 	protected void programActivated(Program program) {
 		super.programActivated(program);
-		runtimes.session().bindProgram(program, "gui");
+		updateGuiBinding(program);
+		publishJavaContext();
 		synchronized (stateLock) {
 			updateActionStateLocked();
 		}
@@ -120,13 +138,8 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 	@Override
 	protected void programDeactivated(Program program) {
 		super.programDeactivated(program);
-		if (!tryUnbindProgramForDeactivation(program)) {
-			Thread cleanupThread = new Thread(() -> {
-				runtimes.session().unbindProgram(program);
-			}, "libghidra-gui-program-unbind");
-			cleanupThread.setDaemon(true);
-			cleanupThread.start();
-		}
+		runtimes.java().setGuiContext(null);
+		updateGuiBinding(null);
 		synchronized (stateLock) {
 			updateActionStateLocked();
 		}
@@ -134,26 +147,56 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 
 	@Override
 	public void dispose() {
+		synchronized (stateLock) { disposed = true; automaticSuppressed = true; }
+		runtimes.state().beginGuiProgramChange();
 		stopServerInternal();
+		runtimes.java().close();
 		super.dispose();
 	}
 
-	private boolean tryUnbindProgramForDeactivation(Program program) {
+	private void publishJavaContext() {
+		runtimes.java().setGuiContext(new libghidra.host.runtime.JavaRuntime.GuiContext(
+			tool, currentProgram, currentLocation,
+			currentSelection != null ? new ghidra.program.util.ProgramSelection(currentSelection) : null,
+			currentHighlight != null ? new ghidra.program.util.ProgramSelection(currentHighlight) : null));
+	}
+	@Override
+	protected void locationChanged(ghidra.program.util.ProgramLocation location) {
+		super.locationChanged(location);
+		publishJavaContext();
+	}
+	@Override
+	protected void selectionChanged(ghidra.program.util.ProgramSelection selection) {
+		super.selectionChanged(selection);
+		publishJavaContext();
+	}
+	@Override
+	protected void highlightChanged(ghidra.program.util.ProgramSelection highlight) {
+		super.highlightChanged(highlight);
+		publishJavaContext();
+	}
+
+	private void updateGuiBinding(Program program) {
+		long generation = runtimes.state().beginGuiProgramChange();
 		try {
-			boolean unbound = runtimes.session().tryBeginUnbindProgram(
-				program,
-				PROGRAM_DEACTIVATE_UNBIND_TIMEOUT_MS);
-			if (!unbound) {
-				Msg.warn(
-					this,
-					"Deferring libghidra GUI program unbind because RPC readers are still active");
+			if (!runtimes.state().tryGuiProgramBinding(
+					program, PROGRAM_DEACTIVATE_UNBIND_TIMEOUT_MS, generation)) {
+				Thread worker = new Thread(() -> {
+					try {
+						while (!runtimes.state().tryGuiProgramBinding(program, 100L, generation)) {
+							// Timed acquisition yields; obsolete GUI generations return immediately.
+						}
+					}
+					catch (InterruptedException error) {
+						Thread.currentThread().interrupt();
+					}
+				}, "libghidra-gui-program-binding");
+				worker.setDaemon(true);
+				worker.start();
 			}
-			return unbound;
 		}
-		catch (InterruptedException e) {
+		catch (InterruptedException error) {
 			Thread.currentThread().interrupt();
-			Msg.warn(this, "Interrupted while starting libghidra GUI program unbind", e);
-			return false;
 		}
 	}
 
@@ -207,24 +250,125 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 			return;
 		}
 
-		synchronized (stateLock) {
-			if (server != null && server.isRunning()) {
-				showInfoDialog(
-					"libghidra Host",
-					"libghidra Host is already running.\n" +
-						"URL: " + runningUrlLocked() + "\n" +
-						"Program: " + currentProgramName());
-				return;
-			}
+		Thread worker = new Thread(() -> {
 			try {
-				if (server == null) {
-					server = new LibGhidraHttpServer();
+				String url = startServerNonInteractive(endpoint.bind, endpoint.port, authToken, () -> false, false);
+				SwingUtilities.invokeLater(() -> {
+					synchronized (stateLock) {
+						if (disposed || server == null || !server.isRunning() || !url.equals(runningUrlLocked())) return;
+					}
+					showInfoDialog("libghidra Host Started", "URL: " + url);
+				});
+			}
+			catch (Exception e) {
+				if (e instanceof ServerStartCancelledException) return;
+				SwingUtilities.invokeLater(() -> {
+					synchronized (stateLock) { if (disposed) return; }
+					Msg.showError(this, tool.getToolFrame(), "libghidra Host Failed", e.getMessage(), e);
+				});
+			}
+		}, "libghidra-gui-bind");
+		worker.setDaemon(true);
+		worker.start();
+	}
+
+	/** Called by the GUI launch worker, never the Swing event thread. */
+	String startAutomaticServer(String bind, int port, String token,
+			java.util.function.BooleanSupplier cancelled) throws IOException {
+		return startServerNonInteractive(bind, port, token, cancelled, true);
+	}
+
+	private String startServerNonInteractive(String bind, int port, String token,
+			java.util.function.BooleanSupplier cancelled, boolean automatic) throws IOException {
+		if (SwingUtilities.isEventDispatchThread()) {
+			throw new IllegalStateException("Server binding must run off Swing");
+		}
+		final long generation;
+		synchronized (stateLock) {
+			if (disposed || cancelled.getAsBoolean() || (automatic && automaticSuppressed)) {
+				throw new ServerStartCancelledException();
+			}
+			if (startingServer || (server != null && server.isRunning())) {
+				throw new IOException("A host is already running or starting in the selected tool");
+			}
+			generation = ++serverGeneration;
+			startingServer = true;
+			startingAutomatic = automatic;
+			lastRequestedBind = bind;
+			lastRequestedPort = port;
+			authToken = token;
+			updateActionStateLocked();
+		}
+
+		LibGhidraHttpServer next = null;
+		boolean published = false;
+		try {
+			next = new LibGhidraHttpServer();
+			// DNS/binding can block. Never hold the lock needed by Swing stop,
+			// dispose, or program-change events while performing that work.
+			int actual = serverBinder.start(next, bind, port, token, serverCallbacks());
+			synchronized (stateLock) {
+				if (generation != serverGeneration || disposed || cancelled.getAsBoolean() ||
+						(automatic && automaticSuppressed)) throw new ServerStartCancelledException();
+				server = next;
+				automaticServer = automatic;
+				startingServer = startingAutomatic = false;
+				activeBind = bind;
+				boundPort = actual;
+				published = true;
+				updateActionStateLocked();
+				return runningUrlLocked();
+			}
+		}
+		catch (IOException | RuntimeException error) {
+			synchronized (stateLock) {
+				if (generation != serverGeneration || disposed || cancelled.getAsBoolean() ||
+						(automatic && automaticSuppressed)) throw new ServerStartCancelledException();
+			}
+			throw error;
+		}
+		finally {
+			if (!published) {
+				try { if (next != null) next.stop(); }
+				finally {
+					synchronized (stateLock) {
+						if (generation == serverGeneration) {
+							startingServer = startingAutomatic = false;
+							updateActionStateLocked();
+						}
+					}
 				}
-				activeBind = endpoint.bind;
-				lastRequestedBind = endpoint.bind;
-				lastRequestedPort = endpoint.port;
-				boundPort = server.start(endpoint.bind, endpoint.port, authToken,
-					new LibGhidraHttpServer.Callbacks() {
+			}
+		}
+	}
+
+	private static class ServerStartCancelledException extends IOException {
+		ServerStartCancelledException() { super("Server start cancelled or tool closed"); }
+	}
+
+	void cancelAutomaticStartup() {
+		synchronized (stateLock) {
+			automaticSuppressed = true;
+			if (startingServer && startingAutomatic) {
+				++serverGeneration;
+				startingServer = startingAutomatic = false;
+				updateActionStateLocked();
+			}
+			if (automaticServer) stopServerInternal();
+		}
+	}
+
+	SessionContract.GetRevisionResponse launchRevision() {
+		return sessionHandler.getRevision(new SessionContract.GetRevisionRequest());
+	}
+
+	private LibGhidraHttpServer.Callbacks serverCallbacks() {
+		return new LibGhidraHttpServer.Callbacks() {
+						@Override
+						public libghidra.host.runtime.JavaOperations javaOperations() {
+							return new libghidra.host.service.JavaServiceHandler(runtimes.java());
+						}
+
 						@Override
 						public libghidra.host.contract.HealthContract.HealthStatusResponse healthStatus(
 								libghidra.host.contract.HealthContract.HealthStatusRequest request) {
@@ -433,6 +577,20 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 						public FunctionsContract.RenameFunctionResponse renameFunction(
 								FunctionsContract.RenameFunctionRequest request) {
 							return functionsHandler.renameFunction(request);
+						}
+
+						public libghidra.host.contract.FunctionAnnotationContract.FactsReport getFunctionFacts(libghidra.host.contract.FunctionAnnotationContract.FactsRequest request) {
+							return functionsHandler.getFunctionFacts(request);
+						}
+
+						public libghidra.host.contract.FunctionAnnotationContract.NoReturnReport setFunctionNoReturn(libghidra.host.contract.FunctionAnnotationContract.NoReturnRequest request) {
+							return functionsHandler.setFunctionNoReturn(request);
+						}
+
+						@Override
+						public FunctionsContract.FunctionDeletionReport deleteFunctionDefinition(
+								FunctionsContract.DeleteFunctionDefinitionRequest request) {
+							return functionsHandler.deleteFunctionDefinition(request);
 						}
 
 						@Override
@@ -896,35 +1054,12 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 								libghidra.host.contract.ListingContract.ListDefinedStringsRequest request) {
 							return listingHandler.listDefinedStrings(request);
 						}
-					});
-				updateActionStateLocked();
-				showInfoDialog(
-					"libghidra Host Started",
-					"libghidra Host server is running.\n" +
-						"URL: " + runningUrlLocked() + "\n" +
-						"Program: " + currentProgramName());
-			}
-			catch (Exception e) {
-				activeBind = null;
-				boundPort = 0;
-				String attemptedUrl = endpointUrl(endpoint.bind, endpoint.port);
-				Msg.error(this,
-					"Failed to start libghidra Host server at " + attemptedUrl + ": " +
-						e.getMessage(),
-					e);
-				Msg.showError(
-					this,
-					tool.getToolFrame(),
-					"libghidra Host Failed",
-					"Failed to start libghidra Host server at:\n" + attemptedUrl + "\n\n" +
-						e.getMessage(),
-					e);
-			}
-		}
+		};
 	}
 
 	private void stopServer() {
 		synchronized (stateLock) {
+			automaticSuppressed = true;
 			boolean wasRunning = server != null && server.isRunning();
 			String stoppedUrl = wasRunning ? runningUrlLocked() : null;
 			stopServerInternal();
@@ -940,9 +1075,12 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 
 	private void stopServerInternal() {
 		synchronized (stateLock) {
+			++serverGeneration;
+			startingServer = startingAutomatic = false;
 			if (server != null) {
 				try {
 					server.stop();
+					runtimes.java().invalidateSessions();
 				}
 				catch (RuntimeException e) {
 					Msg.error(this, "Failed to stop libghidra Host server cleanly: " + e.getMessage(), e);
@@ -951,6 +1089,7 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 					server = null;
 				}
 			}
+			automaticServer = false;
 			activeBind = null;
 			boundPort = 0;
 			updateActionStateLocked();
@@ -958,31 +1097,16 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 	}
 
 	private void updateActionStateLocked() {
+		if (!SwingUtilities.isEventDispatchThread()) {
+			SwingUtilities.invokeLater(() -> { synchronized (stateLock) { updateActionStateLocked(); } });
+			return;
+		}
 		boolean running = server != null && server.isRunning();
-		if (startServerAction != null) {
-			startServerAction.setEnabled(!running);
-		}
-		if (stopServerAction != null) {
-			stopServerAction.setEnabled(running);
-		}
-		if (statusAction != null) {
-			statusAction.setEnabled(true);
-		}
+		if (startServerAction != null) startServerAction.setEnabled(!disposed && !running && !startingServer);
+		if (stopServerAction != null) stopServerAction.setEnabled(!disposed && (running || startingServer));
+		if (statusAction != null) statusAction.setEnabled(!disposed);
 	}
 
-	private String statusText() {
-		synchronized (stateLock) {
-			boolean running = server != null && server.isRunning();
-			if (!running) {
-				return "API host server: stopped\n" +
-					"Next start URL: " + nextStartUrlLocked() + "\n" +
-					"Program: " + currentProgramName();
-			}
-			return "API host server: running\n" +
-				"URL: " + runningUrlLocked() + "\n" +
-				"Program: " + currentProgramName();
-		}
-	}
 
 	private void showServerStatus() {
 		synchronized (stateLock) {
@@ -995,6 +1119,7 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 			HostStatusSnapshot snapshot = collectHostStatusSnapshot();
 			SwingUtilities.invokeLater(() -> {
 				synchronized (stateLock) {
+					if (disposed) return;
 					updateActionStateLocked();
 				}
 				presentHostStatus(snapshot);
@@ -1006,20 +1131,23 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 
 	private HostStatusSnapshot collectHostStatusSnapshot() {
 		boolean running;
+		boolean starting;
 		String runningUrl;
 		String nextStartUrl;
 		String programName;
 		synchronized (stateLock) {
 			running = server != null && server.isRunning();
+			starting = startingServer;
 			runningUrl = running ? runningUrlLocked() : null;
 			nextStartUrl = nextStartUrlLocked();
 			programName = currentProgramName();
 		}
 		if (!running) {
-			return new HostStatusSnapshot(false, null, nextStartUrl, programName, null);
+			return new HostStatusSnapshot(false, starting, null, nextStartUrl, programName, null);
 		}
 		return new HostStatusSnapshot(
 			true,
+			false,
 			runningUrl,
 			nextStartUrl,
 			programName,
@@ -1118,6 +1246,8 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 	}
 
 	private String formatHostStatus(HostStatusSnapshot snapshot) {
+		if (snapshot.starting()) return "API host server: starting\nRequested URL: " +
+			snapshot.nextStartUrl() + "\nProgram: " + snapshot.programName();
 		if (!snapshot.running()) {
 			return "API host server: stopped\n" +
 				"Next start URL: " + snapshot.nextStartUrl() + "\n" +
@@ -1227,8 +1357,8 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 				port = lastRequestedPort;
 			}
 		}
-		if (port < 1 || port > 65535) {
-			throw new IllegalArgumentException("Port must be between 1 and 65535.");
+		if (port < 0 || port > 65535) {
+			throw new IllegalArgumentException("Port must be between 0 and 65535 (0 selects an automatic port).");
 		}
 		return new ServerEndpoint(bind, port);
 	}
@@ -1240,7 +1370,7 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 	}
 
 	private String nextStartUrlLocked() {
-		return endpointUrl(lastRequestedBind, lastRequestedPort);
+		return bindUrl(lastRequestedBind, lastRequestedPort);
 	}
 
 	private String runningUrlLocked() {
@@ -1248,7 +1378,15 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 	}
 
 	private String endpointUrl(String bind, int port) {
-		return "http://" + bind + ":" + port;
+		String host = bind;
+		if ("0.0.0.0".equals(host)) host = "127.0.0.1";
+		else if ("::".equals(host)) host = "::1";
+		return bindUrl(host, port);
+	}
+
+	private String bindUrl(String host, int port) {
+		if (host.contains(":") && !host.startsWith("[")) host = "[" + host + "]";
+		return "http://" + host + ":" + port;
 	}
 
 	private String currentProgramName() {
@@ -1262,6 +1400,7 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 
 	private record HostStatusSnapshot(
 		boolean running,
+		boolean starting,
 		String runningUrl,
 		String nextStartUrl,
 		String programName,

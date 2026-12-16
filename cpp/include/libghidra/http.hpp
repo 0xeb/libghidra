@@ -44,6 +44,12 @@ class HttpClient final : public IClient {
   HttpClient(const HttpClient&) = delete;
   HttpClient& operator=(const HttpClient&) = delete;
 
+  StatusOr<JavaSessionInfo> CreateJavaSession() override;
+  StatusOr<std::vector<JavaSessionInfo>> ListJavaSessions() override;
+  StatusOr<JavaSessionInfo> ResetJavaSession(const std::string& session_id) override;
+  StatusOr<CloseJavaSessionResponse> CloseJavaSession(const std::string& session_id) override;
+  StatusOr<JavaExecutionReport> ExecuteJava(const JavaExecutionRequest& request) override;
+
   StatusOr<HealthStatus> GetStatus() override;
   StatusOr<std::vector<Capability>> GetCapabilities() override;
 
@@ -83,7 +89,8 @@ class HttpClient final : public IClient {
                                           const std::vector<std::uint8_t>& data) override;
   StatusOr<PatchBytesBatchResponse> PatchBytesBatch(
       const std::vector<BytePatch>& patches) override;
-  StatusOr<ListMemoryBlocksResponse> ListMemoryBlocks(int limit, int offset) override;
+  StatusOr<ListMemoryBlocksResponse> ListMemoryBlocks(int limit, int offset,
+      std::optional<MemoryBlockLookup> lookup = std::nullopt) override;
   StatusOr<CreateMemoryBlockResponse> CreateMemoryBlock(
       const CreateMemoryBlockSpec& spec) override;
   StatusOr<RemoveMemoryBlockResponse> RemoveMemoryBlock(std::uint64_t address) override;
@@ -104,7 +111,12 @@ class HttpClient final : public IClient {
   StatusOr<CreateFunctionResponse> CreateFunction(
       std::uint64_t address, const std::optional<std::string>& name) override;
   StatusOr<RenameFunctionResponse> RenameFunction(std::uint64_t address,
-                                                  const std::string& new_name) override;
+                                                  const std::string& new_name,
+      const std::optional<ExpectedProgramContext>& expected_context = std::nullopt) override;
+  StatusOr<FunctionFactsReport> GetFunctionFacts(const GetFunctionFactsRequest& request) override;
+  StatusOr<NoReturnMutationReport> SetFunctionNoReturn(const SetFunctionNoReturnRequest& request) override;
+  StatusOr<FunctionDeletionReport> DeleteFunctionDefinition(
+      const DeleteFunctionDefinitionRequest& request) override;
   StatusOr<ListBasicBlocksResponse> ListBasicBlocks(std::uint64_t range_start,
                                                      std::uint64_t range_end,
                                                      int limit,

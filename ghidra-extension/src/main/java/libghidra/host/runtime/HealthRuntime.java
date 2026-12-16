@@ -9,13 +9,24 @@ package libghidra.host.runtime;
 import java.util.ArrayList;
 import java.util.List;
 
+import ghidra.framework.data.DomainObjectAdapterDB;
+import ghidra.program.database.ProgramDB;
 import libghidra.host.LibGhidraVersion;
 import libghidra.host.contract.HealthContract;
 
 public final class HealthRuntime extends RuntimeSupport implements HealthOperations {
 
+	/** Discovery policy only; mutation RPC permission/admission is independent. */
+	public enum FunctionAnnotationPublication { FACTS_ONLY, GUARDED_NO_RETURN }
+	private final FunctionAnnotationPublication annotationPublication;
+
 	public HealthRuntime(HostState state) {
+		this(state, FunctionAnnotationPublication.FACTS_ONLY);
+	}
+
+	public HealthRuntime(HostState state, FunctionAnnotationPublication publication) {
 		super(state);
+		annotationPublication = java.util.Objects.requireNonNull(publication);
 	}
 
 	@Override
@@ -49,16 +60,28 @@ public final class HealthRuntime extends RuntimeSupport implements HealthOperati
 	@Override
 	public HealthContract.CapabilityResponse getCapabilities(
 			HealthContract.CapabilityRequest request) {
-		// Lock-free (it only reads the volatile program binding) so capability discovery keeps
-		// working while an analysis job owns the program.
+		// General binding metadata stays lock-free. Scalar facts qualification
+		// separately uses bounded read locking and can report a busy profile.
 		{
 			List<HealthContract.Capability> capabilities = new ArrayList<>();
-			boolean ready = currentProgram() != null;
+			var annotations = FunctionAnnotationCapabilities.inspect(state);
+			capabilities.add(annotations.getFirst());
+			if (annotationPublication == FunctionAnnotationPublication.GUARDED_NO_RETURN) {
+				capabilities.add(annotations.getLast());
+			}
+			var program = currentProgram();
+			boolean ready = program != null;
 			String programState = ready ? "ready" : "degraded";
+			String databaseState = !ready ? "degraded" :
+				program instanceof DomainObjectAdapterDB ? "ready" : "unsupported";
 			capabilities.add(new HealthContract.Capability(
 				"health.status",
 				"ready",
 				"Service liveness and native modification number"));
+			capabilities.add(new HealthContract.Capability(
+				"session.revision.read_lock.v1",
+				databaseState,
+				"GetRevision uses bounded ProgramDB read locking and binding revalidation; normal writers only, not an atomic multi-read snapshot"));
 			capabilities.add(new HealthContract.Capability(
 				"host.shared_state",
 				"ready",
@@ -85,6 +108,11 @@ public final class HealthRuntime extends RuntimeSupport implements HealthOperati
 				"memory.write_bytes",
 				programState,
 				"Writes raw bytes via transaction"));
+			for (String feature : List.of("functions.annotations.v1", "session.program_metadata.v1",
+				"memory.address_spaces.v1", "memory.block_lookup.v1")) {
+				capabilities.add(new HealthContract.Capability(feature, programState,
+					"Native metadata with explicit field presence; source/revision scoped"));
+			}
 			capabilities.add(new HealthContract.Capability(
 				"functions.list",
 				programState,
@@ -93,6 +121,15 @@ public final class HealthRuntime extends RuntimeSupport implements HealthOperati
 				"functions.get",
 				programState,
 				"Looks up a function by address"));
+			capabilities.add(new HealthContract.Capability("functions.rename.entry_set.v1",
+				!ready ? "degraded" : program.getClass() == ProgramDB.class ? "ready" : "unsupported",
+				"Standard ProgramDB guarded setName preserves default-space function entry keys from expected to receipt effect context; requires independent success and fresh current==effect, not filtered membership or arbitrary revision continuity"));
+			capabilities.add(new HealthContract.Capability("functions.rename.receipt.v1", databaseState,
+				"Guarded rename returns exact after-write effect context and subject facts; independent completion required, not latest state"));
+			capabilities.add(new HealthContract.Capability(
+				"functions.rename.conditional",
+				databaseState,
+				"Conditional rename requires GetRevision binding_id and modification_number; idle database program"));
 			capabilities.add(new HealthContract.Capability(
 				"functions.rename",
 				programState,
@@ -217,6 +254,12 @@ public final class HealthRuntime extends RuntimeSupport implements HealthOperati
 				"analysis.jobs",
 				"gui".equals(hostMode()) ? "unsupported" : programState,
 				"Background auto-analysis jobs: start (changed/all), poll, cancel"));
+			capabilities.add(new HealthContract.Capability("java.execute",
+				JavaRuntime.available() ? programState : "unsupported",
+				"In-process Java snippets and GhidraScript source, typed results, commit or preview"));
+			capabilities.add(new HealthContract.Capability("java.sessions",
+				JavaRuntime.available() ? programState : "unsupported",
+				"Persistent Java variables and shared objects, invalidated on program changes"));
 			return new HealthContract.CapabilityResponse(capabilities);
 		}
 	}

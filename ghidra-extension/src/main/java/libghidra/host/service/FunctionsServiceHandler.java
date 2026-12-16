@@ -17,6 +17,19 @@ public final class FunctionsServiceHandler {
 		this.runtime = runtime;
 	}
 
+	public libghidra.host.contract.FunctionAnnotationContract.FactsReport getFunctionFacts(libghidra.host.contract.FunctionAnnotationContract.FactsRequest request) {
+		return runtime.getFunctionFacts(request);
+	}
+
+	public libghidra.host.contract.FunctionAnnotationContract.NoReturnReport setFunctionNoReturn(libghidra.host.contract.FunctionAnnotationContract.NoReturnRequest request) {
+		return runtime.setFunctionNoReturn(request);
+	}
+
+	public FunctionsContract.FunctionDeletionReport deleteFunctionDefinition(
+			FunctionsContract.DeleteFunctionDefinitionRequest request) {
+		return runtime.deleteFunctionDefinition(request);
+	}
+
 	public FunctionsContract.GetFunctionResponse getFunction(
 			FunctionsContract.GetFunctionRequest request) {
 		if (request == null) {
@@ -63,7 +76,7 @@ public final class FunctionsServiceHandler {
 		if (request == null) {
 			request = new FunctionsContract.RenameFunctionRequest(
 				0L,
-				"");
+				"", null);
 		}
 		return runtime.renameFunction(request);
 	}

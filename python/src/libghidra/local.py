@@ -53,6 +53,7 @@ from .models import (
     RenameFunctionResponse,
     RenameSymbolResponse,
     RevisionResponse,
+    ExpectedProgramContext,
     SymbolRecord,
     TypeMemberRecord,
     TypeRecord,
@@ -205,8 +206,11 @@ class LocalClient:
         if isinstance(request, str):
             request = OpenProgramRequest(program_path=request)
 
-        # Auto-detect architecture from binary headers when needed
-        if self._auto_detect and request.program_path and not request.language_id:
+        # Auto-detect architecture from binary headers when needed. Only a bare
+        # file has headers to read: with a project, program_path names a program
+        # inside it ("/a.exe") and the project records its own language.
+        if (self._auto_detect and request.program_path and not request.project_path
+                and not request.language_id):
             detected = detect(request.program_path)
             request.language_id = detected.language_id
             if not request.compiler_spec_id:
@@ -270,7 +274,21 @@ class LocalClient:
         d = self._call(self._client.create_function, address, name)
         return CreateFunctionResponse(created=d["created"], function=_to_function(d["function"]))
 
-    def rename_function(self, address: int, new_name: str) -> RenameFunctionResponse:
+    def get_function_facts(self, request):
+        raise GhidraError(ErrorCode.NOT_SUPPORTED, "qualified function profile unsupported by local backend")
+
+    def set_function_no_return(self, request):
+        raise GhidraError(ErrorCode.NOT_SUPPORTED, "qualified function profile unsupported by local backend")
+
+    def delete_function_definition(self, request):
+        raise GhidraError(ErrorCode.NOT_SUPPORTED,
+                          "guarded definition deletion is not supported by the local backend")
+
+    def rename_function(self, address: int, new_name: str, *,
+                        expected_context: ExpectedProgramContext | None = None) -> RenameFunctionResponse:
+        if expected_context is not None:
+            raise GhidraError(ErrorCode.NOT_SUPPORTED,
+                              "conditional rename is not supported by the local backend")
         d = self._call(self._client.rename_function, address, new_name)
         return RenameFunctionResponse(**d)
 
@@ -337,7 +355,10 @@ class LocalClient:
         data = self._call(self._client.read_bytes, address, length)
         return ReadBytesResponse(data=data)
 
-    def list_memory_blocks(self, limit: int = 0, offset: int = 0) -> ListMemoryBlocksResponse:
+    def list_memory_blocks(self, limit: int = 0, offset: int = 0, *,
+                                 contains_address: int | None = None, address_space: str | None = None) -> ListMemoryBlocksResponse:
+        if contains_address is not None or address_space is not None:
+            raise GhidraError(ErrorCode.NOT_SUPPORTED, "qualified block lookup is unavailable locally")
         items = self._call(self._client.list_memory_blocks, limit, offset)
         return ListMemoryBlocksResponse(blocks=[_to_memory_block(d) for d in items])
 

@@ -62,11 +62,19 @@ message MemoryBlockRecord {
   bool is_initialized = 9;
   string source_name = 10;
   string comment = 11;
+  // Actual block space; overlays must retain their identity during joins.
+  AddressSpaceDescriptor address_space = 12;
 }
 
 // Field 1 reserved for future common request context.
 message ListMemoryBlocksRequest {
   Pagination page = 2;
+  // Negotiate memory.block_lookup.v1 before sending these constraints: older
+  // hosts ignore unknown fields. Returns at most one containing block, no scan.
+  optional uint64 contains_address = 3;
+  // Exact native space name; absent means default. Requires contains_address.
+  // Empty/unknown space or an out-of-space offset is invalid_argument.
+  optional string address_space = 4;
 }
 
 message ListMemoryBlocksResponse {

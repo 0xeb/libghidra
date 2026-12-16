@@ -9,6 +9,15 @@
 from __future__ import annotations
 
 from enum import Enum
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class RpcErrorDetails:
+    """Lossless typed error bytes, including unrecognized future detail types."""
+
+    type_url: str
+    value: bytes
 
 
 class ErrorCode(Enum):
@@ -47,6 +56,7 @@ class ErrorCode(Enum):
     UNKNOWN_METHOD = "unknown_method"
     INVALID_PAYLOAD = "invalid_payload"
     UNKNOWN_TYPE = "unknown_type"
+    EXECUTION_ERROR = "execution_error"
     OTHER = "other"
 
     def is_retryable(self) -> bool:
@@ -86,7 +96,13 @@ class ErrorCode(Enum):
 class GhidraError(Exception):
     """Exception raised by GhidraClient on RPC or transport errors."""
 
-    def __init__(self, code: ErrorCode, message: str) -> None:
+    def __init__(self, code: ErrorCode, message: str, *, details: object | None = None,
+                 raw_details: RpcErrorDetails | None = None,
+                 details_error: str | None = None, rpc_code: str | None = None) -> None:
         self.code = code
         self.message = message
+        self.details = details
+        self.raw_details = raw_details
+        self.details_error = details_error
+        self.rpc_code = rpc_code
         super().__init__(f"{code.value}: {message}")

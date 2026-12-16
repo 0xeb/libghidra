@@ -38,7 +38,12 @@ public final class SessionContract {
 		String sha256,
 		String executableFormat,
 		long entryPoint,
-		boolean hasEntryPoint) {
+		boolean hasEntryPoint,
+		CommonContract.AddressSpaceDescriptor defaultAddressSpace,
+		Integer pointerSizeBytes,
+		Integer languageSizeBits,
+		String processor,
+		String endianness) {
 	}
 
 	public record OpenProjectRequest(
@@ -131,13 +136,17 @@ public final class SessionContract {
 	public record GetRevisionRequest() {
 	}
 
+	public record ExpectedProgramContext(String bindingId, Long modificationNumber) {
+	}
+
 	public record GetRevisionResponse(
 		long programId,
 		long modificationNumber,
 		String programPath,
 		String fileId,
 		int fileVersion,
-		long fileLastModifiedTime) {
+		long fileLastModifiedTime,
+		String bindingId) {
 	}
 
 	public record ShutdownRequest(ShutdownPolicy shutdownPolicy) {

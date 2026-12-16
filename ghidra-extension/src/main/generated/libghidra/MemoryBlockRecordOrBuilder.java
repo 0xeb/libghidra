@@ -96,4 +96,31 @@ public interface MemoryBlockRecordOrBuilder extends
    */
   com.google.protobuf.ByteString
       getCommentBytes();
+
+  /**
+   * <pre>
+   * Actual block space; overlays must retain their identity during joins.
+   * </pre>
+   *
+   * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+   * @return Whether the addressSpace field is set.
+   */
+  boolean hasAddressSpace();
+  /**
+   * <pre>
+   * Actual block space; overlays must retain their identity during joins.
+   * </pre>
+   *
+   * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+   * @return The addressSpace.
+   */
+  libghidra.AddressSpaceDescriptor getAddressSpace();
+  /**
+   * <pre>
+   * Actual block space; overlays must retain their identity during joins.
+   * </pre>
+   *
+   * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+   */
+  libghidra.AddressSpaceDescriptorOrBuilder getAddressSpaceOrBuilder();
 }

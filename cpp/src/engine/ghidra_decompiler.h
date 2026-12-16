@@ -277,6 +277,11 @@ public:
     /// listings leave them out.
     const std::set<uint64_t>& externalStubs() const;
 
+    /// Entry point -> library name of the project functions whose namespace is a
+    /// library (ELF's <EXTERNAL> thunks). The decompiler sees them in the global
+    /// scope, as the host's does; listings report the library.
+    const std::map<uint64_t, std::string>& libraryNamespaces() const;
+
     /// True once loadProject() loaded a program database: the program's own
     /// function bodies and listing answer which function or instruction an
     /// address names, as they do on the live host.
@@ -302,6 +307,12 @@ public:
     /// the file for any other raw image). Empty when the loader gives no map.
     const std::vector<MemoryBlockInfo>& memoryBlocks() const;
 
+    /// Every block of a loaded project in the host's order (Memory.getBlocks()):
+    /// memoryBlocks() first, then the blocks of other address spaces, such as an
+    /// ELF's non-loaded sections in overlays of OTHER. For listing only: those
+    /// are not mapped program memory.
+    const std::vector<MemoryBlockInfo>& listedMemoryBlocks() const;
+
     /// The block containing `address`, or nullptr when it is unmapped.
     const MemoryBlockInfo* blockAt(uint64_t address) const;
 
@@ -310,6 +321,12 @@ public:
     /// previous clearAnalysis dropped. The live host rebuilds every function
     /// from its database the same way before each decompile.
     void prepareFunction(ghidra::Funcdata* fd) const;
+
+    /// Between a decompile's flow and its printing: hand `fd` its program
+    /// comments now, after the flow's warnings, as the host's comment database
+    /// does when the printer first asks. Comments and warnings at one address
+    /// then print in the host's order.
+    void commentsAfterFlow(ghidra::Funcdata* fd) const;
 
     /// The saved locked prototype of the function at `entry` (loaded from a
     /// project or set through setPrototype / setParameterName / Type), or

@@ -130,10 +130,6 @@ public final class SessionRuntime extends RuntimeSupport implements SessionOpera
 		state.unbindProgram(program);
 	}
 
-	public boolean tryBeginUnbindProgram(Program program, long timeoutMillis)
-			throws InterruptedException {
-		return state.tryBeginUnbindProgram(program, timeoutMillis);
-	}
 
 	public void releaseOwnedProgram() {
 		try (LockScope ignored = writeLock()) {
@@ -353,13 +349,7 @@ public final class SessionRuntime extends RuntimeSupport implements SessionOpera
 
 	@Override
 	public SessionContract.GetRevisionResponse getRevision(SessionContract.GetRevisionRequest request) {
-		return new SessionContract.GetRevisionResponse(
-			programId(),
-			modificationNumber(),
-			currentProgramPath(),
-			fileId(),
-			fileVersion(),
-			fileLastModifiedTime());
+		return state.revisionSnapshot();
 	}
 
 	@Override
@@ -622,6 +612,8 @@ public final class SessionRuntime extends RuntimeSupport implements SessionOpera
 		}
 	}
 
+	ghidra.framework.model.Project projectForJava() { return project; }
+
 	private Project requireProjectLocked() {
 		if (project == null || projectData == null) {
 			throw new SessionRpcException(SessionRpcException.NOT_FOUND, "no project is open on this host");
@@ -846,7 +838,8 @@ public final class SessionRuntime extends RuntimeSupport implements SessionOpera
 	}
 
 	private SessionContract.OpenProgramResponse emptyProgram() {
-		return new SessionContract.OpenProgramResponse("", "", "", 0L, "", "", "", 0L, false);
+		return new SessionContract.OpenProgramResponse("", "", "", 0L, "", "", "", 0L, false,
+			null, null, null, null, null);
 	}
 
 	private SessionContract.OpenProgramResponse describeCurrentProgram(Program program) {
@@ -879,7 +872,11 @@ public final class SessionRuntime extends RuntimeSupport implements SessionOpera
 		long entryPoint = entry != null ? entry.getOffset() : 0L;
 		boolean hasEntryPoint = entry != null;
 		return new SessionContract.OpenProgramResponse(name, languageId, compiler, imageBase, md5,
-			sha256, executableFormat, entryPoint, hasEntryPoint);
+			sha256, executableFormat, entryPoint, hasEntryPoint,
+			RuntimeMappers.toAddressSpaceDescriptor(program.getAddressFactory().getDefaultAddressSpace()),
+			program.getDefaultPointerSize(), program.getLanguage().getLanguageDescription().getSize(),
+			program.getLanguage().getLanguageDescription().getProcessor().toString(),
+			program.getLanguage().getLanguageDescription().getEndian().toString());
 	}
 
 	/** Saves or discards the current program as {@code policy} says; a failure throws. */
@@ -989,6 +986,7 @@ public final class SessionRuntime extends RuntimeSupport implements SessionOpera
 
 	/** Undoes every edit to the current program; a failure throws. */
 	private void discardProgramLocked() {
+		state.invalidateJavaSessions();
 		Program program = currentProgram();
 		if (program == null) {
 			throw new SessionRpcException(SessionRpcException.NOT_LOADED, "no current program");

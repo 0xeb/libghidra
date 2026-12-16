@@ -9,6 +9,7 @@
 #include <memory>
 
 #include "libghidra/analysis.hpp"
+#include "libghidra/java.hpp"
 #include "libghidra/decompiler.hpp"
 #include "libghidra/functions.hpp"
 #include "libghidra/health.hpp"
@@ -35,7 +36,8 @@ class IClient : public IHealthClient,
                 public ITypesClient,
                 public IDecompilerClient,
                 public IListingClient,
-                public IAnalysisClient {
+                public IAnalysisClient,
+                public IJavaClient {
  public:
   ~IClient() override = default;
 
@@ -127,6 +129,28 @@ class IClient : public IHealthClient,
         error_codes::kNotSupported, "not implemented by this backend");
   }
 
+  // -- IJavaClient defaults ---------------------------------------------------
+  StatusOr<JavaSessionInfo> CreateJavaSession() override {
+    return StatusOr<JavaSessionInfo>::FromError(error_codes::kNotSupported,
+        "not implemented by this backend");
+  }
+  StatusOr<std::vector<JavaSessionInfo>> ListJavaSessions() override {
+    return StatusOr<std::vector<JavaSessionInfo>>::FromError(error_codes::kNotSupported,
+        "not implemented by this backend");
+  }
+  StatusOr<JavaSessionInfo> ResetJavaSession(const std::string&) override {
+    return StatusOr<JavaSessionInfo>::FromError(error_codes::kNotSupported,
+        "not implemented by this backend");
+  }
+  StatusOr<CloseJavaSessionResponse> CloseJavaSession(const std::string&) override {
+    return StatusOr<CloseJavaSessionResponse>::FromError(error_codes::kNotSupported,
+        "not implemented by this backend");
+  }
+  StatusOr<JavaExecutionReport> ExecuteJava(const JavaExecutionRequest&) override {
+    return StatusOr<JavaExecutionReport>::FromError(error_codes::kNotSupported,
+        "not implemented by this backend");
+  }
+
   // -- IAnalysisClient defaults ----------------------------------------------
 
   StatusOr<StartAnalysisResponse> StartAnalysis(const std::string&) override {
@@ -158,7 +182,7 @@ class IClient : public IHealthClient,
     return StatusOr<PatchBytesBatchResponse>::FromError(
         error_codes::kNotSupported, "not implemented by this backend");
   }
-  StatusOr<ListMemoryBlocksResponse> ListMemoryBlocks(int, int) override {
+  StatusOr<ListMemoryBlocksResponse> ListMemoryBlocks(int, int, std::optional<MemoryBlockLookup> = std::nullopt) override {
     return StatusOr<ListMemoryBlocksResponse>::FromError(
         error_codes::kNotSupported, "not implemented by this backend");
   }
@@ -204,9 +228,21 @@ class IClient : public IHealthClient,
         error_codes::kNotSupported, "not implemented by this backend");
   }
   StatusOr<RenameFunctionResponse> RenameFunction(std::uint64_t,
-                                                  const std::string&) override {
+                                                  const std::string&,
+      const std::optional<ExpectedProgramContext>& = std::nullopt) override {
     return StatusOr<RenameFunctionResponse>::FromError(
         error_codes::kNotSupported, "not implemented by this backend");
+  }
+  StatusOr<FunctionFactsReport> GetFunctionFacts(const GetFunctionFactsRequest&) override {
+    return StatusOr<FunctionFactsReport>::FromError(error_codes::kNotSupported, "qualified annotation profile unsupported by this backend");
+  }
+  StatusOr<NoReturnMutationReport> SetFunctionNoReturn(const SetFunctionNoReturnRequest&) override {
+    return StatusOr<NoReturnMutationReport>::FromError(error_codes::kNotSupported, "qualified annotation profile unsupported by this backend");
+  }
+  StatusOr<FunctionDeletionReport> DeleteFunctionDefinition(
+      const DeleteFunctionDefinitionRequest&) override {
+    return StatusOr<FunctionDeletionReport>::FromError(
+        error_codes::kNotSupported, "guarded definition deletion is not supported by this backend");
   }
   StatusOr<ListBasicBlocksResponse> ListBasicBlocks(std::uint64_t, std::uint64_t, int,
                                                     int) override {

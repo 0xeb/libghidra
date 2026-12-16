@@ -33,6 +33,8 @@ private static final long serialVersionUID = 0L;
     md5_ = "";
     sha256_ = "";
     executableFormat_ = "";
+    processor_ = "";
+    endianness_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -48,6 +50,7 @@ private static final long serialVersionUID = 0L;
             libghidra.OpenProgramResponse.class, libghidra.OpenProgramResponse.Builder.class);
   }
 
+  private int bitField0_;
   public static final int PROGRAM_NAME_FIELD_NUMBER = 2;
   @SuppressWarnings("serial")
   private volatile java.lang.Object programName_ = "";
@@ -330,6 +333,176 @@ private static final long serialVersionUID = 0L;
     return hasEntryPoint_;
   }
 
+  public static final int DEFAULT_ADDRESS_SPACE_FIELD_NUMBER = 11;
+  private libghidra.AddressSpaceDescriptor defaultAddressSpace_;
+  /**
+   * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+   * @return Whether the defaultAddressSpace field is set.
+   */
+  @java.lang.Override
+  public boolean hasDefaultAddressSpace() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+   * @return The defaultAddressSpace.
+   */
+  @java.lang.Override
+  public libghidra.AddressSpaceDescriptor getDefaultAddressSpace() {
+    return defaultAddressSpace_ == null ? libghidra.AddressSpaceDescriptor.getDefaultInstance() : defaultAddressSpace_;
+  }
+  /**
+   * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+   */
+  @java.lang.Override
+  public libghidra.AddressSpaceDescriptorOrBuilder getDefaultAddressSpaceOrBuilder() {
+    return defaultAddressSpace_ == null ? libghidra.AddressSpaceDescriptor.getDefaultInstance() : defaultAddressSpace_;
+  }
+
+  public static final int POINTER_SIZE_BYTES_FIELD_NUMBER = 12;
+  private int pointerSizeBytes_ = 0;
+  /**
+   * <code>optional uint32 pointer_size_bytes = 12;</code>
+   * @return Whether the pointerSizeBytes field is set.
+   */
+  @java.lang.Override
+  public boolean hasPointerSizeBytes() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <code>optional uint32 pointer_size_bytes = 12;</code>
+   * @return The pointerSizeBytes.
+   */
+  @java.lang.Override
+  public int getPointerSizeBytes() {
+    return pointerSizeBytes_;
+  }
+
+  public static final int LANGUAGE_SIZE_BITS_FIELD_NUMBER = 13;
+  private int languageSizeBits_ = 0;
+  /**
+   * <code>optional uint32 language_size_bits = 13;</code>
+   * @return Whether the languageSizeBits field is set.
+   */
+  @java.lang.Override
+  public boolean hasLanguageSizeBits() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <code>optional uint32 language_size_bits = 13;</code>
+   * @return The languageSizeBits.
+   */
+  @java.lang.Override
+  public int getLanguageSizeBits() {
+    return languageSizeBits_;
+  }
+
+  public static final int PROCESSOR_FIELD_NUMBER = 14;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object processor_ = "";
+  /**
+   * <code>optional string processor = 14;</code>
+   * @return Whether the processor field is set.
+   */
+  @java.lang.Override
+  public boolean hasProcessor() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <code>optional string processor = 14;</code>
+   * @return The processor.
+   */
+  @java.lang.Override
+  public java.lang.String getProcessor() {
+    java.lang.Object ref = processor_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      processor_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>optional string processor = 14;</code>
+   * @return The bytes for processor.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getProcessorBytes() {
+    java.lang.Object ref = processor_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      processor_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int ENDIANNESS_FIELD_NUMBER = 15;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object endianness_ = "";
+  /**
+   * <pre>
+   * "little" or "big", directly from the native language description.
+   * </pre>
+   *
+   * <code>optional string endianness = 15;</code>
+   * @return Whether the endianness field is set.
+   */
+  @java.lang.Override
+  public boolean hasEndianness() {
+    return ((bitField0_ & 0x00000010) != 0);
+  }
+  /**
+   * <pre>
+   * "little" or "big", directly from the native language description.
+   * </pre>
+   *
+   * <code>optional string endianness = 15;</code>
+   * @return The endianness.
+   */
+  @java.lang.Override
+  public java.lang.String getEndianness() {
+    java.lang.Object ref = endianness_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      endianness_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * "little" or "big", directly from the native language description.
+   * </pre>
+   *
+   * <code>optional string endianness = 15;</code>
+   * @return The bytes for endianness.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getEndiannessBytes() {
+    java.lang.Object ref = endianness_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      endianness_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -371,6 +544,21 @@ private static final long serialVersionUID = 0L;
     if (hasEntryPoint_ != false) {
       output.writeBool(10, hasEntryPoint_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeMessage(11, getDefaultAddressSpace());
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeUInt32(12, pointerSizeBytes_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeUInt32(13, languageSizeBits_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 14, processor_);
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 15, endianness_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -410,6 +598,24 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(10, hasEntryPoint_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(11, getDefaultAddressSpace());
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeUInt32Size(12, pointerSizeBytes_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeUInt32Size(13, languageSizeBits_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(14, processor_);
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(15, endianness_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -443,6 +649,31 @@ private static final long serialVersionUID = 0L;
         != other.getEntryPoint()) return false;
     if (getHasEntryPoint()
         != other.getHasEntryPoint()) return false;
+    if (hasDefaultAddressSpace() != other.hasDefaultAddressSpace()) return false;
+    if (hasDefaultAddressSpace()) {
+      if (!getDefaultAddressSpace()
+          .equals(other.getDefaultAddressSpace())) return false;
+    }
+    if (hasPointerSizeBytes() != other.hasPointerSizeBytes()) return false;
+    if (hasPointerSizeBytes()) {
+      if (getPointerSizeBytes()
+          != other.getPointerSizeBytes()) return false;
+    }
+    if (hasLanguageSizeBits() != other.hasLanguageSizeBits()) return false;
+    if (hasLanguageSizeBits()) {
+      if (getLanguageSizeBits()
+          != other.getLanguageSizeBits()) return false;
+    }
+    if (hasProcessor() != other.hasProcessor()) return false;
+    if (hasProcessor()) {
+      if (!getProcessor()
+          .equals(other.getProcessor())) return false;
+    }
+    if (hasEndianness() != other.hasEndianness()) return false;
+    if (hasEndianness()) {
+      if (!getEndianness()
+          .equals(other.getEndianness())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -475,6 +706,26 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + HAS_ENTRY_POINT_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getHasEntryPoint());
+    if (hasDefaultAddressSpace()) {
+      hash = (37 * hash) + DEFAULT_ADDRESS_SPACE_FIELD_NUMBER;
+      hash = (53 * hash) + getDefaultAddressSpace().hashCode();
+    }
+    if (hasPointerSizeBytes()) {
+      hash = (37 * hash) + POINTER_SIZE_BYTES_FIELD_NUMBER;
+      hash = (53 * hash) + getPointerSizeBytes();
+    }
+    if (hasLanguageSizeBits()) {
+      hash = (37 * hash) + LANGUAGE_SIZE_BITS_FIELD_NUMBER;
+      hash = (53 * hash) + getLanguageSizeBits();
+    }
+    if (hasProcessor()) {
+      hash = (37 * hash) + PROCESSOR_FIELD_NUMBER;
+      hash = (53 * hash) + getProcessor().hashCode();
+    }
+    if (hasEndianness()) {
+      hash = (37 * hash) + ENDIANNESS_FIELD_NUMBER;
+      hash = (53 * hash) + getEndianness().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -594,13 +845,19 @@ private static final long serialVersionUID = 0L;
 
     // Construct using libghidra.OpenProgramResponse.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        getDefaultAddressSpaceFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
@@ -615,6 +872,15 @@ private static final long serialVersionUID = 0L;
       executableFormat_ = "";
       entryPoint_ = 0L;
       hasEntryPoint_ = false;
+      defaultAddressSpace_ = null;
+      if (defaultAddressSpaceBuilder_ != null) {
+        defaultAddressSpaceBuilder_.dispose();
+        defaultAddressSpaceBuilder_ = null;
+      }
+      pointerSizeBytes_ = 0;
+      languageSizeBits_ = 0;
+      processor_ = "";
+      endianness_ = "";
       return this;
     }
 
@@ -675,6 +941,30 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000100) != 0)) {
         result.hasEntryPoint_ = hasEntryPoint_;
       }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.defaultAddressSpace_ = defaultAddressSpaceBuilder_ == null
+            ? defaultAddressSpace_
+            : defaultAddressSpaceBuilder_.build();
+        to_bitField0_ |= 0x00000001;
+      }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.pointerSizeBytes_ = pointerSizeBytes_;
+        to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.languageSizeBits_ = languageSizeBits_;
+        to_bitField0_ |= 0x00000004;
+      }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.processor_ = processor_;
+        to_bitField0_ |= 0x00000008;
+      }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.endianness_ = endianness_;
+        to_bitField0_ |= 0x00000010;
+      }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -727,6 +1017,25 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getHasEntryPoint() != false) {
         setHasEntryPoint(other.getHasEntryPoint());
+      }
+      if (other.hasDefaultAddressSpace()) {
+        mergeDefaultAddressSpace(other.getDefaultAddressSpace());
+      }
+      if (other.hasPointerSizeBytes()) {
+        setPointerSizeBytes(other.getPointerSizeBytes());
+      }
+      if (other.hasLanguageSizeBits()) {
+        setLanguageSizeBits(other.getLanguageSizeBits());
+      }
+      if (other.hasProcessor()) {
+        processor_ = other.processor_;
+        bitField0_ |= 0x00001000;
+        onChanged();
+      }
+      if (other.hasEndianness()) {
+        endianness_ = other.endianness_;
+        bitField0_ |= 0x00002000;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -799,6 +1108,33 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000100;
               break;
             } // case 80
+            case 90: {
+              input.readMessage(
+                  getDefaultAddressSpaceFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 90
+            case 96: {
+              pointerSizeBytes_ = input.readUInt32();
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 96
+            case 104: {
+              languageSizeBits_ = input.readUInt32();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 104
+            case 114: {
+              processor_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 114
+            case 122: {
+              endianness_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 122
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1380,6 +1716,389 @@ private static final long serialVersionUID = 0L;
     public Builder clearHasEntryPoint() {
       bitField0_ = (bitField0_ & ~0x00000100);
       hasEntryPoint_ = false;
+      onChanged();
+      return this;
+    }
+
+    private libghidra.AddressSpaceDescriptor defaultAddressSpace_;
+    private com.google.protobuf.SingleFieldBuilder<
+        libghidra.AddressSpaceDescriptor, libghidra.AddressSpaceDescriptor.Builder, libghidra.AddressSpaceDescriptorOrBuilder> defaultAddressSpaceBuilder_;
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     * @return Whether the defaultAddressSpace field is set.
+     */
+    public boolean hasDefaultAddressSpace() {
+      return ((bitField0_ & 0x00000200) != 0);
+    }
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     * @return The defaultAddressSpace.
+     */
+    public libghidra.AddressSpaceDescriptor getDefaultAddressSpace() {
+      if (defaultAddressSpaceBuilder_ == null) {
+        return defaultAddressSpace_ == null ? libghidra.AddressSpaceDescriptor.getDefaultInstance() : defaultAddressSpace_;
+      } else {
+        return defaultAddressSpaceBuilder_.getMessage();
+      }
+    }
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     */
+    public Builder setDefaultAddressSpace(libghidra.AddressSpaceDescriptor value) {
+      if (defaultAddressSpaceBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        defaultAddressSpace_ = value;
+      } else {
+        defaultAddressSpaceBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     */
+    public Builder setDefaultAddressSpace(
+        libghidra.AddressSpaceDescriptor.Builder builderForValue) {
+      if (defaultAddressSpaceBuilder_ == null) {
+        defaultAddressSpace_ = builderForValue.build();
+      } else {
+        defaultAddressSpaceBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     */
+    public Builder mergeDefaultAddressSpace(libghidra.AddressSpaceDescriptor value) {
+      if (defaultAddressSpaceBuilder_ == null) {
+        if (((bitField0_ & 0x00000200) != 0) &&
+          defaultAddressSpace_ != null &&
+          defaultAddressSpace_ != libghidra.AddressSpaceDescriptor.getDefaultInstance()) {
+          getDefaultAddressSpaceBuilder().mergeFrom(value);
+        } else {
+          defaultAddressSpace_ = value;
+        }
+      } else {
+        defaultAddressSpaceBuilder_.mergeFrom(value);
+      }
+      if (defaultAddressSpace_ != null) {
+        bitField0_ |= 0x00000200;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     */
+    public Builder clearDefaultAddressSpace() {
+      bitField0_ = (bitField0_ & ~0x00000200);
+      defaultAddressSpace_ = null;
+      if (defaultAddressSpaceBuilder_ != null) {
+        defaultAddressSpaceBuilder_.dispose();
+        defaultAddressSpaceBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     */
+    public libghidra.AddressSpaceDescriptor.Builder getDefaultAddressSpaceBuilder() {
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return getDefaultAddressSpaceFieldBuilder().getBuilder();
+    }
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     */
+    public libghidra.AddressSpaceDescriptorOrBuilder getDefaultAddressSpaceOrBuilder() {
+      if (defaultAddressSpaceBuilder_ != null) {
+        return defaultAddressSpaceBuilder_.getMessageOrBuilder();
+      } else {
+        return defaultAddressSpace_ == null ?
+            libghidra.AddressSpaceDescriptor.getDefaultInstance() : defaultAddressSpace_;
+      }
+    }
+    /**
+     * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        libghidra.AddressSpaceDescriptor, libghidra.AddressSpaceDescriptor.Builder, libghidra.AddressSpaceDescriptorOrBuilder> 
+        getDefaultAddressSpaceFieldBuilder() {
+      if (defaultAddressSpaceBuilder_ == null) {
+        defaultAddressSpaceBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            libghidra.AddressSpaceDescriptor, libghidra.AddressSpaceDescriptor.Builder, libghidra.AddressSpaceDescriptorOrBuilder>(
+                getDefaultAddressSpace(),
+                getParentForChildren(),
+                isClean());
+        defaultAddressSpace_ = null;
+      }
+      return defaultAddressSpaceBuilder_;
+    }
+
+    private int pointerSizeBytes_ ;
+    /**
+     * <code>optional uint32 pointer_size_bytes = 12;</code>
+     * @return Whether the pointerSizeBytes field is set.
+     */
+    @java.lang.Override
+    public boolean hasPointerSizeBytes() {
+      return ((bitField0_ & 0x00000400) != 0);
+    }
+    /**
+     * <code>optional uint32 pointer_size_bytes = 12;</code>
+     * @return The pointerSizeBytes.
+     */
+    @java.lang.Override
+    public int getPointerSizeBytes() {
+      return pointerSizeBytes_;
+    }
+    /**
+     * <code>optional uint32 pointer_size_bytes = 12;</code>
+     * @param value The pointerSizeBytes to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPointerSizeBytes(int value) {
+
+      pointerSizeBytes_ = value;
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional uint32 pointer_size_bytes = 12;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPointerSizeBytes() {
+      bitField0_ = (bitField0_ & ~0x00000400);
+      pointerSizeBytes_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int languageSizeBits_ ;
+    /**
+     * <code>optional uint32 language_size_bits = 13;</code>
+     * @return Whether the languageSizeBits field is set.
+     */
+    @java.lang.Override
+    public boolean hasLanguageSizeBits() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <code>optional uint32 language_size_bits = 13;</code>
+     * @return The languageSizeBits.
+     */
+    @java.lang.Override
+    public int getLanguageSizeBits() {
+      return languageSizeBits_;
+    }
+    /**
+     * <code>optional uint32 language_size_bits = 13;</code>
+     * @param value The languageSizeBits to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLanguageSizeBits(int value) {
+
+      languageSizeBits_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional uint32 language_size_bits = 13;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearLanguageSizeBits() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      languageSizeBits_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object processor_ = "";
+    /**
+     * <code>optional string processor = 14;</code>
+     * @return Whether the processor field is set.
+     */
+    public boolean hasProcessor() {
+      return ((bitField0_ & 0x00001000) != 0);
+    }
+    /**
+     * <code>optional string processor = 14;</code>
+     * @return The processor.
+     */
+    public java.lang.String getProcessor() {
+      java.lang.Object ref = processor_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        processor_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>optional string processor = 14;</code>
+     * @return The bytes for processor.
+     */
+    public com.google.protobuf.ByteString
+        getProcessorBytes() {
+      java.lang.Object ref = processor_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        processor_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>optional string processor = 14;</code>
+     * @param value The processor to set.
+     * @return This builder for chaining.
+     */
+    public Builder setProcessor(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      processor_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional string processor = 14;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearProcessor() {
+      processor_ = getDefaultInstance().getProcessor();
+      bitField0_ = (bitField0_ & ~0x00001000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional string processor = 14;</code>
+     * @param value The bytes for processor to set.
+     * @return This builder for chaining.
+     */
+    public Builder setProcessorBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      processor_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object endianness_ = "";
+    /**
+     * <pre>
+     * "little" or "big", directly from the native language description.
+     * </pre>
+     *
+     * <code>optional string endianness = 15;</code>
+     * @return Whether the endianness field is set.
+     */
+    public boolean hasEndianness() {
+      return ((bitField0_ & 0x00002000) != 0);
+    }
+    /**
+     * <pre>
+     * "little" or "big", directly from the native language description.
+     * </pre>
+     *
+     * <code>optional string endianness = 15;</code>
+     * @return The endianness.
+     */
+    public java.lang.String getEndianness() {
+      java.lang.Object ref = endianness_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        endianness_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * "little" or "big", directly from the native language description.
+     * </pre>
+     *
+     * <code>optional string endianness = 15;</code>
+     * @return The bytes for endianness.
+     */
+    public com.google.protobuf.ByteString
+        getEndiannessBytes() {
+      java.lang.Object ref = endianness_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        endianness_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * "little" or "big", directly from the native language description.
+     * </pre>
+     *
+     * <code>optional string endianness = 15;</code>
+     * @param value The endianness to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEndianness(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      endianness_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * "little" or "big", directly from the native language description.
+     * </pre>
+     *
+     * <code>optional string endianness = 15;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEndianness() {
+      endianness_ = getDefaultInstance().getEndianness();
+      bitField0_ = (bitField0_ & ~0x00002000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * "little" or "big", directly from the native language description.
+     * </pre>
+     *
+     * <code>optional string endianness = 15;</code>
+     * @param value The bytes for endianness to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEndiannessBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      endianness_ = value;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }

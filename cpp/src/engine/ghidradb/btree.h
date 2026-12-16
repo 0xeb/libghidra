@@ -44,7 +44,16 @@ public:
     // the original image bytes stored in the "File Bytes" table (the buffer ids
     // held in its "Chain Buffer IDs" / "Layered Chain Buffer IDs" columns).
     bool readDataChain(int32_t head_buffer_id, std::vector<uint8_t>& out) {
-        return readChainedBuffer(head_buffer_id, out);
+        return readChainedBuffer(head_buffer_id, out, nullptr);
+    }
+
+    // Read a layered chained buffer (a "Layered Chain Buffer IDs" column):
+    // chain pieces that were never written (buffer id -1) read from `source`,
+    // the buffer it layers, at the same offset (ChainedBuffer's uninitialized
+    // data source). Ghidra keeps relocated bytes in this layer.
+    bool readLayeredChain(int32_t head_buffer_id, const std::vector<uint8_t>& source,
+                          std::vector<uint8_t>& out) {
+        return readChainedBuffer(head_buffer_id, out, &source);
     }
 
     std::string getError() const { return error_; }
@@ -73,7 +82,8 @@ private:
     bool traverseFixedKey(int32_t buffer_id, const Schema& schema, RecordCallback& cb);
 
     // Read data from a chained buffer
-    bool readChainedBuffer(int32_t buffer_id, std::vector<uint8_t>& out);
+    bool readChainedBuffer(int32_t buffer_id, std::vector<uint8_t>& out,
+                           const std::vector<uint8_t>* source = nullptr);
 };
 
 // Read the master table from a .gbf file.

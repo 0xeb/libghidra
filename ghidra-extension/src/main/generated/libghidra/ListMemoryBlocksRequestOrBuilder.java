@@ -23,4 +23,57 @@ public interface ListMemoryBlocksRequestOrBuilder extends
    * <code>.libghidra.Pagination page = 2;</code>
    */
   libghidra.PaginationOrBuilder getPageOrBuilder();
+
+  /**
+   * <pre>
+   * Negotiate memory.block_lookup.v1 before sending these constraints: older
+   * hosts ignore unknown fields. Returns at most one containing block, no scan.
+   * </pre>
+   *
+   * <code>optional uint64 contains_address = 3;</code>
+   * @return Whether the containsAddress field is set.
+   */
+  boolean hasContainsAddress();
+  /**
+   * <pre>
+   * Negotiate memory.block_lookup.v1 before sending these constraints: older
+   * hosts ignore unknown fields. Returns at most one containing block, no scan.
+   * </pre>
+   *
+   * <code>optional uint64 contains_address = 3;</code>
+   * @return The containsAddress.
+   */
+  long getContainsAddress();
+
+  /**
+   * <pre>
+   * Exact native space name; absent means default. Requires contains_address.
+   * Empty/unknown space or an out-of-space offset is invalid_argument.
+   * </pre>
+   *
+   * <code>optional string address_space = 4;</code>
+   * @return Whether the addressSpace field is set.
+   */
+  boolean hasAddressSpace();
+  /**
+   * <pre>
+   * Exact native space name; absent means default. Requires contains_address.
+   * Empty/unknown space or an out-of-space offset is invalid_argument.
+   * </pre>
+   *
+   * <code>optional string address_space = 4;</code>
+   * @return The addressSpace.
+   */
+  java.lang.String getAddressSpace();
+  /**
+   * <pre>
+   * Exact native space name; absent means default. Requires contains_address.
+   * Empty/unknown space or an out-of-space offset is invalid_argument.
+   * </pre>
+   *
+   * <code>optional string address_space = 4;</code>
+   * @return The bytes for addressSpace.
+   */
+  com.google.protobuf.ByteString
+      getAddressSpaceBytes();
 }

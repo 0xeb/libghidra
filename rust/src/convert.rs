@@ -74,6 +74,9 @@ impl From<pb::FunctionRecord> for models::FunctionRecord {
             prototype: r.prototype,
             is_thunk: r.is_thunk,
             parameter_count: r.parameter_count,
+            no_return: r.no_return,
+            signature_source: r.signature_source,
+            entry_address_space_name: r.entry_address_space_name,
         }
     }
 }
@@ -604,6 +607,7 @@ impl From<pb::MemoryBlockRecord> for models::MemoryBlockRecord {
             is_initialized: r.is_initialized,
             source_name: r.source_name,
             comment: r.comment,
+            address_space: r.address_space.map(Into::into),
         }
     }
 }
@@ -682,6 +686,36 @@ impl From<pb::FunctionTagMappingRecord> for models::FunctionTagMappingRecord {
         Self {
             function_entry: r.function_entry,
             tag_name: r.tag_name,
+        }
+    }
+}
+
+impl From<pb::AddressSpaceDescriptor> for models::AddressSpaceDescriptor {
+    fn from(r: pb::AddressSpaceDescriptor) -> Self {
+        Self {
+            name: r.name,
+            kind: r.kind,
+            address_size_bits: r.address_size_bits,
+            addressable_unit_size_bytes: r.addressable_unit_size_bytes,
+            min_offset: r.min_offset,
+            max_offset: r.max_offset,
+            is_overlay: r.is_overlay,
+            physical_space_name: r.physical_space_name,
+        }
+    }
+}
+
+impl From<pb::FunctionMutationReceipt> for models::FunctionMutationReceipt {
+    fn from(r: pb::FunctionMutationReceipt) -> Self {
+        let context = r.effect_context.unwrap_or_default();
+        Self {
+            effect_context: models::ExpectedProgramContext {
+                binding_id: context.binding_id,
+                modification_number: context.modification_number,
+            },
+            subject_symbol_id: r.subject_symbol_id,
+            entry_address: r.entry_address,
+            address_space_name: r.address_space_name,
         }
     }
 }

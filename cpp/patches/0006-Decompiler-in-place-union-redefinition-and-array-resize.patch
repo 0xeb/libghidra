@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Elias Bachaalany <elias.bachaalany@gmail.com>
 Date: Fri, 2 Oct 2026 00:00:00 -0700
-Subject: [PATCH 06/11] Decompiler: redefine a union and resize an array in
+Subject: [PATCH 06/13] Decompiler: redefine a union and resize an array in
  place
 
 The union and array counterparts of TypeFactory::redefineStruct (patch 5),

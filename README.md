@@ -19,6 +19,103 @@ Two backends behind one interface:
 
 Every call returns `StatusOr<T>` -- check `.ok()`, then use `.value`.
 
+The C++ live client also supports [dynamic Java execution](cpp/README.md#dynamic-java-on-a-live-host):
+run snippets or complete GhidraScript source against the active program, keep
+optional interpreter sessions, and receive typed values or JSON without rebuilding
+the extension between experiments.
+
+## Conditional function renames
+
+A live host exposes an opaque `binding_id` through `GetRevision`. It changes when the
+source is bound, cleared or reopened, including a source cycle that restores the same
+saved program and revision. It also differs across host instances. Treat it as an opaque
+session value, separate from the program's persistent identity.
+Revision capture uses the database program read lock with bounded acquisition; a
+busy source returns `access_conflict` rather than a stale successful revision.
+Negotiate `session.revision.read_lock.v1` with status `ready` in `GetCapabilities`
+before relying on that synchronized-capture behavior.
+
+```python
+from libghidra import ExpectedProgramContext
+revision = client.get_revision()
+result = client.rename_function(address, "new_name", expected_context=ExpectedProgramContext(
+    revision.binding_id, revision.modification_number))
+```
+
+The host compares both guard fields with the current database program while serializing
+that check and the name change against program writers. A stale guard fails with
+`access_conflict`; a malformed guard fails with `invalid_argument`. Conditional renames
+require an idle database transaction and return the resulting native name, including any
+normalization. Local backends reject guarded renames with `not_supported`; they never
+silently ignore the guard. An absent guard performs the ordinary rename.
+
+A lost reply or an independently uncommitted transaction requires source readback before
+retrying. This operation does not provide multi-operation isolation, SQL rollback, or a
+snapshot across separate reads. Names are not unique function identities.
+
+With `functions.rename.receipt.v1` ready, a successful guarded rename also returns
+an optional receipt with the exact after-write binding/revision, native subject
+symbol ID and qualified entry. The existing response name is canonical at that
+capture point. Success requires independent transaction completion, but the receipt
+is historical, not an atomic post-commit or latest-state snapshot. A later read
+may refer to the renamed subject only while the receipt context still matches
+and the subject ID agrees under revision fences. On a changed context, refresh
+without adopting a different function at the old address. Native numeric IDs can
+be reused after undo/rollback; do not treat them as eternal instance identifiers.
+
+`functions.rename.entry_set.v1` is a separate, stronger capability. It is ready
+only for the standard `ProgramDB` implementation: an independently successful
+guarded rename preserves default-space function entry keys from the expected
+context to the receipt's protected effect context. A freshly fenced current
+context must still equal that effect context before carrying keys forward.
+Names and derived thunk text can change filtering, ordering, ranks and counts;
+those are not preserved. Receipt support alone does not imply this guarantee.
+Custom program/database subclasses and local backends do not advertise it.
+The guarantee assumes native API writers honor the program lock and revision mechanism.
+
+## Native metadata and address spaces
+
+Live `FunctionRecord` values expose optional `no_return` and `signature_source`.
+The first is the engine's effective annotation, including thunk inheritance;
+false does not prove that execution returns. Signature provenance uses native
+SourceType names and is independent of symbol-name provenance. Missing fields
+remain absent in all SDKs, distinct from known false or DEFAULT.
+
+They also expose optional `entry_address_space_name`, the exact native space of
+the same captured `entry_address`. Absence is unqualified; never infer a default
+or physical space. This does not qualify body/start/end offsets, preserve an
+original segmented spelling, or establish operation eligibility. Existing listing
+domain and rich function-mapping costs are unchanged.
+
+On a remote host, a blank `OpenProgram` request describes the current program
+without opening or analyzing it. Its optional metadata includes the default
+address space, pointer size in bytes, language size in bits, processor and
+endianness. Address width, pointer size and language size are separate facts.
+`MemoryBlockRecord.address_space` describes the actual block space, retaining
+overlay identity. Offsets are native byte offsets; display word offsets require
+a separate conversion. Space names and metadata are scoped to the source binding
+and revision, including rebase and undo. Compare only matching spaces during
+containment joins, and revalidate the revision across composed reads.
+
+Negotiate `functions.annotations.v1`, `session.program_metadata.v1` and
+`memory.address_spaces.v1` through `GetCapabilities`. They are ready with an
+active remote program and degraded without one. Local backends currently report
+these features unsupported and leave their new fields absent; blank describe
+requests are not a local-backend capability.
+
+`ListMemoryBlocks` also accepts an optional containing-address lookup and exact
+space name, returning at most one block through the native address index:
+
+```python
+blocks = client.list_memory_blocks(contains_address=address, address_space="ram")
+```
+
+The SDK positively checks `memory.block_lookup.v1` before sending filtered reads.
+An older or unsupported host is rejected; there is no catalog-scan fallback.
+Without a space name, the lookup uses the default space. An empty/unknown space
+or an out-of-space offset is an error; an unmapped address returns no block, and
+no active program is `not_loaded`. Local backends do not support this lookup.
+
 ## Install with an AI agent (recommended)
 
 The fastest way to stand up libghidra end-to-end is to point an AI
@@ -143,16 +240,16 @@ install and no Java at runtime.
 
 ```bash
 # Linux x86_64 (RHEL 8+, Ubuntu 20.04+, Debian 11+, Fedora 29+)
-pip install https://github.com/0xeb/libghidra/releases/download/v0.0.12/libghidra-0.0.12-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+pip install https://github.com/0xeb/libghidra/releases/download/v0.0.13/libghidra-0.0.13-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
 
 # Linux aarch64 (Raspberry Pi 4/5 on 64-bit OS, Ubuntu/Debian arm64)
-pip install https://github.com/0xeb/libghidra/releases/download/v0.0.12/libghidra-0.0.12-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl
+pip install https://github.com/0xeb/libghidra/releases/download/v0.0.13/libghidra-0.0.13-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl
 
 # macOS Apple Silicon (M1/M2/M3/M4)
-pip install https://github.com/0xeb/libghidra/releases/download/v0.0.12/libghidra-0.0.12-cp312-abi3-macosx_26_0_arm64.whl
+pip install https://github.com/0xeb/libghidra/releases/download/v0.0.13/libghidra-0.0.13-cp312-abi3-macosx_26_0_arm64.whl
 
 # Windows x64
-pip install https://github.com/0xeb/libghidra/releases/download/v0.0.12/libghidra-0.0.12-cp312-abi3-win_amd64.whl
+pip install https://github.com/0xeb/libghidra/releases/download/v0.0.13/libghidra-0.0.13-cp312-abi3-win_amd64.whl
 ```
 
 Inspecting an executable **file** offline (rather than a live program) also
@@ -162,11 +259,11 @@ matching Ghidra `language_id`; you can still pass one explicitly on
 `OpenProgramRequest`.
 
 ```bash
-pip install "libghidra[local] @ https://github.com/0xeb/libghidra/releases/download/v0.0.12/libghidra-0.0.12-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+pip install "libghidra[local] @ https://github.com/0xeb/libghidra/releases/download/v0.0.13/libghidra-0.0.13-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
 ```
 
 No wheel for your platform (Intel Mac, Windows on Arm)? The pure-Python
-fallback `libghidra-0.0.12-py3-none-any.whl` inside `libghidra-python-v0.0.12.zip`
+fallback `libghidra-0.0.13-py3-none-any.whl` inside `libghidra-python-v0.0.13.zip`
 on the release page gives you the HTTP/RPC client only -- no local backend.
 
 From a clone, for contributors:
@@ -269,6 +366,40 @@ C++, Rust, or ghidrasql session can reopen any saved program.
 
 Runnable multi-program examples: `python/examples/multi_program_strings.py`,
 `cpp/examples/multi_program_strings.cpp`, `rust/examples/multi_program_strings.rs`.
+
+### Launch a GUI project (C++)
+
+Install the current LibGhidraHost extension into the selected Ghidra distribution,
+then open an existing project and exactly one initial program:
+
+```cpp
+#include "libghidra/ghidra.hpp"
+ghidra::GuiProjectOptions options;
+options.ghidra_dir = "/opt/ghidra"; // GHIDRA_INSTALL_DIR is the fallback
+options.project_dir = "/work/projects";
+options.project_name = "demo";
+options.program_path = "/target.exe";
+auto gui = ghidra::launch_gui_project(options);
+auto status = gui->GetStatus();
+std::cerr << gui.base_url() << "\n" << gui.log_path() << "\n";
+```
+
+`GuiClient` is move-only and exposes `operator->`, `operator*`, `client()`,
+`base_url()`, and `log_path()`. It disconnects on destruction; Ghidra and its RPC
+host remain running. Save/discard and tool closure stay under GUI control.
+The active program follows the selected GUI tab after startup.
+
+`GuiProjectOptions` accepts `bind`, `port`, `auth_token`, `startup_timeout`, and
+`read_timeout`. Defaults are loopback, an automatically allocated port (`0`),
+300 seconds for startup, and 120 seconds for RPC reads. Startup returns only after
+GUI health and the requested program's revision identity have been verified.
+It does not wait for analysis to finish. Failures throw `std::runtime_error`
+with the failed phase and per-launch log path. A failed or timed-out startup
+cancels unfinished automatic host activation and leaves any opened GUI available.
+On Linux, an accessible X display is required. Ghidra's Windows scripts cannot
+represent `!` in launch paths; such paths fail with a diagnostic.
+
+See [GUI project example](cpp/examples/gui_project.cpp) for a complete executable.
 
 ### Headless process ownership
 

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Elias Bachaalany <elias.bachaalany@gmail.com>
 Date: Mon, 28 Sep 2026 01:00:00 -0700
-Subject: [PATCH 04/11] Decompiler: per-architecture Sleigh translator
+Subject: [PATCH 04/13] Decompiler: per-architecture Sleigh translator
 
 SleighArchitecture cached one Sleigh translator per language in a
 process-wide static map and, when another architecture of the same language

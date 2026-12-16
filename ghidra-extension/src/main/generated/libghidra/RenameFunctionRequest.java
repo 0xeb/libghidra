@@ -7,7 +7,8 @@ package libghidra;
 
 /**
  * <pre>
- * Field 1 reserved for future common request context.
+ * With expected_context, mismatch fails with access_conflict before changing the name.
+ * Unsupported backends must reject the guard, never perform an unconditional rename.
  * </pre>
  *
  * Protobuf type {@code libghidra.RenameFunctionRequest}
@@ -45,6 +46,33 @@ private static final long serialVersionUID = 0L;
     return libghidra.FunctionsProto.internal_static_libghidra_RenameFunctionRequest_fieldAccessorTable
         .ensureFieldAccessorsInitialized(
             libghidra.RenameFunctionRequest.class, libghidra.RenameFunctionRequest.Builder.class);
+  }
+
+  private int bitField0_;
+  public static final int EXPECTED_CONTEXT_FIELD_NUMBER = 1;
+  private libghidra.ExpectedProgramContext expectedContext_;
+  /**
+   * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+   * @return Whether the expectedContext field is set.
+   */
+  @java.lang.Override
+  public boolean hasExpectedContext() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+   * @return The expectedContext.
+   */
+  @java.lang.Override
+  public libghidra.ExpectedProgramContext getExpectedContext() {
+    return expectedContext_ == null ? libghidra.ExpectedProgramContext.getDefaultInstance() : expectedContext_;
+  }
+  /**
+   * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+   */
+  @java.lang.Override
+  public libghidra.ExpectedProgramContextOrBuilder getExpectedContextOrBuilder() {
+    return expectedContext_ == null ? libghidra.ExpectedProgramContext.getDefaultInstance() : expectedContext_;
   }
 
   public static final int ADDRESS_FIELD_NUMBER = 2;
@@ -111,6 +139,9 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public void writeTo(com.google.protobuf.CodedOutputStream output)
                       throws java.io.IOException {
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeMessage(1, getExpectedContext());
+    }
     if (address_ != 0L) {
       output.writeUInt64(2, address_);
     }
@@ -126,6 +157,10 @@ private static final long serialVersionUID = 0L;
     if (size != -1) return size;
 
     size = 0;
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(1, getExpectedContext());
+    }
     if (address_ != 0L) {
       size += com.google.protobuf.CodedOutputStream
         .computeUInt64Size(2, address_);
@@ -148,6 +183,11 @@ private static final long serialVersionUID = 0L;
     }
     libghidra.RenameFunctionRequest other = (libghidra.RenameFunctionRequest) obj;
 
+    if (hasExpectedContext() != other.hasExpectedContext()) return false;
+    if (hasExpectedContext()) {
+      if (!getExpectedContext()
+          .equals(other.getExpectedContext())) return false;
+    }
     if (getAddress()
         != other.getAddress()) return false;
     if (!getNewName()
@@ -163,6 +203,10 @@ private static final long serialVersionUID = 0L;
     }
     int hash = 41;
     hash = (19 * hash) + getDescriptor().hashCode();
+    if (hasExpectedContext()) {
+      hash = (37 * hash) + EXPECTED_CONTEXT_FIELD_NUMBER;
+      hash = (53 * hash) + getExpectedContext().hashCode();
+    }
     hash = (37 * hash) + ADDRESS_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getAddress());
@@ -267,7 +311,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Field 1 reserved for future common request context.
+   * With expected_context, mismatch fails with access_conflict before changing the name.
+   * Unsupported backends must reject the guard, never perform an unconditional rename.
    * </pre>
    *
    * Protobuf type {@code libghidra.RenameFunctionRequest}
@@ -291,18 +336,29 @@ private static final long serialVersionUID = 0L;
 
     // Construct using libghidra.RenameFunctionRequest.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        getExpectedContextFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
       super.clear();
       bitField0_ = 0;
+      expectedContext_ = null;
+      if (expectedContextBuilder_ != null) {
+        expectedContextBuilder_.dispose();
+        expectedContextBuilder_ = null;
+      }
       address_ = 0L;
       newName_ = "";
       return this;
@@ -338,12 +394,20 @@ private static final long serialVersionUID = 0L;
 
     private void buildPartial0(libghidra.RenameFunctionRequest result) {
       int from_bitField0_ = bitField0_;
+      int to_bitField0_ = 0;
       if (((from_bitField0_ & 0x00000001) != 0)) {
-        result.address_ = address_;
+        result.expectedContext_ = expectedContextBuilder_ == null
+            ? expectedContext_
+            : expectedContextBuilder_.build();
+        to_bitField0_ |= 0x00000001;
       }
       if (((from_bitField0_ & 0x00000002) != 0)) {
+        result.address_ = address_;
+      }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
         result.newName_ = newName_;
       }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -358,12 +422,15 @@ private static final long serialVersionUID = 0L;
 
     public Builder mergeFrom(libghidra.RenameFunctionRequest other) {
       if (other == libghidra.RenameFunctionRequest.getDefaultInstance()) return this;
+      if (other.hasExpectedContext()) {
+        mergeExpectedContext(other.getExpectedContext());
+      }
       if (other.getAddress() != 0L) {
         setAddress(other.getAddress());
       }
       if (!other.getNewName().isEmpty()) {
         newName_ = other.newName_;
-        bitField0_ |= 0x00000002;
+        bitField0_ |= 0x00000004;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -392,14 +459,21 @@ private static final long serialVersionUID = 0L;
             case 0:
               done = true;
               break;
+            case 10: {
+              input.readMessage(
+                  getExpectedContextFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000001;
+              break;
+            } // case 10
             case 16: {
               address_ = input.readUInt64();
-              bitField0_ |= 0x00000001;
+              bitField0_ |= 0x00000002;
               break;
             } // case 16
             case 26: {
               newName_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00000002;
+              bitField0_ |= 0x00000004;
               break;
             } // case 26
             default: {
@@ -419,6 +493,127 @@ private static final long serialVersionUID = 0L;
     }
     private int bitField0_;
 
+    private libghidra.ExpectedProgramContext expectedContext_;
+    private com.google.protobuf.SingleFieldBuilder<
+        libghidra.ExpectedProgramContext, libghidra.ExpectedProgramContext.Builder, libghidra.ExpectedProgramContextOrBuilder> expectedContextBuilder_;
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     * @return Whether the expectedContext field is set.
+     */
+    public boolean hasExpectedContext() {
+      return ((bitField0_ & 0x00000001) != 0);
+    }
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     * @return The expectedContext.
+     */
+    public libghidra.ExpectedProgramContext getExpectedContext() {
+      if (expectedContextBuilder_ == null) {
+        return expectedContext_ == null ? libghidra.ExpectedProgramContext.getDefaultInstance() : expectedContext_;
+      } else {
+        return expectedContextBuilder_.getMessage();
+      }
+    }
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     */
+    public Builder setExpectedContext(libghidra.ExpectedProgramContext value) {
+      if (expectedContextBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        expectedContext_ = value;
+      } else {
+        expectedContextBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000001;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     */
+    public Builder setExpectedContext(
+        libghidra.ExpectedProgramContext.Builder builderForValue) {
+      if (expectedContextBuilder_ == null) {
+        expectedContext_ = builderForValue.build();
+      } else {
+        expectedContextBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000001;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     */
+    public Builder mergeExpectedContext(libghidra.ExpectedProgramContext value) {
+      if (expectedContextBuilder_ == null) {
+        if (((bitField0_ & 0x00000001) != 0) &&
+          expectedContext_ != null &&
+          expectedContext_ != libghidra.ExpectedProgramContext.getDefaultInstance()) {
+          getExpectedContextBuilder().mergeFrom(value);
+        } else {
+          expectedContext_ = value;
+        }
+      } else {
+        expectedContextBuilder_.mergeFrom(value);
+      }
+      if (expectedContext_ != null) {
+        bitField0_ |= 0x00000001;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     */
+    public Builder clearExpectedContext() {
+      bitField0_ = (bitField0_ & ~0x00000001);
+      expectedContext_ = null;
+      if (expectedContextBuilder_ != null) {
+        expectedContextBuilder_.dispose();
+        expectedContextBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     */
+    public libghidra.ExpectedProgramContext.Builder getExpectedContextBuilder() {
+      bitField0_ |= 0x00000001;
+      onChanged();
+      return getExpectedContextFieldBuilder().getBuilder();
+    }
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     */
+    public libghidra.ExpectedProgramContextOrBuilder getExpectedContextOrBuilder() {
+      if (expectedContextBuilder_ != null) {
+        return expectedContextBuilder_.getMessageOrBuilder();
+      } else {
+        return expectedContext_ == null ?
+            libghidra.ExpectedProgramContext.getDefaultInstance() : expectedContext_;
+      }
+    }
+    /**
+     * <code>.libghidra.ExpectedProgramContext expected_context = 1;</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        libghidra.ExpectedProgramContext, libghidra.ExpectedProgramContext.Builder, libghidra.ExpectedProgramContextOrBuilder> 
+        getExpectedContextFieldBuilder() {
+      if (expectedContextBuilder_ == null) {
+        expectedContextBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            libghidra.ExpectedProgramContext, libghidra.ExpectedProgramContext.Builder, libghidra.ExpectedProgramContextOrBuilder>(
+                getExpectedContext(),
+                getParentForChildren(),
+                isClean());
+        expectedContext_ = null;
+      }
+      return expectedContextBuilder_;
+    }
+
     private long address_ ;
     /**
      * <code>uint64 address = 2;</code>
@@ -436,7 +631,7 @@ private static final long serialVersionUID = 0L;
     public Builder setAddress(long value) {
 
       address_ = value;
-      bitField0_ |= 0x00000001;
+      bitField0_ |= 0x00000002;
       onChanged();
       return this;
     }
@@ -445,7 +640,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearAddress() {
-      bitField0_ = (bitField0_ & ~0x00000001);
+      bitField0_ = (bitField0_ & ~0x00000002);
       address_ = 0L;
       onChanged();
       return this;
@@ -494,7 +689,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       if (value == null) { throw new NullPointerException(); }
       newName_ = value;
-      bitField0_ |= 0x00000002;
+      bitField0_ |= 0x00000004;
       onChanged();
       return this;
     }
@@ -504,7 +699,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearNewName() {
       newName_ = getDefaultInstance().getNewName();
-      bitField0_ = (bitField0_ & ~0x00000002);
+      bitField0_ = (bitField0_ & ~0x00000004);
       onChanged();
       return this;
     }
@@ -518,7 +713,7 @@ private static final long serialVersionUID = 0L;
       if (value == null) { throw new NullPointerException(); }
       checkByteStringIsUtf8(value);
       newName_ = value;
-      bitField0_ |= 0x00000002;
+      bitField0_ |= 0x00000004;
       onChanged();
       return this;
     }

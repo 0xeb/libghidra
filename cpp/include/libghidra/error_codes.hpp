@@ -44,6 +44,8 @@ inline constexpr const char* kAccessConflict = "access_conflict";
 inline constexpr const char* kAnalysisRunning = "analysis_running";
 /// The request was cancelled.
 inline constexpr const char* kCancelled = "cancelled";
+/// Java execution or result conversion failed.
+inline constexpr const char* kExecutionError = "execution_error";
 /// The backend failed for a reason the request cannot fix.
 inline constexpr const char* kInternalError = "internal_error";
 /// The host does not know the RPC method.

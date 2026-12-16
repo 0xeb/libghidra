@@ -44,6 +44,12 @@ public final class RpcDispatcher {
 		}
 		try {
 			switch (request.getMethod()) {
+				case "libghidra.JavaService/CreateJavaSession":
+				case "libghidra.JavaService/ListJavaSessions":
+				case "libghidra.JavaService/ResetJavaSession":
+				case "libghidra.JavaService/CloseJavaSession":
+				case "libghidra.JavaService/ExecuteJava":
+					return JavaRpcCodec.dispatch(request, callbacks.javaOperations());
 				case "libghidra.HealthService/GetStatus":
 					return healthGetStatus(request);
 				case "libghidra.HealthService/GetCapabilities":
@@ -114,6 +120,12 @@ public final class RpcDispatcher {
 					return functionsCreateFunction(request);
 				case "libghidra.FunctionsService/RenameFunction":
 					return functionsRenameFunction(request);
+				case "libghidra.FunctionsService/GetFunctionFacts":
+					return functionsGetFunctionFacts(request);
+				case "libghidra.FunctionsService/SetFunctionNoReturn":
+					return functionsSetFunctionNoReturn(request);
+				case "libghidra.FunctionsService/DeleteFunctionDefinition":
+					return functionsDeleteFunctionDefinition(request);
 				case "libghidra.FunctionsService/ListBasicBlocks":
 					return functionsListBasicBlocks(request);
 				case "libghidra.FunctionsService/ListCFGEdges":
@@ -276,6 +288,11 @@ public final class RpcDispatcher {
 			return error(SessionRpcException.INVALID_PAYLOAD, e.getMessage());
 		}
 		catch (SessionRpcException e) {
+			Any details = RpcErrorDetails.pack(e.details());
+			if (details != null) {
+				return error(e.code(), e.getMessage()).toBuilder()
+					.setErrorDetails(details).build();
+			}
 			return error(e.code(), e.getMessage());
 		}
 		catch (Exception e) {
@@ -447,7 +464,7 @@ public final class RpcDispatcher {
 				protoRequest.getCompilerSpecId(),
 				protoRequest.getFormat(),
 				protoRequest.getBaseAddress()));
-		libghidra.OpenProgramResponse proto = libghidra.OpenProgramResponse.newBuilder()
+		libghidra.OpenProgramResponse.Builder proto = libghidra.OpenProgramResponse.newBuilder()
 			.setProgramName(nullable(response != null ? response.programName() : null))
 			.setLanguageId(nullable(response != null ? response.languageId() : null))
 			.setCompilerSpec(nullable(response != null ? response.compilerSpec() : null))
@@ -456,9 +473,15 @@ public final class RpcDispatcher {
 			.setSha256(nullable(response != null ? response.sha256() : null))
 			.setExecutableFormat(nullable(response != null ? response.executableFormat() : null))
 			.setEntryPoint(response != null ? response.entryPoint() : 0L)
-			.setHasEntryPoint(response != null && response.hasEntryPoint())
-			.build();
-		return ok(proto, 0L);
+			.setHasEntryPoint(response != null && response.hasEntryPoint());
+		if (response != null) {
+			if (response.defaultAddressSpace() != null) proto.setDefaultAddressSpace(toAddressSpaceProto(response.defaultAddressSpace()));
+			if (response.pointerSizeBytes() != null) proto.setPointerSizeBytes(response.pointerSizeBytes());
+			if (response.languageSizeBits() != null) proto.setLanguageSizeBits(response.languageSizeBits());
+			if (response.processor() != null) proto.setProcessor(response.processor());
+			if (response.endianness() != null) proto.setEndianness(response.endianness());
+		}
+		return ok(proto.build(), 0L);
 	}
 
 	private libghidra.RpcResponse sessionCloseProgram(libghidra.RpcRequest request)
@@ -519,6 +542,7 @@ public final class RpcDispatcher {
 			.setFileId(nullable(response != null ? response.fileId() : null))
 			.setFileVersion(response != null ? response.fileVersion() : 0)
 			.setFileLastModifiedTime(response != null ? response.fileLastModifiedTime() : 0L)
+			.setBindingId(nullable(response != null ? response.bindingId() : null))
 			.build();
 		return ok(proto, modificationNumber);
 	}
@@ -825,24 +849,13 @@ public final class RpcDispatcher {
 		MemoryContract.ListMemoryBlocksResponse response = callbacks.listMemoryBlocks(
 			new MemoryContract.ListMemoryBlocksRequest(
 				limit,
-				offset));
+				offset, protoRequest.hasContainsAddress() ? protoRequest.getContainsAddress() : null,
+				protoRequest.hasAddressSpace() ? protoRequest.getAddressSpace() : null));
 		libghidra.ListMemoryBlocksResponse.Builder out =
 			libghidra.ListMemoryBlocksResponse.newBuilder();
 		if (response != null && response.blocks() != null) {
 			for (MemoryContract.MemoryBlockRecord row : response.blocks()) {
-				out.addBlocks(libghidra.MemoryBlockRecord.newBuilder()
-					.setName(row.name() != null ? row.name() : "")
-					.setStartAddress(row.startAddress())
-					.setEndAddress(row.endAddress())
-					.setSize(row.size())
-					.setIsRead(row.isRead())
-					.setIsWrite(row.isWrite())
-					.setIsExecute(row.isExecute())
-					.setIsVolatile(row.isVolatile())
-					.setIsInitialized(row.isInitialized())
-					.setSourceName(row.sourceName() != null ? row.sourceName() : "")
-					.setComment(row.comment() != null ? row.comment() : "")
-					.build());
+				out.addBlocks(toMemoryBlockRecordProto(row));
 			}
 		}
 		return ok(out.build(), 0L);
@@ -850,7 +863,7 @@ public final class RpcDispatcher {
 
 	private static libghidra.MemoryBlockRecord toMemoryBlockRecordProto(
 			MemoryContract.MemoryBlockRecord row) {
-		return libghidra.MemoryBlockRecord.newBuilder()
+		libghidra.MemoryBlockRecord.Builder out = libghidra.MemoryBlockRecord.newBuilder()
 			.setName(row.name() != null ? row.name() : "")
 			.setStartAddress(row.startAddress())
 			.setEndAddress(row.endAddress())
@@ -861,8 +874,9 @@ public final class RpcDispatcher {
 			.setIsVolatile(row.isVolatile())
 			.setIsInitialized(row.isInitialized())
 			.setSourceName(row.sourceName() != null ? row.sourceName() : "")
-			.setComment(row.comment() != null ? row.comment() : "")
-			.build();
+			.setComment(row.comment() != null ? row.comment() : "");
+		if (row.addressSpace() != null) out.setAddressSpace(toAddressSpaceProto(row.addressSpace()));
+		return out.build();
 	}
 
 	private libghidra.RpcResponse memoryCreateMemoryBlock(libghidra.RpcRequest request)
@@ -1048,6 +1062,40 @@ public final class RpcDispatcher {
 			.build(), 0L);
 	}
 
+	private libghidra.RpcResponse functionsGetFunctionFacts(libghidra.RpcRequest request)
+			throws InvalidProtocolBufferException {
+		if(request.hasPayload() && request.getPayload().getValue().size()>8192)
+			throw SessionRpcException.invalidArgument("annotation request exceeds admission limit");
+		var wire=unpackPayload(request,libghidra.GetFunctionFactsRequest.class,libghidra.GetFunctionFactsRequest.getDefaultInstance());
+		var decoded=FunctionAnnotationRpcCodec.request(wire);
+		var report=callbacks.getFunctionFacts(decoded);
+		FunctionAnnotationRpcCodec.requireSuccess(report,decoded);
+		return ok(FunctionAnnotationRpcCodec.report(report),0L);
+	}
+
+	private libghidra.RpcResponse functionsSetFunctionNoReturn(libghidra.RpcRequest request)
+			throws InvalidProtocolBufferException {
+		if(request.hasPayload() && request.getPayload().getValue().size()>8192)
+			throw SessionRpcException.invalidArgument("annotation request exceeds admission limit");
+		var wire=unpackPayload(request,libghidra.SetFunctionNoReturnRequest.class,libghidra.SetFunctionNoReturnRequest.getDefaultInstance());
+		var decoded=FunctionAnnotationRpcCodec.request(wire);
+		var report=callbacks.setFunctionNoReturn(decoded);
+		FunctionAnnotationRpcCodec.requireSuccess(report,decoded);
+		return ok(FunctionAnnotationRpcCodec.report(report),0L);
+	}
+
+	private libghidra.RpcResponse functionsDeleteFunctionDefinition(libghidra.RpcRequest request)
+			throws InvalidProtocolBufferException {
+		if (request.hasPayload() && request.getPayload().getValue().size() > 8192)
+			throw SessionRpcException.invalidArgument("single deletion request exceeds admission limit");
+		var proto = unpackPayload(request, libghidra.DeleteFunctionDefinitionRequest.class,
+			libghidra.DeleteFunctionDefinitionRequest.getDefaultInstance());
+		var decoded = FunctionDeletionRpcCodec.request(proto);
+		var report = callbacks.deleteFunctionDefinition(decoded);
+		FunctionDeletionRpcCodec.requireSuccess(report, decoded);
+		return ok(FunctionDeletionRpcCodec.report(report), 0L);
+	}
+
 	private libghidra.RpcResponse functionsRenameFunction(libghidra.RpcRequest request)
 			throws InvalidProtocolBufferException {
 		libghidra.RenameFunctionRequest protoRequest = unpackPayload(request,
@@ -1056,17 +1104,27 @@ public final class RpcDispatcher {
 		FunctionsContract.RenameFunctionResponse response = callbacks.renameFunction(
 			new FunctionsContract.RenameFunctionRequest(
 				protoRequest.getAddress(),
-				protoRequest.getNewName()));
+				protoRequest.getNewName(),
+				protoRequest.hasExpectedContext() ? new SessionContract.ExpectedProgramContext(
+					protoRequest.getExpectedContext().getBindingId(),
+					protoRequest.getExpectedContext().hasModificationNumber()
+						? protoRequest.getExpectedContext().getModificationNumber() : null) : null));
 		requireEffect(response != null && response.renamed(),
 			response != null ? response.errorCode() : null,
 			response != null ? response.errorMessage() : null,
 			"RenameFunction");
-		libghidra.RenameFunctionResponse proto =
-			libghidra.RenameFunctionResponse.newBuilder()
-				.setRenamed(response != null && response.renamed())
-				.setName(nullable(response != null ? response.name() : null))
-				.build();
-		return ok(proto, 0L);
+		var proto = libghidra.RenameFunctionResponse.newBuilder()
+			.setRenamed(response.renamed()).setName(nullable(response.name()));
+		if (response.receipt() != null) {
+			var receipt = response.receipt();
+			var context = libghidra.ExpectedProgramContext.newBuilder().setBindingId(receipt.effectContext().bindingId());
+			if (receipt.effectContext().modificationNumber() != null)
+				context.setModificationNumber(receipt.effectContext().modificationNumber());
+			proto.setReceipt(libghidra.FunctionMutationReceipt.newBuilder().setEffectContext(context)
+				.setSubjectSymbolId(receipt.subjectSymbolId()).setEntryAddress(receipt.entryAddress())
+				.setAddressSpaceName(receipt.addressSpaceName()));
+		}
+		return ok(proto.build(), 0L);
 	}
 
 	private libghidra.RpcResponse functionsListBasicBlocks(libghidra.RpcRequest request)
@@ -2939,8 +2997,17 @@ public final class RpcDispatcher {
 			.build();
 	}
 
+	private static libghidra.AddressSpaceDescriptor toAddressSpaceProto(
+			libghidra.host.contract.CommonContract.AddressSpaceDescriptor row) {
+		var out = libghidra.AddressSpaceDescriptor.newBuilder().setName(row.name()).setKind(row.kind())
+			.setAddressSizeBits(row.addressSizeBits()).setAddressableUnitSizeBytes(row.addressableUnitSizeBytes())
+			.setMinOffset(row.minOffset()).setMaxOffset(row.maxOffset()).setIsOverlay(row.isOverlay());
+		if (row.physicalSpaceName() != null) out.setPhysicalSpaceName(row.physicalSpaceName());
+		return out.build();
+	}
+
 	private static libghidra.FunctionRecord toFunctionRecord(FunctionsContract.FunctionRecord row) {
-		return libghidra.FunctionRecord.newBuilder()
+		libghidra.FunctionRecord.Builder out = libghidra.FunctionRecord.newBuilder()
 			.setEntryAddress(row.entryAddress())
 			.setName(nullable(row.name()))
 			.setStartAddress(row.startAddress())
@@ -2949,8 +3016,11 @@ public final class RpcDispatcher {
 			.setNamespaceName(nullable(row.namespaceName()))
 			.setPrototype(nullable(row.prototype()))
 			.setIsThunk(row.isThunk())
-			.setParameterCount(row.parameterCount())
-			.build();
+			.setParameterCount(row.parameterCount());
+		if (row.noReturn() != null) out.setNoReturn(row.noReturn());
+		if (row.signatureSource() != null) out.setSignatureSource(row.signatureSource());
+		if (row.entryAddressSpaceName() != null) out.setEntryAddressSpaceName(row.entryAddressSpaceName());
+		return out.build();
 	}
 
 	private static libghidra.SymbolRecord toSymbolRecord(SymbolsContract.SymbolRecord row) {

@@ -278,6 +278,14 @@ bool ArchAdapter::isExternalStub(std::uint64_t address) const {
   return project_ != nullptr && project_->externalStubs().count(address) != 0;
 }
 
+std::string ArchAdapter::functionNamespace(std::uint64_t entry, const Scope* scope) const {
+  if (project_ != nullptr) {
+    const auto& libraries = project_->libraryNamespaces();
+    if (auto it = libraries.find(entry); it != libraries.end()) return it->second;
+  }
+  return libghidra::detail::namespace_path(scope);
+}
+
 bool ArchAdapter::fromProject() const {
   return project_ != nullptr && project_->isProjectLoaded();
 }
@@ -388,7 +396,7 @@ std::vector<FunctionRecord> ArchAdapter::listFunctions(std::uint64_t range_start
         fns.push_back({mapped->getAddr().getOffset(), fsym->getName(),
                        sz > 0 ? static_cast<std::uint64_t>(sz) : 0,
                        const_cast<FunctionSymbol*>(fsym)->getFunction(),
-                       libghidra::detail::namespace_path(scope)});
+                       functionNamespace(mapped->getAddr().getOffset(), scope)});
       }
     });
     // Namespaces are walked one after another; the size rule below needs the
@@ -452,7 +460,7 @@ std::optional<FunctionRecord> ArchAdapter::getFunction(std::uint64_t requested) 
       rec.entry_address = address;
       rec.start_address = address;
       rec.name = fsym->getName();
-      rec.namespace_name = libghidra::detail::namespace_path(fsym->getScope());
+      rec.namespace_name = functionNamespace(address, fsym->getScope());
       rec.is_thunk = isProjectThunk(address);
       int4 sz = fsym->getBytesConsumed();
       rec.size = (sz > 0) ? static_cast<std::uint64_t>(sz) : 0;
@@ -467,8 +475,8 @@ std::optional<FunctionRecord> ArchAdapter::getFunction(std::uint64_t requested) 
     rec.start_address = rec.entry_address;
     rec.name = fd->getName();
     rec.is_thunk = isProjectThunk(rec.entry_address);
-    rec.namespace_name = libghidra::detail::namespace_path(
-        fd->getSymbol() != nullptr ? fd->getSymbol()->getScope() : nullptr);
+    rec.namespace_name = functionNamespace(
+        rec.entry_address, fd->getSymbol() != nullptr ? fd->getSymbol()->getScope() : nullptr);
     {
       FunctionSignatureRecord sig = signatureRecord(arch_, fd, project_, type_categories_);
       rec.prototype = std::move(sig.prototype);
@@ -489,15 +497,17 @@ namespace {
 
 // RuntimeMappers.toSymbolRecord: Symbol.getName(true) / getParentNamespace()
 // .getName(true), and the SymbolType's own spelling ("Function", "Label").
+// `namespace_name` is the function's namespace as listings report it
+// (ArchAdapter::functionNamespace): a library function's scope is the global one.
 SymbolRecord functionRecord(const Symbol* sym, std::uint64_t address, std::uint64_t id,
-                            std::string source) {
+                            std::string source, std::string namespace_name) {
   SymbolRecord rec;
   rec.symbol_id = id;
   rec.source = std::move(source);
   rec.address = address;
   rec.name = sym->getName();
-  rec.namespace_name = libghidra::detail::namespace_path(sym->getScope());
-  rec.full_name = sym->getScope()->getParent() == nullptr
+  rec.namespace_name = std::move(namespace_name);
+  rec.full_name = rec.namespace_name == "Global"
                       ? sym->getName()
                       : rec.namespace_name + "::" + sym->getName();
   rec.is_primary = true;
@@ -538,7 +548,8 @@ std::vector<SymbolRecord> ArchAdapter::listSymbols(std::uint64_t range_start,
             if (addr < range_start || addr > range_end || isExternalStub(addr)) continue;
             result.push_back(functionRecord(
                 fsym, addr, project_ != nullptr ? project_->functionSymbolId(addr) : 0,
-                project_ != nullptr ? project_->functionSymbolSource(addr) : std::string()));
+                project_ != nullptr ? project_->functionSymbolSource(addr) : std::string(),
+                functionNamespace(addr, fsym->getScope())));
           }
         });
     if (project_ != nullptr) {
@@ -583,12 +594,14 @@ std::optional<SymbolRecord> ArchAdapter::getSymbol(std::uint64_t address) {
         return flagged(functionRecord(fd->getSymbol(), address,
                                       project_ != nullptr ? project_->functionSymbolId(address) : 0,
                                       project_ != nullptr ? project_->functionSymbolSource(address)
-                                                          : std::string()));
+                                                          : std::string(),
+                                      functionNamespace(address, fd->getSymbol()->getScope())));
       SymbolEntry* entry = libghidra::detail::find_addr_any_scope(arch_, addr);
       return flagged(functionRecord(entry->getSymbol(), address,
                                     project_ != nullptr ? project_->functionSymbolId(address) : 0,
                                     project_ != nullptr ? project_->functionSymbolSource(address)
-                                                        : std::string()));
+                                                        : std::string(),
+                                    functionNamespace(address, entry->getSymbol()->getScope())));
     }
     if (project_ == nullptr) return std::nullopt;
     if (auto label = project_->primaryLabel(address)) return flagged(labelRecord(*label));
@@ -1037,7 +1050,12 @@ std::vector<TypeAliasRecord> ArchAdapter::listTypeAliases(
       rec.type_id = typeId(dt);
       rec.path_name = typePath(dt);
       rec.name = dt->getName();
-      rec.target_type = typePath(target);  // a Ghidra path, as the host spells it
+      // The host reports TypeDef.getBaseDataType(): the end of the typedef
+      // chain, not the next link (a DWARF typedef often names another one).
+      Datatype* base = target;
+      for (int depth = 0; depth < 64 && base->getTypedef() != nullptr; ++depth)
+        base = base->getTypedef();
+      rec.target_type = typePath(base);  // a Ghidra path, as the host spells it
       rec.declaration = "typedef " + target->getName() + " " + dt->getName();
       result.push_back(std::move(rec));
     }
@@ -1081,7 +1099,7 @@ std::vector<TypeUnionRecord> ArchAdapter::listTypeUnions(
 std::vector<MemoryBlockRecord> ArchAdapter::listMemoryBlocks() {
   std::vector<MemoryBlockRecord> result;
   if (!arch_ || project_ == nullptr) return result;
-  for (const auto& b : project_->memoryBlocks()) {
+  for (const auto& b : project_->listedMemoryBlocks()) {
     MemoryBlockRecord rec;
     rec.name = b.name;
     rec.start_address = b.start;
@@ -1452,6 +1470,7 @@ bool decompile_perform(Architecture* arch, const ghidra_standalone::Decompiler* 
   fd->followFlow(baddr, eaddr);
   arch->allacts.getCurrent()->reset(*fd);
   int4 res = arch->allacts.getCurrent()->perform(*fd);
+  if (project != nullptr) project->commentsAfterFlow(fd);
   return res >= 0;
 }
 

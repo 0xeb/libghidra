@@ -31,6 +31,7 @@ private static final long serialVersionUID = 0L;
     super(builder);
   }
   private ListMemoryBlocksRequest() {
+    addressSpace_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -73,6 +74,97 @@ private static final long serialVersionUID = 0L;
     return page_ == null ? libghidra.Pagination.getDefaultInstance() : page_;
   }
 
+  public static final int CONTAINS_ADDRESS_FIELD_NUMBER = 3;
+  private long containsAddress_ = 0L;
+  /**
+   * <pre>
+   * Negotiate memory.block_lookup.v1 before sending these constraints: older
+   * hosts ignore unknown fields. Returns at most one containing block, no scan.
+   * </pre>
+   *
+   * <code>optional uint64 contains_address = 3;</code>
+   * @return Whether the containsAddress field is set.
+   */
+  @java.lang.Override
+  public boolean hasContainsAddress() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * Negotiate memory.block_lookup.v1 before sending these constraints: older
+   * hosts ignore unknown fields. Returns at most one containing block, no scan.
+   * </pre>
+   *
+   * <code>optional uint64 contains_address = 3;</code>
+   * @return The containsAddress.
+   */
+  @java.lang.Override
+  public long getContainsAddress() {
+    return containsAddress_;
+  }
+
+  public static final int ADDRESS_SPACE_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object addressSpace_ = "";
+  /**
+   * <pre>
+   * Exact native space name; absent means default. Requires contains_address.
+   * Empty/unknown space or an out-of-space offset is invalid_argument.
+   * </pre>
+   *
+   * <code>optional string address_space = 4;</code>
+   * @return Whether the addressSpace field is set.
+   */
+  @java.lang.Override
+  public boolean hasAddressSpace() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * Exact native space name; absent means default. Requires contains_address.
+   * Empty/unknown space or an out-of-space offset is invalid_argument.
+   * </pre>
+   *
+   * <code>optional string address_space = 4;</code>
+   * @return The addressSpace.
+   */
+  @java.lang.Override
+  public java.lang.String getAddressSpace() {
+    java.lang.Object ref = addressSpace_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      addressSpace_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Exact native space name; absent means default. Requires contains_address.
+   * Empty/unknown space or an out-of-space offset is invalid_argument.
+   * </pre>
+   *
+   * <code>optional string address_space = 4;</code>
+   * @return The bytes for addressSpace.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getAddressSpaceBytes() {
+    java.lang.Object ref = addressSpace_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      addressSpace_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -90,6 +182,12 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(2, getPage());
     }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeUInt64(3, containsAddress_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 4, addressSpace_);
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -102,6 +200,13 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(2, getPage());
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeUInt64Size(3, containsAddress_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, addressSpace_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -123,6 +228,16 @@ private static final long serialVersionUID = 0L;
       if (!getPage()
           .equals(other.getPage())) return false;
     }
+    if (hasContainsAddress() != other.hasContainsAddress()) return false;
+    if (hasContainsAddress()) {
+      if (getContainsAddress()
+          != other.getContainsAddress()) return false;
+    }
+    if (hasAddressSpace() != other.hasAddressSpace()) return false;
+    if (hasAddressSpace()) {
+      if (!getAddressSpace()
+          .equals(other.getAddressSpace())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -137,6 +252,15 @@ private static final long serialVersionUID = 0L;
     if (hasPage()) {
       hash = (37 * hash) + PAGE_FIELD_NUMBER;
       hash = (53 * hash) + getPage().hashCode();
+    }
+    if (hasContainsAddress()) {
+      hash = (37 * hash) + CONTAINS_ADDRESS_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          getContainsAddress());
+    }
+    if (hasAddressSpace()) {
+      hash = (37 * hash) + ADDRESS_SPACE_FIELD_NUMBER;
+      hash = (53 * hash) + getAddressSpace().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -284,6 +408,8 @@ private static final long serialVersionUID = 0L;
         pageBuilder_.dispose();
         pageBuilder_ = null;
       }
+      containsAddress_ = 0L;
+      addressSpace_ = "";
       return this;
     }
 
@@ -324,6 +450,14 @@ private static final long serialVersionUID = 0L;
             : pageBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000002) != 0)) {
+        result.containsAddress_ = containsAddress_;
+        to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.addressSpace_ = addressSpace_;
+        to_bitField0_ |= 0x00000004;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -341,6 +475,14 @@ private static final long serialVersionUID = 0L;
       if (other == libghidra.ListMemoryBlocksRequest.getDefaultInstance()) return this;
       if (other.hasPage()) {
         mergePage(other.getPage());
+      }
+      if (other.hasContainsAddress()) {
+        setContainsAddress(other.getContainsAddress());
+      }
+      if (other.hasAddressSpace()) {
+        addressSpace_ = other.addressSpace_;
+        bitField0_ |= 0x00000004;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -375,6 +517,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000001;
               break;
             } // case 18
+            case 24: {
+              containsAddress_ = input.readUInt64();
+              bitField0_ |= 0x00000002;
+              break;
+            } // case 24
+            case 34: {
+              addressSpace_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -511,6 +663,175 @@ private static final long serialVersionUID = 0L;
         page_ = null;
       }
       return pageBuilder_;
+    }
+
+    private long containsAddress_ ;
+    /**
+     * <pre>
+     * Negotiate memory.block_lookup.v1 before sending these constraints: older
+     * hosts ignore unknown fields. Returns at most one containing block, no scan.
+     * </pre>
+     *
+     * <code>optional uint64 contains_address = 3;</code>
+     * @return Whether the containsAddress field is set.
+     */
+    @java.lang.Override
+    public boolean hasContainsAddress() {
+      return ((bitField0_ & 0x00000002) != 0);
+    }
+    /**
+     * <pre>
+     * Negotiate memory.block_lookup.v1 before sending these constraints: older
+     * hosts ignore unknown fields. Returns at most one containing block, no scan.
+     * </pre>
+     *
+     * <code>optional uint64 contains_address = 3;</code>
+     * @return The containsAddress.
+     */
+    @java.lang.Override
+    public long getContainsAddress() {
+      return containsAddress_;
+    }
+    /**
+     * <pre>
+     * Negotiate memory.block_lookup.v1 before sending these constraints: older
+     * hosts ignore unknown fields. Returns at most one containing block, no scan.
+     * </pre>
+     *
+     * <code>optional uint64 contains_address = 3;</code>
+     * @param value The containsAddress to set.
+     * @return This builder for chaining.
+     */
+    public Builder setContainsAddress(long value) {
+
+      containsAddress_ = value;
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Negotiate memory.block_lookup.v1 before sending these constraints: older
+     * hosts ignore unknown fields. Returns at most one containing block, no scan.
+     * </pre>
+     *
+     * <code>optional uint64 contains_address = 3;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearContainsAddress() {
+      bitField0_ = (bitField0_ & ~0x00000002);
+      containsAddress_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object addressSpace_ = "";
+    /**
+     * <pre>
+     * Exact native space name; absent means default. Requires contains_address.
+     * Empty/unknown space or an out-of-space offset is invalid_argument.
+     * </pre>
+     *
+     * <code>optional string address_space = 4;</code>
+     * @return Whether the addressSpace field is set.
+     */
+    public boolean hasAddressSpace() {
+      return ((bitField0_ & 0x00000004) != 0);
+    }
+    /**
+     * <pre>
+     * Exact native space name; absent means default. Requires contains_address.
+     * Empty/unknown space or an out-of-space offset is invalid_argument.
+     * </pre>
+     *
+     * <code>optional string address_space = 4;</code>
+     * @return The addressSpace.
+     */
+    public java.lang.String getAddressSpace() {
+      java.lang.Object ref = addressSpace_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        addressSpace_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Exact native space name; absent means default. Requires contains_address.
+     * Empty/unknown space or an out-of-space offset is invalid_argument.
+     * </pre>
+     *
+     * <code>optional string address_space = 4;</code>
+     * @return The bytes for addressSpace.
+     */
+    public com.google.protobuf.ByteString
+        getAddressSpaceBytes() {
+      java.lang.Object ref = addressSpace_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        addressSpace_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Exact native space name; absent means default. Requires contains_address.
+     * Empty/unknown space or an out-of-space offset is invalid_argument.
+     * </pre>
+     *
+     * <code>optional string address_space = 4;</code>
+     * @param value The addressSpace to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAddressSpace(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      addressSpace_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Exact native space name; absent means default. Requires contains_address.
+     * Empty/unknown space or an out-of-space offset is invalid_argument.
+     * </pre>
+     *
+     * <code>optional string address_space = 4;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearAddressSpace() {
+      addressSpace_ = getDefaultInstance().getAddressSpace();
+      bitField0_ = (bitField0_ & ~0x00000004);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Exact native space name; absent means default. Requires contains_address.
+     * Empty/unknown space or an out-of-space offset is invalid_argument.
+     * </pre>
+     *
+     * <code>optional string address_space = 4;</code>
+     * @param value The bytes for addressSpace to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAddressSpaceBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      addressSpace_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:libghidra.ListMemoryBlocksRequest)

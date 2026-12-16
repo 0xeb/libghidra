@@ -52,6 +52,34 @@ struct PaginationDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PaginationDefaultTypeInternal _Pagination_default_instance_;
 
+inline constexpr ExpectedProgramContext::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        binding_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        modification_number_{::uint64_t{0u}} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR ExpectedProgramContext::ExpectedProgramContext(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct ExpectedProgramContextDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR ExpectedProgramContextDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~ExpectedProgramContextDefaultTypeInternal() {}
+  union {
+    ExpectedProgramContext _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ExpectedProgramContextDefaultTypeInternal _ExpectedProgramContext_default_instance_;
+
 inline constexpr ErrorDetail::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : code_(
@@ -84,6 +112,44 @@ struct ErrorDetailDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ErrorDetailDefaultTypeInternal _ErrorDetail_default_instance_;
+
+inline constexpr AddressSpaceDescriptor::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        kind_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        physical_space_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        address_size_bits_{0u},
+        addressable_unit_size_bytes_{0u},
+        min_offset_{::uint64_t{0u}},
+        max_offset_{::uint64_t{0u}},
+        is_overlay_{false} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR AddressSpaceDescriptor::AddressSpaceDescriptor(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct AddressSpaceDescriptorDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR AddressSpaceDescriptorDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~AddressSpaceDescriptorDefaultTypeInternal() {}
+  union {
+    AddressSpaceDescriptor _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 AddressSpaceDescriptorDefaultTypeInternal _AddressSpaceDescriptor_default_instance_;
 
 inline constexpr AddressRange::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -128,6 +194,18 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::libghidra::ErrorDetail, _impl_.code_),
         PROTOBUF_FIELD_OFFSET(::libghidra::ErrorDetail, _impl_.message_),
         PROTOBUF_FIELD_OFFSET(::libghidra::ErrorDetail, _impl_.source_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::ExpectedProgramContext, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::ExpectedProgramContext, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::ExpectedProgramContext, _impl_.binding_id_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::ExpectedProgramContext, _impl_.modification_number_),
+        ~0u,
+        0,
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::libghidra::Pagination, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -138,6 +216,30 @@ const ::uint32_t
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::libghidra::Pagination, _impl_.limit_),
         PROTOBUF_FIELD_OFFSET(::libghidra::Pagination, _impl_.offset_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_.kind_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_.address_size_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_.addressable_unit_size_bytes_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_.min_offset_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_.max_offset_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_.is_overlay_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::AddressSpaceDescriptor, _impl_.physical_space_name_),
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        0,
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::libghidra::AddressRange, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -153,37 +255,50 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, -1, -1, sizeof(::libghidra::ErrorDetail)},
-        {11, -1, -1, sizeof(::libghidra::Pagination)},
-        {21, -1, -1, sizeof(::libghidra::AddressRange)},
+        {11, 21, -1, sizeof(::libghidra::ExpectedProgramContext)},
+        {23, -1, -1, sizeof(::libghidra::Pagination)},
+        {33, 49, -1, sizeof(::libghidra::AddressSpaceDescriptor)},
+        {57, -1, -1, sizeof(::libghidra::AddressRange)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::libghidra::_ErrorDetail_default_instance_._instance,
+    &::libghidra::_ExpectedProgramContext_default_instance_._instance,
     &::libghidra::_Pagination_default_instance_._instance,
+    &::libghidra::_AddressSpaceDescriptor_default_instance_._instance,
     &::libghidra::_AddressRange_default_instance_._instance,
 };
 const char descriptor_table_protodef_libghidra_2fcommon_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n\026libghidra/common.proto\022\tlibghidra\"<\n\013E"
     "rrorDetail\022\014\n\004code\030\001 \001(\t\022\017\n\007message\030\002 \001("
-    "\t\022\016\n\006source\030\003 \001(\t\"+\n\nPagination\022\r\n\005limit"
-    "\030\001 \001(\r\022\016\n\006offset\030\002 \001(\r\"*\n\014AddressRange\022\r"
-    "\n\005start\030\001 \001(\004\022\013\n\003end\030\002 \001(\004*\202\001\n\016ShutdownP"
-    "olicy\022\037\n\033SHUTDOWN_POLICY_UNSPECIFIED\020\000\022\030"
-    "\n\024SHUTDOWN_POLICY_SAVE\020\001\022\033\n\027SHUTDOWN_POL"
-    "ICY_DISCARD\020\002\022\030\n\024SHUTDOWN_POLICY_NONE\020\003B"
-    "\032\n\tlibghidraB\013CommonProtoP\001b\006proto3"
+    "\t\022\016\n\006source\030\003 \001(\t\"f\n\026ExpectedProgramCont"
+    "ext\022\022\n\nbinding_id\030\001 \001(\t\022 \n\023modification_"
+    "number\030\002 \001(\004H\000\210\001\001B\026\n\024_modification_numbe"
+    "r\"+\n\nPagination\022\r\n\005limit\030\001 \001(\r\022\016\n\006offset"
+    "\030\002 \001(\r\"\352\001\n\026AddressSpaceDescriptor\022\014\n\004nam"
+    "e\030\001 \001(\t\022\014\n\004kind\030\002 \001(\t\022\031\n\021address_size_bi"
+    "ts\030\003 \001(\r\022#\n\033addressable_unit_size_bytes\030"
+    "\004 \001(\r\022\022\n\nmin_offset\030\005 \001(\004\022\022\n\nmax_offset\030"
+    "\006 \001(\004\022\022\n\nis_overlay\030\007 \001(\010\022 \n\023physical_sp"
+    "ace_name\030\010 \001(\tH\000\210\001\001B\026\n\024_physical_space_n"
+    "ame\"*\n\014AddressRange\022\r\n\005start\030\001 \001(\004\022\013\n\003en"
+    "d\030\002 \001(\004*\202\001\n\016ShutdownPolicy\022\037\n\033SHUTDOWN_P"
+    "OLICY_UNSPECIFIED\020\000\022\030\n\024SHUTDOWN_POLICY_S"
+    "AVE\020\001\022\033\n\027SHUTDOWN_POLICY_DISCARD\020\002\022\030\n\024SH"
+    "UTDOWN_POLICY_NONE\020\003B\032\n\tlibghidraB\013Commo"
+    "nProtoP\001b\006proto3"
 };
 static ::absl::once_flag descriptor_table_libghidra_2fcommon_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_libghidra_2fcommon_2eproto = {
     false,
     false,
-    355,
+    696,
     descriptor_table_protodef_libghidra_2fcommon_2eproto,
     "libghidra/common.proto",
     &descriptor_table_libghidra_2fcommon_2eproto_once,
     nullptr,
     0,
-    3,
+    5,
     schemas,
     file_default_instances,
     TableStruct_libghidra_2fcommon_2eproto::offsets,
@@ -491,6 +606,276 @@ void ErrorDetail::InternalSwap(ErrorDetail* PROTOBUF_RESTRICT other) {
 }
 // ===================================================================
 
+class ExpectedProgramContext::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<ExpectedProgramContext>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(ExpectedProgramContext, _impl_._has_bits_);
+};
+
+ExpectedProgramContext::ExpectedProgramContext(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.ExpectedProgramContext)
+}
+inline PROTOBUF_NDEBUG_INLINE ExpectedProgramContext::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::ExpectedProgramContext& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        binding_id_(arena, from.binding_id_) {}
+
+ExpectedProgramContext::ExpectedProgramContext(
+    ::google::protobuf::Arena* arena,
+    const ExpectedProgramContext& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  ExpectedProgramContext* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.modification_number_ = from._impl_.modification_number_;
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.ExpectedProgramContext)
+}
+inline PROTOBUF_NDEBUG_INLINE ExpectedProgramContext::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        binding_id_(arena) {}
+
+inline void ExpectedProgramContext::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.modification_number_ = {};
+}
+ExpectedProgramContext::~ExpectedProgramContext() {
+  // @@protoc_insertion_point(destructor:libghidra.ExpectedProgramContext)
+  SharedDtor(*this);
+}
+inline void ExpectedProgramContext::SharedDtor(MessageLite& self) {
+  ExpectedProgramContext& this_ = static_cast<ExpectedProgramContext&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.binding_id_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* ExpectedProgramContext::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) ExpectedProgramContext(arena);
+}
+constexpr auto ExpectedProgramContext::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(ExpectedProgramContext),
+                                            alignof(ExpectedProgramContext));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull ExpectedProgramContext::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_ExpectedProgramContext_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &ExpectedProgramContext::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<ExpectedProgramContext>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &ExpectedProgramContext::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<ExpectedProgramContext>(), &ExpectedProgramContext::ByteSizeLong,
+            &ExpectedProgramContext::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(ExpectedProgramContext, _impl_._cached_size_),
+        false,
+    },
+    &ExpectedProgramContext::kDescriptorMethods,
+    &descriptor_table_libghidra_2fcommon_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* ExpectedProgramContext::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 51, 2> ExpectedProgramContext::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(ExpectedProgramContext, _impl_._has_bits_),
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::ExpectedProgramContext>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // optional uint64 modification_number = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ExpectedProgramContext, _impl_.modification_number_), 0>(),
+     {16, 0, 0, PROTOBUF_FIELD_OFFSET(ExpectedProgramContext, _impl_.modification_number_)}},
+    // string binding_id = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(ExpectedProgramContext, _impl_.binding_id_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string binding_id = 1;
+    {PROTOBUF_FIELD_OFFSET(ExpectedProgramContext, _impl_.binding_id_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // optional uint64 modification_number = 2;
+    {PROTOBUF_FIELD_OFFSET(ExpectedProgramContext, _impl_.modification_number_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+  }},
+  // no aux_entries
+  {{
+    "\40\12\0\0\0\0\0\0"
+    "libghidra.ExpectedProgramContext"
+    "binding_id"
+  }},
+};
+
+PROTOBUF_NOINLINE void ExpectedProgramContext::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.ExpectedProgramContext)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.binding_id_.ClearToEmpty();
+  _impl_.modification_number_ = ::uint64_t{0u};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* ExpectedProgramContext::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const ExpectedProgramContext& this_ = static_cast<const ExpectedProgramContext&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* ExpectedProgramContext::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const ExpectedProgramContext& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.ExpectedProgramContext)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string binding_id = 1;
+          if (!this_._internal_binding_id().empty()) {
+            const std::string& _s = this_._internal_binding_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.ExpectedProgramContext.binding_id");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional uint64 modification_number = 2;
+          if (cached_has_bits & 0x00000001u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                2, this_._internal_modification_number(), target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.ExpectedProgramContext)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t ExpectedProgramContext::ByteSizeLong(const MessageLite& base) {
+          const ExpectedProgramContext& this_ = static_cast<const ExpectedProgramContext&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t ExpectedProgramContext::ByteSizeLong() const {
+          const ExpectedProgramContext& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.ExpectedProgramContext)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string binding_id = 1;
+            if (!this_._internal_binding_id().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_binding_id());
+            }
+          }
+           {
+            // optional uint64 modification_number = 2;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_modification_number());
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void ExpectedProgramContext::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<ExpectedProgramContext*>(&to_msg);
+  auto& from = static_cast<const ExpectedProgramContext&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.ExpectedProgramContext)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_binding_id().empty()) {
+    _this->_internal_set_binding_id(from._internal_binding_id());
+  }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    _this->_impl_.modification_number_ = from._impl_.modification_number_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void ExpectedProgramContext::CopyFrom(const ExpectedProgramContext& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.ExpectedProgramContext)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void ExpectedProgramContext::InternalSwap(ExpectedProgramContext* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.binding_id_, &other->_impl_.binding_id_, arena);
+        swap(_impl_.modification_number_, other->_impl_.modification_number_);
+}
+
+::google::protobuf::Metadata ExpectedProgramContext::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
 class Pagination::_Internal {
  public:
 };
@@ -728,6 +1113,438 @@ void Pagination::InternalSwap(Pagination* PROTOBUF_RESTRICT other) {
 }
 
 ::google::protobuf::Metadata Pagination::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+class AddressSpaceDescriptor::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<AddressSpaceDescriptor>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_._has_bits_);
+};
+
+AddressSpaceDescriptor::AddressSpaceDescriptor(::google::protobuf::Arena* arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:libghidra.AddressSpaceDescriptor)
+}
+inline PROTOBUF_NDEBUG_INLINE AddressSpaceDescriptor::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from, const ::libghidra::AddressSpaceDescriptor& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        name_(arena, from.name_),
+        kind_(arena, from.kind_),
+        physical_space_name_(arena, from.physical_space_name_) {}
+
+AddressSpaceDescriptor::AddressSpaceDescriptor(
+    ::google::protobuf::Arena* arena,
+    const AddressSpaceDescriptor& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, _class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  AddressSpaceDescriptor* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, address_size_bits_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, address_size_bits_),
+           offsetof(Impl_, is_overlay_) -
+               offsetof(Impl_, address_size_bits_) +
+               sizeof(Impl_::is_overlay_));
+
+  // @@protoc_insertion_point(copy_constructor:libghidra.AddressSpaceDescriptor)
+}
+inline PROTOBUF_NDEBUG_INLINE AddressSpaceDescriptor::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0},
+        name_(arena),
+        kind_(arena),
+        physical_space_name_(arena) {}
+
+inline void AddressSpaceDescriptor::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, address_size_bits_),
+           0,
+           offsetof(Impl_, is_overlay_) -
+               offsetof(Impl_, address_size_bits_) +
+               sizeof(Impl_::is_overlay_));
+}
+AddressSpaceDescriptor::~AddressSpaceDescriptor() {
+  // @@protoc_insertion_point(destructor:libghidra.AddressSpaceDescriptor)
+  SharedDtor(*this);
+}
+inline void AddressSpaceDescriptor::SharedDtor(MessageLite& self) {
+  AddressSpaceDescriptor& this_ = static_cast<AddressSpaceDescriptor&>(self);
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.name_.Destroy();
+  this_._impl_.kind_.Destroy();
+  this_._impl_.physical_space_name_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* AddressSpaceDescriptor::PlacementNew_(const void*, void* mem,
+                                        ::google::protobuf::Arena* arena) {
+  return ::new (mem) AddressSpaceDescriptor(arena);
+}
+constexpr auto AddressSpaceDescriptor::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(AddressSpaceDescriptor),
+                                            alignof(AddressSpaceDescriptor));
+}
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataFull AddressSpaceDescriptor::_class_data_ = {
+    ::google::protobuf::internal::ClassData{
+        &_AddressSpaceDescriptor_default_instance_._instance,
+        &_table_.header,
+        nullptr,  // OnDemandRegisterArenaDtor
+        nullptr,  // IsInitialized
+        &AddressSpaceDescriptor::MergeImpl,
+        ::google::protobuf::Message::GetNewImpl<AddressSpaceDescriptor>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        &AddressSpaceDescriptor::SharedDtor,
+        ::google::protobuf::Message::GetClearImpl<AddressSpaceDescriptor>(), &AddressSpaceDescriptor::ByteSizeLong,
+            &AddressSpaceDescriptor::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+        PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_._cached_size_),
+        false,
+    },
+    &AddressSpaceDescriptor::kDescriptorMethods,
+    &descriptor_table_libghidra_2fcommon_2eproto,
+    nullptr,  // tracker
+};
+const ::google::protobuf::internal::ClassData* AddressSpaceDescriptor::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(_class_data_.tc_table);
+  return _class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 8, 0, 76, 2> AddressSpaceDescriptor::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_._has_bits_),
+    0, // no _extensions_
+    8, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967040,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    8,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    _class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::libghidra::AddressSpaceDescriptor>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // optional string physical_space_name = 8;
+    {::_pbi::TcParser::FastUS1,
+     {66, 0, 0, PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.physical_space_name_)}},
+    // string name = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.name_)}},
+    // string kind = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.kind_)}},
+    // uint32 address_size_bits = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AddressSpaceDescriptor, _impl_.address_size_bits_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.address_size_bits_)}},
+    // uint32 addressable_unit_size_bytes = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AddressSpaceDescriptor, _impl_.addressable_unit_size_bytes_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.addressable_unit_size_bytes_)}},
+    // uint64 min_offset = 5;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AddressSpaceDescriptor, _impl_.min_offset_), 63>(),
+     {40, 63, 0, PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.min_offset_)}},
+    // uint64 max_offset = 6;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AddressSpaceDescriptor, _impl_.max_offset_), 63>(),
+     {48, 63, 0, PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.max_offset_)}},
+    // bool is_overlay = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(AddressSpaceDescriptor, _impl_.is_overlay_), 63>(),
+     {56, 63, 0, PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.is_overlay_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string name = 1;
+    {PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.name_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string kind = 2;
+    {PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.kind_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // uint32 address_size_bits = 3;
+    {PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.address_size_bits_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // uint32 addressable_unit_size_bytes = 4;
+    {PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.addressable_unit_size_bytes_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt32)},
+    // uint64 min_offset = 5;
+    {PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.min_offset_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
+    // uint64 max_offset = 6;
+    {PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.max_offset_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
+    // bool is_overlay = 7;
+    {PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.is_overlay_), -1, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+    // optional string physical_space_name = 8;
+    {PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.physical_space_name_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\40\4\4\0\0\0\0\0\23\0\0\0\0\0\0\0"
+    "libghidra.AddressSpaceDescriptor"
+    "name"
+    "kind"
+    "physical_space_name"
+  }},
+};
+
+PROTOBUF_NOINLINE void AddressSpaceDescriptor::Clear() {
+// @@protoc_insertion_point(message_clear_start:libghidra.AddressSpaceDescriptor)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  _impl_.name_.ClearToEmpty();
+  _impl_.kind_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    _impl_.physical_space_name_.ClearNonDefaultToEmpty();
+  }
+  ::memset(&_impl_.address_size_bits_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.is_overlay_) -
+      reinterpret_cast<char*>(&_impl_.address_size_bits_)) + sizeof(_impl_.is_overlay_));
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::uint8_t* AddressSpaceDescriptor::_InternalSerialize(
+            const MessageLite& base, ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) {
+          const AddressSpaceDescriptor& this_ = static_cast<const AddressSpaceDescriptor&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::uint8_t* AddressSpaceDescriptor::_InternalSerialize(
+            ::uint8_t* target,
+            ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+          const AddressSpaceDescriptor& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(serialize_to_array_start:libghidra.AddressSpaceDescriptor)
+          ::uint32_t cached_has_bits = 0;
+          (void)cached_has_bits;
+
+          // string name = 1;
+          if (!this_._internal_name().empty()) {
+            const std::string& _s = this_._internal_name();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.AddressSpaceDescriptor.name");
+            target = stream->WriteStringMaybeAliased(1, _s, target);
+          }
+
+          // string kind = 2;
+          if (!this_._internal_kind().empty()) {
+            const std::string& _s = this_._internal_kind();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.AddressSpaceDescriptor.kind");
+            target = stream->WriteStringMaybeAliased(2, _s, target);
+          }
+
+          // uint32 address_size_bits = 3;
+          if (this_._internal_address_size_bits() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                3, this_._internal_address_size_bits(), target);
+          }
+
+          // uint32 addressable_unit_size_bytes = 4;
+          if (this_._internal_addressable_unit_size_bytes() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                4, this_._internal_addressable_unit_size_bytes(), target);
+          }
+
+          // uint64 min_offset = 5;
+          if (this_._internal_min_offset() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                5, this_._internal_min_offset(), target);
+          }
+
+          // uint64 max_offset = 6;
+          if (this_._internal_max_offset() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                6, this_._internal_max_offset(), target);
+          }
+
+          // bool is_overlay = 7;
+          if (this_._internal_is_overlay() != 0) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteBoolToArray(
+                7, this_._internal_is_overlay(), target);
+          }
+
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // optional string physical_space_name = 8;
+          if (cached_has_bits & 0x00000001u) {
+            const std::string& _s = this_._internal_physical_space_name();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.AddressSpaceDescriptor.physical_space_name");
+            target = stream->WriteStringMaybeAliased(8, _s, target);
+          }
+
+          if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+            target =
+                ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+                    this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+          }
+          // @@protoc_insertion_point(serialize_to_array_end:libghidra.AddressSpaceDescriptor)
+          return target;
+        }
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+        ::size_t AddressSpaceDescriptor::ByteSizeLong(const MessageLite& base) {
+          const AddressSpaceDescriptor& this_ = static_cast<const AddressSpaceDescriptor&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+        ::size_t AddressSpaceDescriptor::ByteSizeLong() const {
+          const AddressSpaceDescriptor& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          // @@protoc_insertion_point(message_byte_size_start:libghidra.AddressSpaceDescriptor)
+          ::size_t total_size = 0;
+
+          ::uint32_t cached_has_bits = 0;
+          // Prevent compiler warnings about cached_has_bits being unused
+          (void)cached_has_bits;
+
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+           {
+            // string name = 1;
+            if (!this_._internal_name().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_name());
+            }
+            // string kind = 2;
+            if (!this_._internal_kind().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_kind());
+            }
+          }
+           {
+            // optional string physical_space_name = 8;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_physical_space_name());
+            }
+          }
+           {
+            // uint32 address_size_bits = 3;
+            if (this_._internal_address_size_bits() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_address_size_bits());
+            }
+            // uint32 addressable_unit_size_bytes = 4;
+            if (this_._internal_addressable_unit_size_bytes() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_addressable_unit_size_bytes());
+            }
+            // uint64 min_offset = 5;
+            if (this_._internal_min_offset() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_min_offset());
+            }
+            // uint64 max_offset = 6;
+            if (this_._internal_max_offset() != 0) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_max_offset());
+            }
+            // bool is_overlay = 7;
+            if (this_._internal_is_overlay() != 0) {
+              total_size += 2;
+            }
+          }
+          return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                                     &this_._impl_._cached_size_);
+        }
+
+void AddressSpaceDescriptor::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<AddressSpaceDescriptor*>(&to_msg);
+  auto& from = static_cast<const AddressSpaceDescriptor&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.AddressSpaceDescriptor)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_name().empty()) {
+    _this->_internal_set_name(from._internal_name());
+  }
+  if (!from._internal_kind().empty()) {
+    _this->_internal_set_kind(from._internal_kind());
+  }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    _this->_internal_set_physical_space_name(from._internal_physical_space_name());
+  }
+  if (from._internal_address_size_bits() != 0) {
+    _this->_impl_.address_size_bits_ = from._impl_.address_size_bits_;
+  }
+  if (from._internal_addressable_unit_size_bytes() != 0) {
+    _this->_impl_.addressable_unit_size_bytes_ = from._impl_.addressable_unit_size_bytes_;
+  }
+  if (from._internal_min_offset() != 0) {
+    _this->_impl_.min_offset_ = from._impl_.min_offset_;
+  }
+  if (from._internal_max_offset() != 0) {
+    _this->_impl_.max_offset_ = from._impl_.max_offset_;
+  }
+  if (from._internal_is_overlay() != 0) {
+    _this->_impl_.is_overlay_ = from._impl_.is_overlay_;
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void AddressSpaceDescriptor::CopyFrom(const AddressSpaceDescriptor& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:libghidra.AddressSpaceDescriptor)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void AddressSpaceDescriptor::InternalSwap(AddressSpaceDescriptor* PROTOBUF_RESTRICT other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.kind_, &other->_impl_.kind_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.physical_space_name_, &other->_impl_.physical_space_name_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.is_overlay_)
+      + sizeof(AddressSpaceDescriptor::_impl_.is_overlay_)
+      - PROTOBUF_FIELD_OFFSET(AddressSpaceDescriptor, _impl_.address_size_bits_)>(
+          reinterpret_cast<char*>(&_impl_.address_size_bits_),
+          reinterpret_cast<char*>(&other->_impl_.address_size_bits_));
+}
+
+::google::protobuf::Metadata AddressSpaceDescriptor::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================

@@ -18,9 +18,33 @@ message ErrorDetail {
   string source = 3;
 }
 
+// A conditional mutation guard. Both fields are required when this message is present.
+// binding_id is opaque and changes across source binding/reopen and host restart.
+message ExpectedProgramContext {
+  string binding_id = 1;
+  optional uint64 modification_number = 2;
+}
+
 message Pagination {
   uint32 limit = 1;
   uint32 offset = 2;
+}
+
+// Source/revision-scoped space identity. Offsets use native byte offsets, not
+// display word offsets. Presence of this message means all scalar facts are known.
+// Names (especially overlays) are not persistent identities across revisions.
+message AddressSpaceDescriptor {
+  string name = 1;
+  // Native space kind: ram/code/other/external/register/stack/constant/unique/
+  // join/symbol/variable/deleted/unknown/none.
+  string kind = 2;
+  uint32 address_size_bits = 3;
+  uint32 addressable_unit_size_bytes = 4;
+  uint64 min_offset = 5;
+  uint64 max_offset = 6;
+  bool is_overlay = 7;
+  // Present for overlays; descriptive only, never an alias for containment joins.
+  optional string physical_space_name = 8;
 }
 
 message AddressRange {

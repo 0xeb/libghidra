@@ -30,6 +30,8 @@ private static final long serialVersionUID = 0L;
     name_ = "";
     namespaceName_ = "";
     prototype_ = "";
+    signatureSource_ = "";
+    entryAddressSpaceName_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -45,6 +47,7 @@ private static final long serialVersionUID = 0L;
             libghidra.FunctionRecord.class, libghidra.FunctionRecord.Builder.class);
   }
 
+  private int bitField0_;
   public static final int ENTRY_ADDRESS_FIELD_NUMBER = 1;
   private long entryAddress_ = 0L;
   /**
@@ -232,6 +235,165 @@ private static final long serialVersionUID = 0L;
     return parameterCount_;
   }
 
+  public static final int NO_RETURN_FIELD_NUMBER = 10;
+  private boolean noReturn_ = false;
+  /**
+   * <pre>
+   * Effective native annotation (including thunk inheritance), not path proof.
+   * Absent when unsupported/unknown; present false must remain distinct.
+   * </pre>
+   *
+   * <code>optional bool no_return = 10;</code>
+   * @return Whether the noReturn field is set.
+   */
+  @java.lang.Override
+  public boolean hasNoReturn() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * Effective native annotation (including thunk inheritance), not path proof.
+   * Absent when unsupported/unknown; present false must remain distinct.
+   * </pre>
+   *
+   * <code>optional bool no_return = 10;</code>
+   * @return The noReturn.
+   */
+  @java.lang.Override
+  public boolean getNoReturn() {
+    return noReturn_;
+  }
+
+  public static final int SIGNATURE_SOURCE_FIELD_NUMBER = 11;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object signatureSource_ = "";
+  /**
+   * <pre>
+   * Native SourceType name, independent of the function symbol's name source.
+   * </pre>
+   *
+   * <code>optional string signature_source = 11;</code>
+   * @return Whether the signatureSource field is set.
+   */
+  @java.lang.Override
+  public boolean hasSignatureSource() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * Native SourceType name, independent of the function symbol's name source.
+   * </pre>
+   *
+   * <code>optional string signature_source = 11;</code>
+   * @return The signatureSource.
+   */
+  @java.lang.Override
+  public java.lang.String getSignatureSource() {
+    java.lang.Object ref = signatureSource_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      signatureSource_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Native SourceType name, independent of the function symbol's name source.
+   * </pre>
+   *
+   * <code>optional string signature_source = 11;</code>
+   * @return The bytes for signatureSource.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getSignatureSourceBytes() {
+    java.lang.Object ref = signatureSource_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      signatureSource_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int ENTRY_ADDRESS_SPACE_NAME_FIELD_NUMBER = 12;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object entryAddressSpaceName_ = "";
+  /**
+   * <pre>
+   * Actual native space of the same captured entry_address. Absence means
+   * unavailable; never infer a default/physical space from an absent value.
+   * This qualifies only the native entry offset, not body/start/end addresses,
+   * default-space membership, mappedness, operation eligibility or the original
+   * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+   * </pre>
+   *
+   * <code>optional string entry_address_space_name = 12;</code>
+   * @return Whether the entryAddressSpaceName field is set.
+   */
+  @java.lang.Override
+  public boolean hasEntryAddressSpaceName() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * Actual native space of the same captured entry_address. Absence means
+   * unavailable; never infer a default/physical space from an absent value.
+   * This qualifies only the native entry offset, not body/start/end addresses,
+   * default-space membership, mappedness, operation eligibility or the original
+   * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+   * </pre>
+   *
+   * <code>optional string entry_address_space_name = 12;</code>
+   * @return The entryAddressSpaceName.
+   */
+  @java.lang.Override
+  public java.lang.String getEntryAddressSpaceName() {
+    java.lang.Object ref = entryAddressSpaceName_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      entryAddressSpaceName_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * Actual native space of the same captured entry_address. Absence means
+   * unavailable; never infer a default/physical space from an absent value.
+   * This qualifies only the native entry offset, not body/start/end addresses,
+   * default-space membership, mappedness, operation eligibility or the original
+   * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+   * </pre>
+   *
+   * <code>optional string entry_address_space_name = 12;</code>
+   * @return The bytes for entryAddressSpaceName.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getEntryAddressSpaceNameBytes() {
+    java.lang.Object ref = entryAddressSpaceName_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      entryAddressSpaceName_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -272,6 +434,15 @@ private static final long serialVersionUID = 0L;
     }
     if (parameterCount_ != 0) {
       output.writeUInt32(9, parameterCount_);
+    }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeBool(10, noReturn_);
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 11, signatureSource_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 12, entryAddressSpaceName_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -315,6 +486,16 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeUInt32Size(9, parameterCount_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(10, noReturn_);
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(11, signatureSource_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(12, entryAddressSpaceName_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -348,6 +529,21 @@ private static final long serialVersionUID = 0L;
         != other.getIsThunk()) return false;
     if (getParameterCount()
         != other.getParameterCount()) return false;
+    if (hasNoReturn() != other.hasNoReturn()) return false;
+    if (hasNoReturn()) {
+      if (getNoReturn()
+          != other.getNoReturn()) return false;
+    }
+    if (hasSignatureSource() != other.hasSignatureSource()) return false;
+    if (hasSignatureSource()) {
+      if (!getSignatureSource()
+          .equals(other.getSignatureSource())) return false;
+    }
+    if (hasEntryAddressSpaceName() != other.hasEntryAddressSpaceName()) return false;
+    if (hasEntryAddressSpaceName()) {
+      if (!getEntryAddressSpaceName()
+          .equals(other.getEntryAddressSpaceName())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -382,6 +578,19 @@ private static final long serialVersionUID = 0L;
         getIsThunk());
     hash = (37 * hash) + PARAMETER_COUNT_FIELD_NUMBER;
     hash = (53 * hash) + getParameterCount();
+    if (hasNoReturn()) {
+      hash = (37 * hash) + NO_RETURN_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+          getNoReturn());
+    }
+    if (hasSignatureSource()) {
+      hash = (37 * hash) + SIGNATURE_SOURCE_FIELD_NUMBER;
+      hash = (53 * hash) + getSignatureSource().hashCode();
+    }
+    if (hasEntryAddressSpaceName()) {
+      hash = (37 * hash) + ENTRY_ADDRESS_SPACE_NAME_FIELD_NUMBER;
+      hash = (53 * hash) + getEntryAddressSpaceName().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -522,6 +731,9 @@ private static final long serialVersionUID = 0L;
       prototype_ = "";
       isThunk_ = false;
       parameterCount_ = 0;
+      noReturn_ = false;
+      signatureSource_ = "";
+      entryAddressSpaceName_ = "";
       return this;
     }
 
@@ -582,6 +794,20 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000100) != 0)) {
         result.parameterCount_ = parameterCount_;
       }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.noReturn_ = noReturn_;
+        to_bitField0_ |= 0x00000001;
+      }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.signatureSource_ = signatureSource_;
+        to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.entryAddressSpaceName_ = entryAddressSpaceName_;
+        to_bitField0_ |= 0x00000004;
+      }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -628,6 +854,19 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getParameterCount() != 0) {
         setParameterCount(other.getParameterCount());
+      }
+      if (other.hasNoReturn()) {
+        setNoReturn(other.getNoReturn());
+      }
+      if (other.hasSignatureSource()) {
+        signatureSource_ = other.signatureSource_;
+        bitField0_ |= 0x00000400;
+        onChanged();
+      }
+      if (other.hasEntryAddressSpaceName()) {
+        entryAddressSpaceName_ = other.entryAddressSpaceName_;
+        bitField0_ |= 0x00000800;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -700,6 +939,21 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000100;
               break;
             } // case 72
+            case 80: {
+              noReturn_ = input.readBool();
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 80
+            case 90: {
+              signatureSource_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 90
+            case 98: {
+              entryAddressSpaceName_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1133,6 +1387,296 @@ private static final long serialVersionUID = 0L;
     public Builder clearParameterCount() {
       bitField0_ = (bitField0_ & ~0x00000100);
       parameterCount_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private boolean noReturn_ ;
+    /**
+     * <pre>
+     * Effective native annotation (including thunk inheritance), not path proof.
+     * Absent when unsupported/unknown; present false must remain distinct.
+     * </pre>
+     *
+     * <code>optional bool no_return = 10;</code>
+     * @return Whether the noReturn field is set.
+     */
+    @java.lang.Override
+    public boolean hasNoReturn() {
+      return ((bitField0_ & 0x00000200) != 0);
+    }
+    /**
+     * <pre>
+     * Effective native annotation (including thunk inheritance), not path proof.
+     * Absent when unsupported/unknown; present false must remain distinct.
+     * </pre>
+     *
+     * <code>optional bool no_return = 10;</code>
+     * @return The noReturn.
+     */
+    @java.lang.Override
+    public boolean getNoReturn() {
+      return noReturn_;
+    }
+    /**
+     * <pre>
+     * Effective native annotation (including thunk inheritance), not path proof.
+     * Absent when unsupported/unknown; present false must remain distinct.
+     * </pre>
+     *
+     * <code>optional bool no_return = 10;</code>
+     * @param value The noReturn to set.
+     * @return This builder for chaining.
+     */
+    public Builder setNoReturn(boolean value) {
+
+      noReturn_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Effective native annotation (including thunk inheritance), not path proof.
+     * Absent when unsupported/unknown; present false must remain distinct.
+     * </pre>
+     *
+     * <code>optional bool no_return = 10;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearNoReturn() {
+      bitField0_ = (bitField0_ & ~0x00000200);
+      noReturn_ = false;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object signatureSource_ = "";
+    /**
+     * <pre>
+     * Native SourceType name, independent of the function symbol's name source.
+     * </pre>
+     *
+     * <code>optional string signature_source = 11;</code>
+     * @return Whether the signatureSource field is set.
+     */
+    public boolean hasSignatureSource() {
+      return ((bitField0_ & 0x00000400) != 0);
+    }
+    /**
+     * <pre>
+     * Native SourceType name, independent of the function symbol's name source.
+     * </pre>
+     *
+     * <code>optional string signature_source = 11;</code>
+     * @return The signatureSource.
+     */
+    public java.lang.String getSignatureSource() {
+      java.lang.Object ref = signatureSource_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        signatureSource_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Native SourceType name, independent of the function symbol's name source.
+     * </pre>
+     *
+     * <code>optional string signature_source = 11;</code>
+     * @return The bytes for signatureSource.
+     */
+    public com.google.protobuf.ByteString
+        getSignatureSourceBytes() {
+      java.lang.Object ref = signatureSource_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        signatureSource_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Native SourceType name, independent of the function symbol's name source.
+     * </pre>
+     *
+     * <code>optional string signature_source = 11;</code>
+     * @param value The signatureSource to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSignatureSource(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      signatureSource_ = value;
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Native SourceType name, independent of the function symbol's name source.
+     * </pre>
+     *
+     * <code>optional string signature_source = 11;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSignatureSource() {
+      signatureSource_ = getDefaultInstance().getSignatureSource();
+      bitField0_ = (bitField0_ & ~0x00000400);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Native SourceType name, independent of the function symbol's name source.
+     * </pre>
+     *
+     * <code>optional string signature_source = 11;</code>
+     * @param value The bytes for signatureSource to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSignatureSourceBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      signatureSource_ = value;
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object entryAddressSpaceName_ = "";
+    /**
+     * <pre>
+     * Actual native space of the same captured entry_address. Absence means
+     * unavailable; never infer a default/physical space from an absent value.
+     * This qualifies only the native entry offset, not body/start/end addresses,
+     * default-space membership, mappedness, operation eligibility or the original
+     * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+     * </pre>
+     *
+     * <code>optional string entry_address_space_name = 12;</code>
+     * @return Whether the entryAddressSpaceName field is set.
+     */
+    public boolean hasEntryAddressSpaceName() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <pre>
+     * Actual native space of the same captured entry_address. Absence means
+     * unavailable; never infer a default/physical space from an absent value.
+     * This qualifies only the native entry offset, not body/start/end addresses,
+     * default-space membership, mappedness, operation eligibility or the original
+     * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+     * </pre>
+     *
+     * <code>optional string entry_address_space_name = 12;</code>
+     * @return The entryAddressSpaceName.
+     */
+    public java.lang.String getEntryAddressSpaceName() {
+      java.lang.Object ref = entryAddressSpaceName_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        entryAddressSpaceName_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Actual native space of the same captured entry_address. Absence means
+     * unavailable; never infer a default/physical space from an absent value.
+     * This qualifies only the native entry offset, not body/start/end addresses,
+     * default-space membership, mappedness, operation eligibility or the original
+     * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+     * </pre>
+     *
+     * <code>optional string entry_address_space_name = 12;</code>
+     * @return The bytes for entryAddressSpaceName.
+     */
+    public com.google.protobuf.ByteString
+        getEntryAddressSpaceNameBytes() {
+      java.lang.Object ref = entryAddressSpaceName_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        entryAddressSpaceName_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * Actual native space of the same captured entry_address. Absence means
+     * unavailable; never infer a default/physical space from an absent value.
+     * This qualifies only the native entry offset, not body/start/end addresses,
+     * default-space membership, mappedness, operation eligibility or the original
+     * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+     * </pre>
+     *
+     * <code>optional string entry_address_space_name = 12;</code>
+     * @param value The entryAddressSpaceName to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEntryAddressSpaceName(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      entryAddressSpaceName_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Actual native space of the same captured entry_address. Absence means
+     * unavailable; never infer a default/physical space from an absent value.
+     * This qualifies only the native entry offset, not body/start/end addresses,
+     * default-space membership, mappedness, operation eligibility or the original
+     * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+     * </pre>
+     *
+     * <code>optional string entry_address_space_name = 12;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEntryAddressSpaceName() {
+      entryAddressSpaceName_ = getDefaultInstance().getEntryAddressSpaceName();
+      bitField0_ = (bitField0_ & ~0x00000800);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Actual native space of the same captured entry_address. Absence means
+     * unavailable; never infer a default/physical space from an absent value.
+     * This qualifies only the native entry offset, not body/start/end addresses,
+     * default-space membership, mappedness, operation eligibility or the original
+     * segment:offset spelling. Native names are exact strict UTF-8, &lt;=256 bytes.
+     * </pre>
+     *
+     * <code>optional string entry_address_space_name = 12;</code>
+     * @param value The bytes for entryAddressSpaceName to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEntryAddressSpaceNameBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      entryAddressSpaceName_ = value;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }

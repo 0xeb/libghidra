@@ -80,11 +80,17 @@ impl GhidraClient {
         };
         let encoded = rpc_request.encode_to_vec();
 
-        let max_attempts = self.options.max_retries + 1;
+        let is_mutation =
+            crate::function_annotations::mutation(method) || crate::java::mutation(method);
+        let max_attempts = if is_mutation {
+            1
+        } else {
+            self.options.max_retries + 1
+        };
         let mut last_err = Error::new(ErrorCode::TransportError, "no attempts made");
 
         for attempt in 0..max_attempts {
-            match self.post_raw(&encoded) {
+            match self.post_raw(&encoded, method) {
                 Ok(body) => {
                     return self.parse_rpc_response::<Resp>(&body, method);
                 }
@@ -128,10 +134,45 @@ impl GhidraClient {
             } else {
                 rpc_response.error_message
             };
-            return Err(Error::new(code, message));
+            let mut error = Error::new(code, message);
+            if let Some(details) = rpc_response.error_details {
+                crate::function_annotations::preserve_error(&mut error, details.clone());
+                crate::java::attach_error_details(&mut error, &details)?;
+            }
+            return Err(error);
         }
 
+        if crate::function_annotations::strict(method)
+            && (!rpc_response.error_code.is_empty()
+                || !rpc_response.error_message.is_empty()
+                || rpc_response.error_details.is_some())
+        {
+            return Err(Error::new(
+                ErrorCode::ParseError,
+                "function success contradicts error envelope; originating outcome unknown",
+            ));
+        }
         if let Some(payload) = &rpc_response.payload {
+            if matches!(
+                method,
+                crate::function_annotations::WRITE_METHOD
+                    | crate::function_annotations::READ_METHOD
+            ) && payload.value.len() > 16384
+            {
+                return Err(Error::new(
+                    ErrorCode::ParseError,
+                    "function report exceeds qualified wire bound; outcome unknown",
+                ));
+            }
+            if crate::function_annotations::strict(method)
+                && payload.type_url.rsplit('/').next()
+                    != crate::function_annotations::report_type(method)
+            {
+                return Err(Error::new(
+                    ErrorCode::ParseError,
+                    "wrong guarded function payload type; originating outcome unknown",
+                ));
+            }
             proto::unpack_any::<Resp>(payload).map_err(|e| {
                 Error::new(
                     ErrorCode::ParseError,
@@ -139,11 +180,17 @@ impl GhidraClient {
                 )
             })
         } else {
+            if crate::function_annotations::strict(method) {
+                return Err(Error::new(
+                    ErrorCode::ParseError,
+                    "missing guarded function payload; originating outcome unknown",
+                ));
+            }
             Ok(Resp::default())
         }
     }
 
-    fn post_raw(&self, body: &[u8]) -> Result<Vec<u8>> {
+    fn post_raw(&self, body: &[u8], method: &str) -> Result<Vec<u8>> {
         let mut req = self
             .agent
             .post(&self.rpc_url)
@@ -156,6 +203,10 @@ impl GhidraClient {
             );
         }
 
+        // A redirect can resend a POST after an endpoint has already acted.
+        if crate::function_annotations::mutation(method) || crate::java::mutation(method) {
+            req = req.config().max_redirects(0).build();
+        }
         let response = req.send(body).map_err(|e| {
             let (code, message) = map_ureq_error(&e);
             Error::new(code, message)
@@ -326,6 +377,11 @@ impl GhidraClient {
             executable_format: resp.executable_format,
             entry_point: resp.entry_point,
             has_entry_point: resp.has_entry_point,
+            default_address_space: resp.default_address_space.map(Into::into),
+            pointer_size_bytes: resp.pointer_size_bytes,
+            language_size_bits: resp.language_size_bits,
+            processor: resp.processor,
+            endianness: resp.endianness,
         };
         Ok(out)
     }
@@ -380,6 +436,7 @@ impl GhidraClient {
             file_id: resp.file_id,
             file_version: resp.file_version,
             file_last_modified_time: resp.file_last_modified_time,
+            binding_id: resp.binding_id,
         })
     }
 
@@ -446,8 +503,39 @@ impl GhidraClient {
     }
 
     pub fn list_memory_blocks(&self, limit: i32, offset: i32) -> Result<ListMemoryBlocksResponse> {
+        self.list_memory_blocks_with_lookup(limit, offset, None)
+    }
+
+    pub fn list_memory_blocks_with_lookup(
+        &self,
+        limit: i32,
+        offset: i32,
+        lookup: Option<&MemoryBlockLookup>,
+    ) -> Result<ListMemoryBlocksResponse> {
+        if let Some(lookup) = lookup {
+            if lookup.address_space.as_deref() == Some("") {
+                return Err(Error::new(
+                    ErrorCode::InvalidArgument,
+                    "empty address_space",
+                ));
+            }
+            let caps = self.get_capabilities()?;
+            let feature = caps.iter().find(|c| c.id == "memory.block_lookup.v1");
+            if !feature.is_some_and(|c| c.status == "ready") {
+                return Err(Error::new(
+                    if feature.is_some_and(|c| c.status == "degraded") {
+                        ErrorCode::NotLoaded
+                    } else {
+                        ErrorCode::NotSupported
+                    },
+                    "memory.block_lookup.v1 is not ready; no catalog fallback",
+                ));
+            }
+        }
         let req = pb::ListMemoryBlocksRequest {
             page: Self::pagination(limit, offset),
+            contains_address: lookup.map(|l| l.contains_address),
+            address_space: lookup.and_then(|l| l.address_space.clone()),
         };
         let resp: pb::ListMemoryBlocksResponse = self.call_rpc(
             "libghidra.MemoryService/ListMemoryBlocks",
@@ -616,10 +704,147 @@ impl GhidraClient {
         })
     }
 
+    pub fn get_function_facts(
+        &self,
+        request: &GetFunctionFactsRequest,
+    ) -> Result<FunctionFactsReport> {
+        let encoded = crate::function_annotations::encode_read(request)?;
+        let caps = self.get_capabilities()?;
+        let matches: Vec<_> = caps
+            .iter()
+            .filter(|c| c.id == FUNCTION_FACTS_CAPABILITY)
+            .collect();
+        if matches.len() != 1 {
+            return Err(Error::new(
+                ErrorCode::NotSupported,
+                "positive qualified function capability required",
+            ));
+        }
+        match matches[0].status.as_str() {
+            "ready" => {}
+            "degraded" => {
+                return Err(Error::new(
+                    ErrorCode::AccessConflict,
+                    "function profile temporarily unqualified",
+                ))
+            }
+            _ => {
+                return Err(Error::new(
+                    ErrorCode::NotSupported,
+                    "function profile unsupported",
+                ))
+            }
+        }
+        let reply: pb::FunctionFactsReport = self.call_rpc(
+            crate::function_annotations::READ_METHOD,
+            &encoded,
+            "libghidra.GetFunctionFactsRequest",
+        )?;
+        let report = crate::function_annotations::decode_read(reply)?;
+        crate::function_annotations::valid_read(&report, request)?;
+        Ok(report)
+    }
+
+    pub fn set_function_no_return(
+        &self,
+        request: &SetFunctionNoReturnRequest,
+    ) -> Result<NoReturnMutationReport> {
+        let encoded = crate::function_annotations::encode_write(request)?;
+        let caps = self.get_capabilities()?;
+        let matches: Vec<_> = caps
+            .iter()
+            .filter(|c| c.id == FUNCTION_NO_RETURN_CAPABILITY)
+            .collect();
+        if matches.len() != 1 {
+            return Err(Error::new(
+                ErrorCode::NotSupported,
+                "positive qualified function capability required",
+            ));
+        }
+        match matches[0].status.as_str() {
+            "ready" => {}
+            "degraded" => {
+                return Err(Error::new(
+                    ErrorCode::AccessConflict,
+                    "function profile temporarily unqualified",
+                ))
+            }
+            _ => {
+                return Err(Error::new(
+                    ErrorCode::NotSupported,
+                    "function profile unsupported",
+                ))
+            }
+        }
+        let reply: pb::NoReturnMutationReport = self.call_rpc(
+            crate::function_annotations::WRITE_METHOD,
+            &encoded,
+            "libghidra.SetFunctionNoReturnRequest",
+        )?;
+        let report = crate::function_annotations::decode_write(reply)?;
+        crate::function_annotations::valid_write(&report, Some(request))?;
+        Ok(report)
+    }
+
+    pub fn delete_function_definition(
+        &self,
+        request: &DeleteFunctionDefinitionRequest,
+    ) -> Result<FunctionDeletionReport> {
+        let encoded = crate::function_deletion::encode(request)?;
+        let caps = self.get_capabilities()?;
+        let matches: Vec<_> = caps
+            .iter()
+            .filter(|c| c.id == SINGLE_FUNCTION_DELETION_CAPABILITY)
+            .collect();
+        if matches.len() != 1 {
+            return Err(Error::new(
+                ErrorCode::NotSupported,
+                "positive single-deletion capability is required",
+            ));
+        }
+        match matches[0].status.as_str() {
+            "ready" => {}
+            "degraded" => {
+                let _current = self.get_revision()?;
+                return Err(Error::new(
+                    ErrorCode::AccessConflict,
+                    "deletion profile temporarily unqualified",
+                ));
+            }
+            _ => {
+                return Err(Error::new(
+                    ErrorCode::NotSupported,
+                    "single deletion unsupported",
+                ))
+            }
+        }
+        let reply: pb::FunctionDeletionReport = self.call_rpc(
+            crate::function_deletion::METHOD,
+            &encoded,
+            "libghidra.DeleteFunctionDefinitionRequest",
+        )?;
+        let report = crate::function_deletion::decode(reply)?;
+        crate::function_deletion::validate_success(&report, Some(request))?;
+        Ok(report)
+    }
+
     pub fn rename_function(&self, address: u64, new_name: &str) -> Result<RenameFunctionResponse> {
+        self.rename_function_with_context(address, new_name, None)
+    }
+
+    pub fn rename_function_with_context(
+        &self,
+        address: u64,
+        new_name: &str,
+        expected_context: Option<&ExpectedProgramContext>,
+    ) -> Result<RenameFunctionResponse> {
         let req = pb::RenameFunctionRequest {
             address,
             new_name: new_name.to_string(),
+            expected_context: expected_context.map(|c| pb::ExpectedProgramContext {
+                binding_id: c.binding_id.clone(),
+                modification_number: c.modification_number,
+            }),
         };
         let resp: pb::RenameFunctionResponse = self.call_rpc(
             "libghidra.FunctionsService/RenameFunction",
@@ -629,6 +854,7 @@ impl GhidraClient {
         Ok(RenameFunctionResponse {
             renamed: resp.renamed,
             name: resp.name,
+            receipt: resp.receipt.map(Into::into),
         })
     }
 
@@ -2349,6 +2575,74 @@ impl GhidraClient {
             type_names: resp.type_names,
             errors: resp.errors,
         })
+    }
+
+    // -- Java Execution -------------------------------------------------------
+
+    pub fn create_java_session(&self) -> Result<JavaSessionInfo> {
+        let req = pb::CreateJavaSessionRequest {};
+        let resp: pb::CreateJavaSessionResponse = self.call_rpc(
+            "libghidra.JavaService/CreateJavaSession",
+            &req,
+            "libghidra.CreateJavaSessionRequest",
+        )?;
+        Ok(resp
+            .session
+            .map(crate::java::decode_session)
+            .unwrap_or_default())
+    }
+
+    pub fn list_java_sessions(&self) -> Result<Vec<JavaSessionInfo>> {
+        let req = pb::ListJavaSessionsRequest {};
+        let resp: pb::ListJavaSessionsResponse = self.call_rpc(
+            "libghidra.JavaService/ListJavaSessions",
+            &req,
+            "libghidra.ListJavaSessionsRequest",
+        )?;
+        Ok(resp
+            .sessions
+            .into_iter()
+            .map(crate::java::decode_session)
+            .collect())
+    }
+
+    pub fn reset_java_session(&self, session_id: &str) -> Result<JavaSessionInfo> {
+        let req = pb::ResetJavaSessionRequest {
+            session_id: session_id.to_string(),
+        };
+        let resp: pb::ResetJavaSessionResponse = self.call_rpc(
+            "libghidra.JavaService/ResetJavaSession",
+            &req,
+            "libghidra.ResetJavaSessionRequest",
+        )?;
+        Ok(resp
+            .session
+            .map(crate::java::decode_session)
+            .unwrap_or_default())
+    }
+
+    pub fn close_java_session(&self, session_id: &str) -> Result<CloseJavaSessionResponse> {
+        let req = pb::CloseJavaSessionRequest {
+            session_id: session_id.to_string(),
+        };
+        let resp: pb::CloseJavaSessionResponse = self.call_rpc(
+            "libghidra.JavaService/CloseJavaSession",
+            &req,
+            "libghidra.CloseJavaSessionRequest",
+        )?;
+        Ok(CloseJavaSessionResponse {
+            closed: resp.closed,
+        })
+    }
+
+    pub fn execute_java(&self, request: &JavaExecutionRequest) -> Result<JavaExecutionReport> {
+        let req = crate::java::encode_request(request)?;
+        let resp: pb::JavaExecutionReport = self.call_rpc(
+            "libghidra.JavaService/ExecuteJava",
+            &req,
+            "libghidra.JavaExecutionRequest",
+        )?;
+        crate::java::decode_report(resp)
     }
 }
 

@@ -75,6 +75,7 @@ void ProgramListing::reset(Architecture* arch, Hooks hooks) {
             scope->listing = nullptr;
     }
     hidden_labels_.clear();
+    data_component_eol_.clear();
     hidden_.reset();
     undefined_constants_.clear();
     arch_ = arch;
@@ -224,6 +225,7 @@ void ProgramListing::load(const ghidra_db::ProjectData& data,
         if (auto entry = hooks_.function_containing(c.address)) commented_functions.insert(*entry);
     }
     for (uint64_t entry : commented_functions) refreshFunctionComments(entry);
+    data_component_eol_ = data.data_component_eol;
 
     for (const ghidra_db::BookmarkEntry& b : data.bookmarks) {
         if (std::find(bookmark_types_.begin(), bookmark_types_.end(), b.type) == bookmark_types_.end())
@@ -720,8 +722,22 @@ bool ProgramListing::clearData(uint64_t address) {
 std::vector<ListingComment> ProgramListing::comments(uint64_t first, uint64_t last) const {
     std::vector<ListingComment> out;
     for (auto it = comments_.lower_bound({first, -1}); it != comments_.end() && it->first.first <= last;
-         ++it)
-        out.push_back({it->first.first, it->first.second, it->second});
+         ++it) {
+        // The host lists a comment where a code unit starts (Listing.getCodeUnitAt).
+        // One on a component of a defined data item (an ELF header field) has no
+        // code unit of its own, and the host leaves it out.
+        const uint64_t address = it->first.first;
+        if (data_.count(address) == 0 && dataCovers(address)) continue;
+        // The host walks the addresses that carry comments; at a data item with
+        // no stored EOL, its getComment(EOL) answers the type's component comment.
+        const bool first_at_address = it == comments_.begin() || std::prev(it)->first.first != address;
+        if (first_at_address && it->first.second != 0) {
+            auto derived = data_component_eol_.find(address);
+            if (derived != data_component_eol_.end() && data_.count(address) != 0)
+                out.push_back({address, 0, derived->second});
+        }
+        out.push_back({address, it->first.second, it->second});
+    }
     return out;
 }
 

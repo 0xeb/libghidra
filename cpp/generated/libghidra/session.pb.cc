@@ -402,51 +402,6 @@ struct OpenProjectRequestDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 OpenProjectRequestDefaultTypeInternal _OpenProjectRequest_default_instance_;
 
-inline constexpr OpenProgramResponse::Impl_::Impl_(
-    ::_pbi::ConstantInitialized) noexcept
-      : program_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        language_id_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        compiler_spec_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        md5_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        sha256_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        executable_format_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        image_base_{::uint64_t{0u}},
-        entry_point_{::uint64_t{0u}},
-        has_entry_point_{false},
-        _cached_size_{0} {}
-
-template <typename>
-PROTOBUF_CONSTEXPR OpenProgramResponse::OpenProgramResponse(::_pbi::ConstantInitialized)
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(_class_data_.base()),
-#else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(),
-#endif  // PROTOBUF_CUSTOM_VTABLE
-      _impl_(::_pbi::ConstantInitialized()) {
-}
-struct OpenProgramResponseDefaultTypeInternal {
-  PROTOBUF_CONSTEXPR OpenProgramResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
-  ~OpenProgramResponseDefaultTypeInternal() {}
-  union {
-    OpenProgramResponse _instance;
-  };
-};
-
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
-    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 OpenProgramResponseDefaultTypeInternal _OpenProgramResponse_default_instance_;
-
 inline constexpr OpenProgramRequest::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : project_path_(
@@ -619,6 +574,9 @@ inline constexpr GetRevisionResponse::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         file_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        binding_id_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         program_id_{::uint64_t{0u}},
@@ -958,6 +916,60 @@ struct AddPerfBenchmarkResponseDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 AddPerfBenchmarkResponseDefaultTypeInternal _AddPerfBenchmarkResponse_default_instance_;
 
+inline constexpr OpenProgramResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        program_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        language_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        compiler_spec_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        md5_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        sha256_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        executable_format_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        processor_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        endianness_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        default_address_space_{nullptr},
+        image_base_{::uint64_t{0u}},
+        entry_point_{::uint64_t{0u}},
+        has_entry_point_{false},
+        pointer_size_bytes_{0u},
+        language_size_bits_{0u} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR OpenProgramResponse::OpenProgramResponse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct OpenProgramResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR OpenProgramResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~OpenProgramResponseDefaultTypeInternal() {}
+  union {
+    OpenProgramResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 OpenProgramResponseDefaultTypeInternal _OpenProgramResponse_default_instance_;
+
 inline constexpr ListTransactionsResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : transactions_{},
@@ -1182,7 +1194,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramRequest, _impl_.compiler_spec_id_),
         PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramRequest, _impl_.format_),
         PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramRequest, _impl_.base_address_),
-        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _internal_metadata_),
         ~0u,  // no _extensions_
         ~0u,  // no _oneof_case_
@@ -1199,6 +1211,25 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_.executable_format_),
         PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_.entry_point_),
         PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_.has_entry_point_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_.default_address_space_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_.pointer_size_bytes_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_.language_size_bits_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_.processor_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::OpenProgramResponse, _impl_.endianness_),
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        2,
+        3,
+        4,
+        0,
+        1,
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::libghidra::OpenProjectRequest, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -1399,6 +1430,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::libghidra::GetRevisionResponse, _impl_.file_id_),
         PROTOBUF_FIELD_OFFSET(::libghidra::GetRevisionResponse, _impl_.file_version_),
         PROTOBUF_FIELD_OFFSET(::libghidra::GetRevisionResponse, _impl_.file_last_modified_time_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::GetRevisionResponse, _impl_.binding_id_),
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::libghidra::ShutdownRequest, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -1597,45 +1629,45 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, -1, -1, sizeof(::libghidra::OpenProgramRequest)},
-        {16, -1, -1, sizeof(::libghidra::OpenProgramResponse)},
-        {33, -1, -1, sizeof(::libghidra::OpenProjectRequest)},
-        {45, -1, -1, sizeof(::libghidra::OpenProjectResponse)},
-        {56, -1, -1, sizeof(::libghidra::CloseProjectRequest)},
-        {65, -1, -1, sizeof(::libghidra::CloseProjectResponse)},
-        {74, -1, -1, sizeof(::libghidra::ProjectFile)},
-        {89, -1, -1, sizeof(::libghidra::ListProjectFilesRequest)},
-        {99, -1, -1, sizeof(::libghidra::ListProjectFilesResponse)},
-        {108, -1, -1, sizeof(::libghidra::LoaderArg)},
-        {118, -1, -1, sizeof(::libghidra::ImportProgramRequest)},
-        {137, -1, -1, sizeof(::libghidra::AnalyzerPatternMatch)},
-        {148, -1, -1, sizeof(::libghidra::ImportProgramResponse)},
-        {159, -1, -1, sizeof(::libghidra::CloseProgramRequest)},
-        {168, -1, -1, sizeof(::libghidra::CloseProgramResponse)},
-        {177, -1, -1, sizeof(::libghidra::SaveProgramRequest)},
-        {185, -1, -1, sizeof(::libghidra::SaveProgramResponse)},
-        {194, -1, -1, sizeof(::libghidra::DiscardProgramRequest)},
-        {202, -1, -1, sizeof(::libghidra::DiscardProgramResponse)},
-        {211, -1, -1, sizeof(::libghidra::GetRevisionRequest)},
-        {219, -1, -1, sizeof(::libghidra::GetRevisionResponse)},
-        {233, -1, -1, sizeof(::libghidra::ShutdownRequest)},
-        {242, -1, -1, sizeof(::libghidra::ShutdownResponse)},
-        {251, -1, -1, sizeof(::libghidra::PerfBenchmarkRecord)},
-        {269, 278, -1, sizeof(::libghidra::AddPerfBenchmarkRequest)},
-        {279, -1, -1, sizeof(::libghidra::AddPerfBenchmarkResponse)},
-        {288, -1, -1, sizeof(::libghidra::ListPerfBenchmarksRequest)},
-        {296, -1, -1, sizeof(::libghidra::ListPerfBenchmarksResponse)},
-        {305, -1, -1, sizeof(::libghidra::ClearPerfBenchmarksRequest)},
-        {313, -1, -1, sizeof(::libghidra::ClearPerfBenchmarksResponse)},
-        {323, -1, -1, sizeof(::libghidra::DeletePerfBenchmarkRequest)},
-        {332, -1, -1, sizeof(::libghidra::DeletePerfBenchmarkResponse)},
-        {341, -1, -1, sizeof(::libghidra::ProgramOptionRecord)},
-        {357, -1, -1, sizeof(::libghidra::ListProgramOptionsRequest)},
-        {367, -1, -1, sizeof(::libghidra::ListProgramOptionsResponse)},
-        {376, -1, -1, sizeof(::libghidra::SetProgramOptionRequest)},
-        {387, -1, -1, sizeof(::libghidra::SetProgramOptionResponse)},
-        {397, -1, -1, sizeof(::libghidra::TransactionRecord)},
-        {409, -1, -1, sizeof(::libghidra::ListTransactionsRequest)},
-        {417, -1, -1, sizeof(::libghidra::ListTransactionsResponse)},
+        {16, 38, -1, sizeof(::libghidra::OpenProgramResponse)},
+        {52, -1, -1, sizeof(::libghidra::OpenProjectRequest)},
+        {64, -1, -1, sizeof(::libghidra::OpenProjectResponse)},
+        {75, -1, -1, sizeof(::libghidra::CloseProjectRequest)},
+        {84, -1, -1, sizeof(::libghidra::CloseProjectResponse)},
+        {93, -1, -1, sizeof(::libghidra::ProjectFile)},
+        {108, -1, -1, sizeof(::libghidra::ListProjectFilesRequest)},
+        {118, -1, -1, sizeof(::libghidra::ListProjectFilesResponse)},
+        {127, -1, -1, sizeof(::libghidra::LoaderArg)},
+        {137, -1, -1, sizeof(::libghidra::ImportProgramRequest)},
+        {156, -1, -1, sizeof(::libghidra::AnalyzerPatternMatch)},
+        {167, -1, -1, sizeof(::libghidra::ImportProgramResponse)},
+        {178, -1, -1, sizeof(::libghidra::CloseProgramRequest)},
+        {187, -1, -1, sizeof(::libghidra::CloseProgramResponse)},
+        {196, -1, -1, sizeof(::libghidra::SaveProgramRequest)},
+        {204, -1, -1, sizeof(::libghidra::SaveProgramResponse)},
+        {213, -1, -1, sizeof(::libghidra::DiscardProgramRequest)},
+        {221, -1, -1, sizeof(::libghidra::DiscardProgramResponse)},
+        {230, -1, -1, sizeof(::libghidra::GetRevisionRequest)},
+        {238, -1, -1, sizeof(::libghidra::GetRevisionResponse)},
+        {253, -1, -1, sizeof(::libghidra::ShutdownRequest)},
+        {262, -1, -1, sizeof(::libghidra::ShutdownResponse)},
+        {271, -1, -1, sizeof(::libghidra::PerfBenchmarkRecord)},
+        {289, 298, -1, sizeof(::libghidra::AddPerfBenchmarkRequest)},
+        {299, -1, -1, sizeof(::libghidra::AddPerfBenchmarkResponse)},
+        {308, -1, -1, sizeof(::libghidra::ListPerfBenchmarksRequest)},
+        {316, -1, -1, sizeof(::libghidra::ListPerfBenchmarksResponse)},
+        {325, -1, -1, sizeof(::libghidra::ClearPerfBenchmarksRequest)},
+        {333, -1, -1, sizeof(::libghidra::ClearPerfBenchmarksResponse)},
+        {343, -1, -1, sizeof(::libghidra::DeletePerfBenchmarkRequest)},
+        {352, -1, -1, sizeof(::libghidra::DeletePerfBenchmarkResponse)},
+        {361, -1, -1, sizeof(::libghidra::ProgramOptionRecord)},
+        {377, -1, -1, sizeof(::libghidra::ListProgramOptionsRequest)},
+        {387, -1, -1, sizeof(::libghidra::ListProgramOptionsResponse)},
+        {396, -1, -1, sizeof(::libghidra::SetProgramOptionRequest)},
+        {407, -1, -1, sizeof(::libghidra::SetProgramOptionResponse)},
+        {417, -1, -1, sizeof(::libghidra::TransactionRecord)},
+        {429, -1, -1, sizeof(::libghidra::ListTransactionsRequest)},
+        {437, -1, -1, sizeof(::libghidra::ListTransactionsResponse)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::libghidra::_OpenProgramRequest_default_instance_._instance,
@@ -1687,126 +1719,133 @@ const char descriptor_table_protodef_libghidra_2fsession_2eproto[] ABSL_ATTRIBUT
     "e\030\002 \001(\t\022\024\n\014program_path\030\003 \001(\t\022\021\n\tread_on"
     "ly\030\005 \001(\010\022\023\n\013language_id\030\006 \001(\t\022\030\n\020compile"
     "r_spec_id\030\007 \001(\t\022\016\n\006format\030\010 \001(\t\022\024\n\014base_"
-    "address\030\t \001(\004J\004\010\004\020\005R\007analyze\"\321\001\n\023OpenPro"
+    "address\030\t \001(\004J\004\010\004\020\005R\007analyze\"\321\003\n\023OpenPro"
     "gramResponse\022\024\n\014program_name\030\002 \001(\t\022\023\n\013la"
     "nguage_id\030\003 \001(\t\022\025\n\rcompiler_spec\030\004 \001(\t\022\022"
     "\n\nimage_base\030\005 \001(\004\022\013\n\003md5\030\006 \001(\t\022\016\n\006sha25"
     "6\030\007 \001(\t\022\031\n\021executable_format\030\010 \001(\t\022\023\n\013en"
     "try_point\030\t \001(\004\022\027\n\017has_entry_point\030\n \001(\010"
-    "\"c\n\022OpenProjectRequest\022\024\n\014project_path\030\001"
-    " \001(\t\022\024\n\014project_name\030\002 \001(\t\022\016\n\006create\030\003 \001"
-    "(\010\022\021\n\tread_only\030\004 \001(\010\"R\n\023OpenProjectResp"
-    "onse\022\024\n\014project_path\030\001 \001(\t\022\024\n\014project_na"
-    "me\030\002 \001(\t\022\017\n\007created\030\003 \001(\010\"I\n\023CloseProjec"
-    "tRequest\0222\n\017shutdown_policy\030\001 \001(\0162\031.libg"
-    "hidra.ShutdownPolicy\"&\n\024CloseProjectResp"
-    "onse\022\016\n\006closed\030\001 \001(\010\"\230\001\n\013ProjectFile\022\014\n\004"
-    "path\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\023\n\013folder_path\030"
-    "\003 \001(\t\022\024\n\014content_type\030\004 \001(\t\022\033\n\023domain_ob"
-    "ject_class\030\005 \001(\t\022\021\n\tis_folder\030\006 \001(\010\022\022\n\ni"
-    "s_program\030\007 \001(\010\"I\n\027ListProjectFilesReque"
-    "st\022\027\n\017include_folders\030\001 \001(\010\022\025\n\rprograms_"
-    "only\030\002 \001(\010\"A\n\030ListProjectFilesResponse\022%"
-    "\n\005files\030\001 \003(\0132\026.libghidra.ProjectFile\"(\n"
-    "\tLoaderArg\022\014\n\004name\030\001 \001(\t\022\r\n\005value\030\002 \001(\t\""
-    "\237\002\n\024ImportProgramRequest\022\023\n\013source_path\030"
-    "\001 \001(\t\022\033\n\023project_folder_path\030\002 \001(\t\022\024\n\014pr"
-    "ogram_name\030\003 \001(\t\022\021\n\toverwrite\030\004 \001(\010\022\017\n\007a"
-    "nalyze\030\005 \001(\010\022\023\n\013language_id\030\006 \001(\t\022\030\n\020com"
-    "piler_spec_id\030\007 \001(\t\022\024\n\014loader_class\030\010 \001("
-    "\t\022)\n\013loader_args\030\t \003(\0132\024.libghidra.Loade"
-    "rArg\022\025\n\ranalyzers_off\030\n \003(\t\022\024\n\014analyzers"
-    "_on\030\013 \003(\t\"I\n\024AnalyzerPatternMatch\022\017\n\007pat"
-    "tern\030\001 \001(\t\022\017\n\007enabled\030\002 \001(\010\022\017\n\007options\030\003"
-    " \003(\t\"\207\001\n\025ImportProgramResponse\022\025\n\rprogra"
-    "m_paths\030\001 \003(\t\022\034\n\024primary_program_path\030\002 "
-    "\001(\t\0229\n\020analyzer_matches\030\003 \003(\0132\037.libghidr"
-    "a.AnalyzerPatternMatch\"I\n\023CloseProgramRe"
-    "quest\0222\n\017shutdown_policy\030\002 \001(\0162\031.libghid"
-    "ra.ShutdownPolicy\"&\n\024CloseProgramRespons"
-    "e\022\016\n\006closed\030\001 \001(\010\"\024\n\022SaveProgramRequest\""
-    "$\n\023SaveProgramResponse\022\r\n\005saved\030\001 \001(\010\"\027\n"
-    "\025DiscardProgramRequest\"+\n\026DiscardProgram"
-    "Response\022\021\n\tdiscarded\030\001 \001(\010\"\024\n\022GetRevisi"
-    "onRequest\"\244\001\n\023GetRevisionResponse\022\022\n\npro"
-    "gram_id\030\001 \001(\004\022\033\n\023modification_number\030\002 \001"
-    "(\004\022\024\n\014program_path\030\003 \001(\t\022\017\n\007file_id\030\004 \001("
-    "\t\022\024\n\014file_version\030\005 \001(\005\022\037\n\027file_last_mod"
-    "ified_time\030\006 \001(\003\"E\n\017ShutdownRequest\0222\n\017s"
-    "hutdown_policy\030\001 \001(\0162\031.libghidra.Shutdow"
-    "nPolicy\"$\n\020ShutdownResponse\022\020\n\010accepted\030"
-    "\001 \001(\010\"\352\001\n\023PerfBenchmarkRecord\022\020\n\010bench_i"
-    "d\030\001 \001(\t\022\024\n\014query_family\030\002 \001(\t\022\027\n\017dataset"
-    "_profile\030\003 \001(\t\022\023\n\013cold_ms_p50\030\004 \001(\001\022\023\n\013c"
-    "old_ms_p95\030\005 \001(\001\022\023\n\013warm_ms_p50\030\006 \001(\001\022\023\n"
-    "\013warm_ms_p95\030\007 \001(\001\022\026\n\016throughput_qps\030\010 \001"
-    "(\001\022\026\n\016regression_pct\030\t \001(\001\022\016\n\006status\030\n \001"
-    "(\t\"I\n\027AddPerfBenchmarkRequest\022.\n\006record\030"
-    "\001 \001(\0132\036.libghidra.PerfBenchmarkRecord\")\n"
-    "\030AddPerfBenchmarkResponse\022\r\n\005added\030\001 \001(\010"
-    "\"\033\n\031ListPerfBenchmarksRequest\"M\n\032ListPer"
-    "fBenchmarksResponse\022/\n\007records\030\001 \003(\0132\036.l"
-    "ibghidra.PerfBenchmarkRecord\"\034\n\032ClearPer"
-    "fBenchmarksRequest\"E\n\033ClearPerfBenchmark"
-    "sResponse\022\017\n\007cleared\030\001 \001(\010\022\025\n\rremoved_co"
-    "unt\030\002 \001(\r\".\n\032DeletePerfBenchmarkRequest\022"
-    "\020\n\010bench_id\030\001 \001(\t\".\n\033DeletePerfBenchmark"
-    "Response\022\017\n\007deleted\030\001 \001(\010\"\250\001\n\023ProgramOpt"
-    "ionRecord\022\020\n\010category\030\001 \001(\t\022\014\n\004name\030\002 \001("
-    "\t\022\r\n\005value\030\003 \001(\t\022\014\n\004type\030\004 \001(\t\022\023\n\013descri"
-    "ption\030\005 \001(\t\022\025\n\rdefault_value\030\006 \001(\t\022\020\n\010se"
-    "ttable\030\007 \001(\010\022\026\n\016allowed_values\030\010 \003(\t\"B\n\031"
-    "ListProgramOptionsRequest\022\020\n\010category\030\001 "
-    "\001(\t\022\023\n\013name_filter\030\002 \001(\t\"M\n\032ListProgramO"
-    "ptionsResponse\022/\n\007options\030\001 \003(\0132\036.libghi"
-    "dra.ProgramOptionRecord\"H\n\027SetProgramOpt"
-    "ionRequest\022\020\n\010category\030\001 \001(\t\022\014\n\004name\030\002 \001"
-    "(\t\022\r\n\005value\030\003 \001(\t\"C\n\030SetProgramOptionRes"
-    "ponse\022\017\n\007applied\030\001 \001(\010\022\026\n\016previous_value"
-    "\030\002 \001(\t\"_\n\021TransactionRecord\022\020\n\010position\030"
-    "\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\014\n\004kind\030\003 \001(\t\022\034\n\024ope"
-    "n_subtransactions\030\004 \003(\t\"\031\n\027ListTransacti"
-    "onsRequest\"N\n\030ListTransactionsResponse\0222"
-    "\n\014transactions\030\001 \003(\0132\034.libghidra.Transac"
-    "tionRecord2\340\013\n\016SessionService\022L\n\013OpenPro"
-    "ject\022\035.libghidra.OpenProjectRequest\032\036.li"
-    "bghidra.OpenProjectResponse\022O\n\014CloseProj"
-    "ect\022\036.libghidra.CloseProjectRequest\032\037.li"
-    "bghidra.CloseProjectResponse\022[\n\020ListProj"
-    "ectFiles\022\".libghidra.ListProjectFilesReq"
-    "uest\032#.libghidra.ListProjectFilesRespons"
-    "e\022R\n\rImportProgram\022\037.libghidra.ImportPro"
-    "gramRequest\032 .libghidra.ImportProgramRes"
-    "ponse\022L\n\013OpenProgram\022\035.libghidra.OpenPro"
-    "gramRequest\032\036.libghidra.OpenProgramRespo"
-    "nse\022O\n\014CloseProgram\022\036.libghidra.ClosePro"
-    "gramRequest\032\037.libghidra.CloseProgramResp"
-    "onse\022L\n\013SaveProgram\022\035.libghidra.SaveProg"
-    "ramRequest\032\036.libghidra.SaveProgramRespon"
-    "se\022U\n\016DiscardProgram\022 .libghidra.Discard"
-    "ProgramRequest\032!.libghidra.DiscardProgra"
-    "mResponse\022L\n\013GetRevision\022\035.libghidra.Get"
-    "RevisionRequest\032\036.libghidra.GetRevisionR"
-    "esponse\022C\n\010Shutdown\022\032.libghidra.Shutdown"
-    "Request\032\033.libghidra.ShutdownResponse\022[\n\020"
-    "AddPerfBenchmark\022\".libghidra.AddPerfBenc"
-    "hmarkRequest\032#.libghidra.AddPerfBenchmar"
-    "kResponse\022a\n\022ListPerfBenchmarks\022$.libghi"
-    "dra.ListPerfBenchmarksRequest\032%.libghidr"
-    "a.ListPerfBenchmarksResponse\022d\n\023ClearPer"
-    "fBenchmarks\022%.libghidra.ClearPerfBenchma"
-    "rksRequest\032&.libghidra.ClearPerfBenchmar"
-    "ksResponse\022d\n\023DeletePerfBenchmark\022%.libg"
-    "hidra.DeletePerfBenchmarkRequest\032&.libgh"
-    "idra.DeletePerfBenchmarkResponse\022a\n\022List"
-    "ProgramOptions\022$.libghidra.ListProgramOp"
-    "tionsRequest\032%.libghidra.ListProgramOpti"
-    "onsResponse\022[\n\020SetProgramOption\022\".libghi"
-    "dra.SetProgramOptionRequest\032#.libghidra."
-    "SetProgramOptionResponse\022[\n\020ListTransact"
-    "ions\022\".libghidra.ListTransactionsRequest"
-    "\032#.libghidra.ListTransactionsResponseB\033\n"
-    "\tlibghidraB\014SessionProtoP\001b\006proto3"
+    "\022@\n\025default_address_space\030\013 \001(\0132!.libghi"
+    "dra.AddressSpaceDescriptor\022\037\n\022pointer_si"
+    "ze_bytes\030\014 \001(\rH\000\210\001\001\022\037\n\022language_size_bit"
+    "s\030\r \001(\rH\001\210\001\001\022\026\n\tprocessor\030\016 \001(\tH\002\210\001\001\022\027\n\n"
+    "endianness\030\017 \001(\tH\003\210\001\001B\025\n\023_pointer_size_b"
+    "ytesB\025\n\023_language_size_bitsB\014\n\n_processo"
+    "rB\r\n\013_endianness\"c\n\022OpenProjectRequest\022\024"
+    "\n\014project_path\030\001 \001(\t\022\024\n\014project_name\030\002 \001"
+    "(\t\022\016\n\006create\030\003 \001(\010\022\021\n\tread_only\030\004 \001(\010\"R\n"
+    "\023OpenProjectResponse\022\024\n\014project_path\030\001 \001"
+    "(\t\022\024\n\014project_name\030\002 \001(\t\022\017\n\007created\030\003 \001("
+    "\010\"I\n\023CloseProjectRequest\0222\n\017shutdown_pol"
+    "icy\030\001 \001(\0162\031.libghidra.ShutdownPolicy\"&\n\024"
+    "CloseProjectResponse\022\016\n\006closed\030\001 \001(\010\"\230\001\n"
+    "\013ProjectFile\022\014\n\004path\030\001 \001(\t\022\014\n\004name\030\002 \001(\t"
+    "\022\023\n\013folder_path\030\003 \001(\t\022\024\n\014content_type\030\004 "
+    "\001(\t\022\033\n\023domain_object_class\030\005 \001(\t\022\021\n\tis_f"
+    "older\030\006 \001(\010\022\022\n\nis_program\030\007 \001(\010\"I\n\027ListP"
+    "rojectFilesRequest\022\027\n\017include_folders\030\001 "
+    "\001(\010\022\025\n\rprograms_only\030\002 \001(\010\"A\n\030ListProjec"
+    "tFilesResponse\022%\n\005files\030\001 \003(\0132\026.libghidr"
+    "a.ProjectFile\"(\n\tLoaderArg\022\014\n\004name\030\001 \001(\t"
+    "\022\r\n\005value\030\002 \001(\t\"\237\002\n\024ImportProgramRequest"
+    "\022\023\n\013source_path\030\001 \001(\t\022\033\n\023project_folder_"
+    "path\030\002 \001(\t\022\024\n\014program_name\030\003 \001(\t\022\021\n\tover"
+    "write\030\004 \001(\010\022\017\n\007analyze\030\005 \001(\010\022\023\n\013language"
+    "_id\030\006 \001(\t\022\030\n\020compiler_spec_id\030\007 \001(\t\022\024\n\014l"
+    "oader_class\030\010 \001(\t\022)\n\013loader_args\030\t \003(\0132\024"
+    ".libghidra.LoaderArg\022\025\n\ranalyzers_off\030\n "
+    "\003(\t\022\024\n\014analyzers_on\030\013 \003(\t\"I\n\024AnalyzerPat"
+    "ternMatch\022\017\n\007pattern\030\001 \001(\t\022\017\n\007enabled\030\002 "
+    "\001(\010\022\017\n\007options\030\003 \003(\t\"\207\001\n\025ImportProgramRe"
+    "sponse\022\025\n\rprogram_paths\030\001 \003(\t\022\034\n\024primary"
+    "_program_path\030\002 \001(\t\0229\n\020analyzer_matches\030"
+    "\003 \003(\0132\037.libghidra.AnalyzerPatternMatch\"I"
+    "\n\023CloseProgramRequest\0222\n\017shutdown_policy"
+    "\030\002 \001(\0162\031.libghidra.ShutdownPolicy\"&\n\024Clo"
+    "seProgramResponse\022\016\n\006closed\030\001 \001(\010\"\024\n\022Sav"
+    "eProgramRequest\"$\n\023SaveProgramResponse\022\r"
+    "\n\005saved\030\001 \001(\010\"\027\n\025DiscardProgramRequest\"+"
+    "\n\026DiscardProgramResponse\022\021\n\tdiscarded\030\001 "
+    "\001(\010\"\024\n\022GetRevisionRequest\"\270\001\n\023GetRevisio"
+    "nResponse\022\022\n\nprogram_id\030\001 \001(\004\022\033\n\023modific"
+    "ation_number\030\002 \001(\004\022\024\n\014program_path\030\003 \001(\t"
+    "\022\017\n\007file_id\030\004 \001(\t\022\024\n\014file_version\030\005 \001(\005\022"
+    "\037\n\027file_last_modified_time\030\006 \001(\003\022\022\n\nbind"
+    "ing_id\030\007 \001(\t\"E\n\017ShutdownRequest\0222\n\017shutd"
+    "own_policy\030\001 \001(\0162\031.libghidra.ShutdownPol"
+    "icy\"$\n\020ShutdownResponse\022\020\n\010accepted\030\001 \001("
+    "\010\"\352\001\n\023PerfBenchmarkRecord\022\020\n\010bench_id\030\001 "
+    "\001(\t\022\024\n\014query_family\030\002 \001(\t\022\027\n\017dataset_pro"
+    "file\030\003 \001(\t\022\023\n\013cold_ms_p50\030\004 \001(\001\022\023\n\013cold_"
+    "ms_p95\030\005 \001(\001\022\023\n\013warm_ms_p50\030\006 \001(\001\022\023\n\013war"
+    "m_ms_p95\030\007 \001(\001\022\026\n\016throughput_qps\030\010 \001(\001\022\026"
+    "\n\016regression_pct\030\t \001(\001\022\016\n\006status\030\n \001(\t\"I"
+    "\n\027AddPerfBenchmarkRequest\022.\n\006record\030\001 \001("
+    "\0132\036.libghidra.PerfBenchmarkRecord\")\n\030Add"
+    "PerfBenchmarkResponse\022\r\n\005added\030\001 \001(\010\"\033\n\031"
+    "ListPerfBenchmarksRequest\"M\n\032ListPerfBen"
+    "chmarksResponse\022/\n\007records\030\001 \003(\0132\036.libgh"
+    "idra.PerfBenchmarkRecord\"\034\n\032ClearPerfBen"
+    "chmarksRequest\"E\n\033ClearPerfBenchmarksRes"
+    "ponse\022\017\n\007cleared\030\001 \001(\010\022\025\n\rremoved_count\030"
+    "\002 \001(\r\".\n\032DeletePerfBenchmarkRequest\022\020\n\010b"
+    "ench_id\030\001 \001(\t\".\n\033DeletePerfBenchmarkResp"
+    "onse\022\017\n\007deleted\030\001 \001(\010\"\250\001\n\023ProgramOptionR"
+    "ecord\022\020\n\010category\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\r\n"
+    "\005value\030\003 \001(\t\022\014\n\004type\030\004 \001(\t\022\023\n\013descriptio"
+    "n\030\005 \001(\t\022\025\n\rdefault_value\030\006 \001(\t\022\020\n\010settab"
+    "le\030\007 \001(\010\022\026\n\016allowed_values\030\010 \003(\t\"B\n\031List"
+    "ProgramOptionsRequest\022\020\n\010category\030\001 \001(\t\022"
+    "\023\n\013name_filter\030\002 \001(\t\"M\n\032ListProgramOptio"
+    "nsResponse\022/\n\007options\030\001 \003(\0132\036.libghidra."
+    "ProgramOptionRecord\"H\n\027SetProgramOptionR"
+    "equest\022\020\n\010category\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\r"
+    "\n\005value\030\003 \001(\t\"C\n\030SetProgramOptionRespons"
+    "e\022\017\n\007applied\030\001 \001(\010\022\026\n\016previous_value\030\002 \001"
+    "(\t\"_\n\021TransactionRecord\022\020\n\010position\030\001 \001("
+    "\r\022\014\n\004name\030\002 \001(\t\022\014\n\004kind\030\003 \001(\t\022\034\n\024open_su"
+    "btransactions\030\004 \003(\t\"\031\n\027ListTransactionsR"
+    "equest\"N\n\030ListTransactionsResponse\0222\n\014tr"
+    "ansactions\030\001 \003(\0132\034.libghidra.Transaction"
+    "Record2\340\013\n\016SessionService\022L\n\013OpenProject"
+    "\022\035.libghidra.OpenProjectRequest\032\036.libghi"
+    "dra.OpenProjectResponse\022O\n\014CloseProject\022"
+    "\036.libghidra.CloseProjectRequest\032\037.libghi"
+    "dra.CloseProjectResponse\022[\n\020ListProjectF"
+    "iles\022\".libghidra.ListProjectFilesRequest"
+    "\032#.libghidra.ListProjectFilesResponse\022R\n"
+    "\rImportProgram\022\037.libghidra.ImportProgram"
+    "Request\032 .libghidra.ImportProgramRespons"
+    "e\022L\n\013OpenProgram\022\035.libghidra.OpenProgram"
+    "Request\032\036.libghidra.OpenProgramResponse\022"
+    "O\n\014CloseProgram\022\036.libghidra.CloseProgram"
+    "Request\032\037.libghidra.CloseProgramResponse"
+    "\022L\n\013SaveProgram\022\035.libghidra.SaveProgramR"
+    "equest\032\036.libghidra.SaveProgramResponse\022U"
+    "\n\016DiscardProgram\022 .libghidra.DiscardProg"
+    "ramRequest\032!.libghidra.DiscardProgramRes"
+    "ponse\022L\n\013GetRevision\022\035.libghidra.GetRevi"
+    "sionRequest\032\036.libghidra.GetRevisionRespo"
+    "nse\022C\n\010Shutdown\022\032.libghidra.ShutdownRequ"
+    "est\032\033.libghidra.ShutdownResponse\022[\n\020AddP"
+    "erfBenchmark\022\".libghidra.AddPerfBenchmar"
+    "kRequest\032#.libghidra.AddPerfBenchmarkRes"
+    "ponse\022a\n\022ListPerfBenchmarks\022$.libghidra."
+    "ListPerfBenchmarksRequest\032%.libghidra.Li"
+    "stPerfBenchmarksResponse\022d\n\023ClearPerfBen"
+    "chmarks\022%.libghidra.ClearPerfBenchmarksR"
+    "equest\032&.libghidra.ClearPerfBenchmarksRe"
+    "sponse\022d\n\023DeletePerfBenchmark\022%.libghidr"
+    "a.DeletePerfBenchmarkRequest\032&.libghidra"
+    ".DeletePerfBenchmarkResponse\022a\n\022ListProg"
+    "ramOptions\022$.libghidra.ListProgramOption"
+    "sRequest\032%.libghidra.ListProgramOptionsR"
+    "esponse\022[\n\020SetProgramOption\022\".libghidra."
+    "SetProgramOptionRequest\032#.libghidra.SetP"
+    "rogramOptionResponse\022[\n\020ListTransactions"
+    "\022\".libghidra.ListTransactionsRequest\032#.l"
+    "ibghidra.ListTransactionsResponseB\033\n\tlib"
+    "ghidraB\014SessionProtoP\001b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_libghidra_2fsession_2eproto_deps[1] =
     {
@@ -1816,7 +1855,7 @@ static ::absl::once_flag descriptor_table_libghidra_2fsession_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_libghidra_2fsession_2eproto = {
     false,
     false,
-    5034,
+    5310,
     descriptor_table_protodef_libghidra_2fsession_2eproto,
     "libghidra/session.proto",
     &descriptor_table_libghidra_2fsession_2eproto_once,
@@ -2277,8 +2316,17 @@ void OpenProgramRequest::InternalSwap(OpenProgramRequest* PROTOBUF_RESTRICT othe
 
 class OpenProgramResponse::_Internal {
  public:
+  using HasBits =
+      decltype(std::declval<OpenProgramResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_._has_bits_);
 };
 
+void OpenProgramResponse::clear_default_address_space() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.default_address_space_ != nullptr) _impl_.default_address_space_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000004u;
+}
 OpenProgramResponse::OpenProgramResponse(::google::protobuf::Arena* arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
     : ::google::protobuf::Message(arena, _class_data_.base()) {
@@ -2291,13 +2339,16 @@ OpenProgramResponse::OpenProgramResponse(::google::protobuf::Arena* arena)
 inline PROTOBUF_NDEBUG_INLINE OpenProgramResponse::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
     const Impl_& from, const ::libghidra::OpenProgramResponse& from_msg)
-      : program_name_(arena, from.program_name_),
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        program_name_(arena, from.program_name_),
         language_id_(arena, from.language_id_),
         compiler_spec_(arena, from.compiler_spec_),
         md5_(arena, from.md5_),
         sha256_(arena, from.sha256_),
         executable_format_(arena, from.executable_format_),
-        _cached_size_{0} {}
+        processor_(arena, from.processor_),
+        endianness_(arena, from.endianness_) {}
 
 OpenProgramResponse::OpenProgramResponse(
     ::google::protobuf::Arena* arena,
@@ -2312,35 +2363,41 @@ OpenProgramResponse::OpenProgramResponse(
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.default_address_space_ = (cached_has_bits & 0x00000004u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::AddressSpaceDescriptor>(
+                              arena, *from._impl_.default_address_space_)
+                        : nullptr;
   ::memcpy(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, image_base_),
            reinterpret_cast<const char *>(&from._impl_) +
                offsetof(Impl_, image_base_),
-           offsetof(Impl_, has_entry_point_) -
+           offsetof(Impl_, language_size_bits_) -
                offsetof(Impl_, image_base_) +
-               sizeof(Impl_::has_entry_point_));
+               sizeof(Impl_::language_size_bits_));
 
   // @@protoc_insertion_point(copy_constructor:libghidra.OpenProgramResponse)
 }
 inline PROTOBUF_NDEBUG_INLINE OpenProgramResponse::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
-      : program_name_(arena),
+      : _cached_size_{0},
+        program_name_(arena),
         language_id_(arena),
         compiler_spec_(arena),
         md5_(arena),
         sha256_(arena),
         executable_format_(arena),
-        _cached_size_{0} {}
+        processor_(arena),
+        endianness_(arena) {}
 
 inline void OpenProgramResponse::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char *>(&_impl_) +
-               offsetof(Impl_, image_base_),
+               offsetof(Impl_, default_address_space_),
            0,
-           offsetof(Impl_, has_entry_point_) -
-               offsetof(Impl_, image_base_) +
-               sizeof(Impl_::has_entry_point_));
+           offsetof(Impl_, language_size_bits_) -
+               offsetof(Impl_, default_address_space_) +
+               sizeof(Impl_::language_size_bits_));
 }
 OpenProgramResponse::~OpenProgramResponse() {
   // @@protoc_insertion_point(destructor:libghidra.OpenProgramResponse)
@@ -2356,6 +2413,9 @@ inline void OpenProgramResponse::SharedDtor(MessageLite& self) {
   this_._impl_.md5_.Destroy();
   this_._impl_.sha256_.Destroy();
   this_._impl_.executable_format_.Destroy();
+  this_._impl_.processor_.Destroy();
+  this_._impl_.endianness_.Destroy();
+  delete this_._impl_.default_address_space_;
   this_._impl_.~Impl_();
 }
 
@@ -2395,17 +2455,17 @@ const ::google::protobuf::internal::ClassData* OpenProgramResponse::GetClassData
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<4, 9, 0, 108, 2> OpenProgramResponse::_table_ = {
+const ::_pbi::TcParseTable<4, 14, 1, 127, 2> OpenProgramResponse::_table_ = {
   {
-    0,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_._has_bits_),
     0, // no _extensions_
-    10, 120,  // max_field_number, fast_idx_mask
+    15, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294966273,  // skipmap
+    4294934529,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    9,  // num_field_entries
-    0,  // num_aux_entries
-    offsetof(decltype(_table_), field_names),  // no aux_entries
+    14,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
     nullptr,  // post_loop_handler
     ::_pbi::TcParser::GenericFallback,  // fallback
@@ -2442,45 +2502,70 @@ const ::_pbi::TcParseTable<4, 9, 0, 108, 2> OpenProgramResponse::_table_ = {
     // bool has_entry_point = 10;
     {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(OpenProgramResponse, _impl_.has_entry_point_), 63>(),
      {80, 63, 0, PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.has_entry_point_)}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // .libghidra.AddressSpaceDescriptor default_address_space = 11;
+    {::_pbi::TcParser::FastMtS1,
+     {90, 2, 0, PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.default_address_space_)}},
+    // optional uint32 pointer_size_bytes = 12;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(OpenProgramResponse, _impl_.pointer_size_bytes_), 3>(),
+     {96, 3, 0, PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.pointer_size_bytes_)}},
+    // optional uint32 language_size_bits = 13;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(OpenProgramResponse, _impl_.language_size_bits_), 4>(),
+     {104, 4, 0, PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.language_size_bits_)}},
+    // optional string processor = 14;
+    {::_pbi::TcParser::FastUS1,
+     {114, 0, 0, PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.processor_)}},
+    // optional string endianness = 15;
+    {::_pbi::TcParser::FastUS1,
+     {122, 1, 0, PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.endianness_)}},
   }}, {{
     65535, 65535
   }}, {{
     // string program_name = 2;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.program_name_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.program_name_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // string language_id = 3;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.language_id_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.language_id_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // string compiler_spec = 4;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.compiler_spec_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.compiler_spec_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // uint64 image_base = 5;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.image_base_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.image_base_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // string md5 = 6;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.md5_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.md5_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // string sha256 = 7;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.sha256_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.sha256_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // string executable_format = 8;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.executable_format_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.executable_format_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // uint64 entry_point = 9;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.entry_point_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.entry_point_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // bool has_entry_point = 10;
-    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.has_entry_point_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.has_entry_point_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
-  }},
-  // no aux_entries
-  {{
-    "\35\14\13\15\0\3\6\21\0\0\0\0\0\0\0\0"
+    // .libghidra.AddressSpaceDescriptor default_address_space = 11;
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.default_address_space_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint32 pointer_size_bytes = 12;
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.pointer_size_bytes_), _Internal::kHasBitsOffset + 3, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    // optional uint32 language_size_bits = 13;
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.language_size_bits_), _Internal::kHasBitsOffset + 4, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+    // optional string processor = 14;
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.processor_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // optional string endianness = 15;
+    {PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.endianness_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::AddressSpaceDescriptor>()},
+  }}, {{
+    "\35\14\13\15\0\3\6\21\0\0\0\0\0\11\12\0"
     "libghidra.OpenProgramResponse"
     "program_name"
     "language_id"
@@ -2488,6 +2573,8 @@ const ::_pbi::TcParseTable<4, 9, 0, 108, 2> OpenProgramResponse::_table_ = {
     "md5"
     "sha256"
     "executable_format"
+    "processor"
+    "endianness"
   }},
 };
 
@@ -2504,9 +2591,28 @@ PROTOBUF_NOINLINE void OpenProgramResponse::Clear() {
   _impl_.md5_.ClearToEmpty();
   _impl_.sha256_.ClearToEmpty();
   _impl_.executable_format_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000007u) {
+    if (cached_has_bits & 0x00000001u) {
+      _impl_.processor_.ClearNonDefaultToEmpty();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _impl_.endianness_.ClearNonDefaultToEmpty();
+    }
+    if (cached_has_bits & 0x00000004u) {
+      ABSL_DCHECK(_impl_.default_address_space_ != nullptr);
+      _impl_.default_address_space_->Clear();
+    }
+  }
   ::memset(&_impl_.image_base_, 0, static_cast<::size_t>(
       reinterpret_cast<char*>(&_impl_.has_entry_point_) -
       reinterpret_cast<char*>(&_impl_.image_base_)) + sizeof(_impl_.has_entry_point_));
+  if (cached_has_bits & 0x00000018u) {
+    ::memset(&_impl_.pointer_size_bytes_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.language_size_bits_) -
+        reinterpret_cast<char*>(&_impl_.pointer_size_bytes_)) + sizeof(_impl_.language_size_bits_));
+  }
+  _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -2594,6 +2700,44 @@ PROTOBUF_NOINLINE void OpenProgramResponse::Clear() {
                 10, this_._internal_has_entry_point(), target);
           }
 
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.AddressSpaceDescriptor default_address_space = 11;
+          if (cached_has_bits & 0x00000004u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                11, *this_._impl_.default_address_space_, this_._impl_.default_address_space_->GetCachedSize(), target,
+                stream);
+          }
+
+          // optional uint32 pointer_size_bytes = 12;
+          if (cached_has_bits & 0x00000008u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                12, this_._internal_pointer_size_bytes(), target);
+          }
+
+          // optional uint32 language_size_bits = 13;
+          if (cached_has_bits & 0x00000010u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+                13, this_._internal_language_size_bits(), target);
+          }
+
+          // optional string processor = 14;
+          if (cached_has_bits & 0x00000001u) {
+            const std::string& _s = this_._internal_processor();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.OpenProgramResponse.processor");
+            target = stream->WriteStringMaybeAliased(14, _s, target);
+          }
+
+          // optional string endianness = 15;
+          if (cached_has_bits & 0x00000002u) {
+            const std::string& _s = this_._internal_endianness();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.OpenProgramResponse.endianness");
+            target = stream->WriteStringMaybeAliased(15, _s, target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -2649,6 +2793,26 @@ PROTOBUF_NOINLINE void OpenProgramResponse::Clear() {
               total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                               this_._internal_executable_format());
             }
+          }
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000007u) {
+            // optional string processor = 14;
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_processor());
+            }
+            // optional string endianness = 15;
+            if (cached_has_bits & 0x00000002u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_endianness());
+            }
+            // .libghidra.AddressSpaceDescriptor default_address_space = 11;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.default_address_space_);
+            }
+          }
+           {
             // uint64 image_base = 5;
             if (this_._internal_image_base() != 0) {
               total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
@@ -2664,6 +2828,18 @@ PROTOBUF_NOINLINE void OpenProgramResponse::Clear() {
               total_size += 2;
             }
           }
+          if (cached_has_bits & 0x00000018u) {
+            // optional uint32 pointer_size_bytes = 12;
+            if (cached_has_bits & 0x00000008u) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_pointer_size_bytes());
+            }
+            // optional uint32 language_size_bits = 13;
+            if (cached_has_bits & 0x00000010u) {
+              total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+                  this_._internal_language_size_bits());
+            }
+          }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
                                                      &this_._impl_._cached_size_);
         }
@@ -2671,6 +2847,7 @@ PROTOBUF_NOINLINE void OpenProgramResponse::Clear() {
 void OpenProgramResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
   auto* const _this = static_cast<OpenProgramResponse*>(&to_msg);
   auto& from = static_cast<const OpenProgramResponse&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
   // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.OpenProgramResponse)
   ABSL_DCHECK_NE(&from, _this);
   ::uint32_t cached_has_bits = 0;
@@ -2694,6 +2871,24 @@ void OpenProgramResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, con
   if (!from._internal_executable_format().empty()) {
     _this->_internal_set_executable_format(from._internal_executable_format());
   }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000007u) {
+    if (cached_has_bits & 0x00000001u) {
+      _this->_internal_set_processor(from._internal_processor());
+    }
+    if (cached_has_bits & 0x00000002u) {
+      _this->_internal_set_endianness(from._internal_endianness());
+    }
+    if (cached_has_bits & 0x00000004u) {
+      ABSL_DCHECK(from._impl_.default_address_space_ != nullptr);
+      if (_this->_impl_.default_address_space_ == nullptr) {
+        _this->_impl_.default_address_space_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::AddressSpaceDescriptor>(arena, *from._impl_.default_address_space_);
+      } else {
+        _this->_impl_.default_address_space_->MergeFrom(*from._impl_.default_address_space_);
+      }
+    }
+  }
   if (from._internal_image_base() != 0) {
     _this->_impl_.image_base_ = from._impl_.image_base_;
   }
@@ -2703,6 +2898,15 @@ void OpenProgramResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, con
   if (from._internal_has_entry_point() != 0) {
     _this->_impl_.has_entry_point_ = from._impl_.has_entry_point_;
   }
+  if (cached_has_bits & 0x00000018u) {
+    if (cached_has_bits & 0x00000008u) {
+      _this->_impl_.pointer_size_bytes_ = from._impl_.pointer_size_bytes_;
+    }
+    if (cached_has_bits & 0x00000010u) {
+      _this->_impl_.language_size_bits_ = from._impl_.language_size_bits_;
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -2719,18 +2923,21 @@ void OpenProgramResponse::InternalSwap(OpenProgramResponse* PROTOBUF_RESTRICT ot
   auto* arena = GetArena();
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.program_name_, &other->_impl_.program_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.language_id_, &other->_impl_.language_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.compiler_spec_, &other->_impl_.compiler_spec_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.md5_, &other->_impl_.md5_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.sha256_, &other->_impl_.sha256_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.executable_format_, &other->_impl_.executable_format_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.processor_, &other->_impl_.processor_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.endianness_, &other->_impl_.endianness_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.has_entry_point_)
-      + sizeof(OpenProgramResponse::_impl_.has_entry_point_)
-      - PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.image_base_)>(
-          reinterpret_cast<char*>(&_impl_.image_base_),
-          reinterpret_cast<char*>(&other->_impl_.image_base_));
+      PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.language_size_bits_)
+      + sizeof(OpenProgramResponse::_impl_.language_size_bits_)
+      - PROTOBUF_FIELD_OFFSET(OpenProgramResponse, _impl_.default_address_space_)>(
+          reinterpret_cast<char*>(&_impl_.default_address_space_),
+          reinterpret_cast<char*>(&other->_impl_.default_address_space_));
 }
 
 ::google::protobuf::Metadata OpenProgramResponse::GetMetadata() const {
@@ -7217,6 +7424,7 @@ inline PROTOBUF_NDEBUG_INLINE GetRevisionResponse::Impl_::Impl_(
     const Impl_& from, const ::libghidra::GetRevisionResponse& from_msg)
       : program_path_(arena, from.program_path_),
         file_id_(arena, from.file_id_),
+        binding_id_(arena, from.binding_id_),
         _cached_size_{0} {}
 
 GetRevisionResponse::GetRevisionResponse(
@@ -7247,6 +7455,7 @@ inline PROTOBUF_NDEBUG_INLINE GetRevisionResponse::Impl_::Impl_(
     ::google::protobuf::Arena* arena)
       : program_path_(arena),
         file_id_(arena),
+        binding_id_(arena),
         _cached_size_{0} {}
 
 inline void GetRevisionResponse::SharedCtor(::_pb::Arena* arena) {
@@ -7268,6 +7477,7 @@ inline void GetRevisionResponse::SharedDtor(MessageLite& self) {
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.program_path_.Destroy();
   this_._impl_.file_id_.Destroy();
+  this_._impl_.binding_id_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -7307,15 +7517,15 @@ const ::google::protobuf::internal::ClassData* GetRevisionResponse::GetClassData
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<3, 6, 0, 57, 2> GetRevisionResponse::_table_ = {
+const ::_pbi::TcParseTable<3, 7, 0, 67, 2> GetRevisionResponse::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    6, 56,  // max_field_number, fast_idx_mask
+    7, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967232,  // skipmap
+    4294967168,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    6,  // num_field_entries
+    7,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     _class_data_.base(),
@@ -7344,7 +7554,9 @@ const ::_pbi::TcParseTable<3, 6, 0, 57, 2> GetRevisionResponse::_table_ = {
     // int64 file_last_modified_time = 6;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GetRevisionResponse, _impl_.file_last_modified_time_), 63>(),
      {48, 63, 0, PROTOBUF_FIELD_OFFSET(GetRevisionResponse, _impl_.file_last_modified_time_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // string binding_id = 7;
+    {::_pbi::TcParser::FastUS1,
+     {58, 63, 0, PROTOBUF_FIELD_OFFSET(GetRevisionResponse, _impl_.binding_id_)}},
   }}, {{
     65535, 65535
   }}, {{
@@ -7366,13 +7578,17 @@ const ::_pbi::TcParseTable<3, 6, 0, 57, 2> GetRevisionResponse::_table_ = {
     // int64 file_last_modified_time = 6;
     {PROTOBUF_FIELD_OFFSET(GetRevisionResponse, _impl_.file_last_modified_time_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+    // string binding_id = 7;
+    {PROTOBUF_FIELD_OFFSET(GetRevisionResponse, _impl_.binding_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
   }},
   // no aux_entries
   {{
-    "\35\0\0\14\7\0\0\0"
+    "\35\0\0\14\7\0\0\12"
     "libghidra.GetRevisionResponse"
     "program_path"
     "file_id"
+    "binding_id"
   }},
 };
 
@@ -7385,6 +7601,7 @@ PROTOBUF_NOINLINE void GetRevisionResponse::Clear() {
 
   _impl_.program_path_.ClearToEmpty();
   _impl_.file_id_.ClearToEmpty();
+  _impl_.binding_id_.ClearToEmpty();
   ::memset(&_impl_.program_id_, 0, static_cast<::size_t>(
       reinterpret_cast<char*>(&_impl_.file_version_) -
       reinterpret_cast<char*>(&_impl_.program_id_)) + sizeof(_impl_.file_version_));
@@ -7450,6 +7667,14 @@ PROTOBUF_NOINLINE void GetRevisionResponse::Clear() {
                     stream, this_._internal_file_last_modified_time(), target);
           }
 
+          // string binding_id = 7;
+          if (!this_._internal_binding_id().empty()) {
+            const std::string& _s = this_._internal_binding_id();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.GetRevisionResponse.binding_id");
+            target = stream->WriteStringMaybeAliased(7, _s, target);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -7484,6 +7709,11 @@ PROTOBUF_NOINLINE void GetRevisionResponse::Clear() {
             if (!this_._internal_file_id().empty()) {
               total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                               this_._internal_file_id());
+            }
+            // string binding_id = 7;
+            if (!this_._internal_binding_id().empty()) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_binding_id());
             }
             // uint64 program_id = 1;
             if (this_._internal_program_id() != 0) {
@@ -7524,6 +7754,9 @@ void GetRevisionResponse::MergeImpl(::google::protobuf::MessageLite& to_msg, con
   if (!from._internal_file_id().empty()) {
     _this->_internal_set_file_id(from._internal_file_id());
   }
+  if (!from._internal_binding_id().empty()) {
+    _this->_internal_set_binding_id(from._internal_binding_id());
+  }
   if (from._internal_program_id() != 0) {
     _this->_impl_.program_id_ = from._impl_.program_id_;
   }
@@ -7554,6 +7787,7 @@ void GetRevisionResponse::InternalSwap(GetRevisionResponse* PROTOBUF_RESTRICT ot
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.program_path_, &other->_impl_.program_path_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.file_id_, &other->_impl_.file_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.binding_id_, &other->_impl_.binding_id_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(GetRevisionResponse, _impl_.file_version_)
       + sizeof(GetRevisionResponse::_impl_.file_version_)

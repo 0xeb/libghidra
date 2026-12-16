@@ -103,6 +103,22 @@ fn copy_fallback(fallback: &Path, out_dir: &Path) {
     std::fs::copy(fallback, &dest).expect("failed to copy pre-generated stubs to OUT_DIR");
 }
 
+// The same archives anywhere under `dir`: a CMake build tree keeps protobuf,
+// utf8_range and abseil in its FetchContent `_deps/` subdirectories
+// (LIBGHIDRA_DEPS_DIR), not beside libghidra's own archives.
+fn bundled_protobuf_archives_under(dir: &Path) -> Vec<PathBuf> {
+    let mut found = bundled_protobuf_archives(dir);
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                found.extend(bundled_protobuf_archives_under(&path));
+            }
+        }
+    }
+    found
+}
+
 fn bundled_protobuf_archives(lib_dir: &Path) -> Vec<PathBuf> {
     let mut archives = std::fs::read_dir(lib_dir)
         .into_iter()
@@ -290,11 +306,23 @@ fn build_local_bridge() {
     // bfd_arch, etc.) are otherwise dropped because the cxx bridge
     // doesn't directly reference their symbols.
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
-    let bundled_dependencies = lib_dir
+    let mut bundled_dependencies = lib_dir
         .as_deref()
         .map(Path::new)
         .map(bundled_protobuf_archives)
         .unwrap_or_default();
+    // A development build tree: libghidra's archives in LIBGHIDRA_LIB_DIR, the
+    // protobuf/abseil ones it was built against under LIBGHIDRA_DEPS_DIR. Linking
+    // those (not a system libprotobuf of another version) keeps the ABI the
+    // generated stubs were compiled for.
+    if let Ok(deps) = std::env::var("LIBGHIDRA_DEPS_DIR") {
+        if !deps.is_empty() {
+            bundled_dependencies.extend(bundled_protobuf_archives_under(Path::new(&deps)));
+            bundled_dependencies.sort();
+            bundled_dependencies.dedup();
+        }
+    }
+    println!("cargo:rerun-if-env-changed=LIBGHIDRA_DEPS_DIR");
     let has_bundled_protobuf = bundled_dependencies
         .iter()
         .any(|path| path.file_stem().and_then(|stem| stem.to_str()) == Some("libprotobuf"));
@@ -313,9 +341,16 @@ fn build_local_bridge() {
             // is built against protobuf's bundled Abseil, so linking only the
             // two libghidra archives leaves hundreds of unresolved protobuf
             // and absl symbols. Discover the flattened dependency archives
-            // staged beside them by CI. Sorting keeps the emitted link line
-            // deterministic; link.exe resolves archive order transitively.
+            // staged beside them by CI (or under LIBGHIDRA_DEPS_DIR in a dev
+            // tree). Sorting keeps the emitted link line deterministic;
+            // link.exe resolves archive order transitively.
+            let mut seen_dirs = std::collections::HashSet::new();
             for dependency in &bundled_dependencies {
+                if let Some(parent) = dependency.parent() {
+                    if !parent.as_os_str().is_empty() && seen_dirs.insert(parent.to_path_buf()) {
+                        println!("cargo:rustc-link-search=native={}", parent.display());
+                    }
+                }
                 if let Some(stem) = dependency.file_stem().and_then(|stem| stem.to_str()) {
                     println!("cargo:rustc-link-lib=static={stem}");
                 }
@@ -345,79 +380,82 @@ fn build_local_bridge() {
                 );
             }
         } else {
-            let abs = |stem: &str| format!("{}/lib{}.a", lib_dir_str, stem);
-
-            // cargo:rustc-link-arg=ARG places ARG at the END of the cc command,
-            // AFTER the rustc-link-lib dylibs. With ld's default --as-needed
-            // behaviour, libm/libstdc++ would be dropped (no unresolved symbols
-            // by the time they're scanned) and only the static archives that
-            // come after them surface refs to sqrt etc., yielding "DSO missing
-            // from command line". Wrap the whole static-archive group in
-            // --push-state/--no-as-needed plus a redundant -lm/-lstdc++ so
-            // those DSOs stay alive long enough to satisfy the archives.
-            println!("cargo:rustc-link-arg=-Wl,--push-state");
-            println!("cargo:rustc-link-arg=-Wl,--no-as-needed");
-            println!("cargo:rustc-link-arg=-Wl,--start-group");
-
-            // Whole-archive: pull in every .o so static initializers and the
-            // loader code survive the linker's --gc-sections.
-            if std::path::Path::new(&abs("libghidra_local")).exists() {
-                println!("cargo:rustc-link-arg=-Wl,--whole-archive");
-                println!("cargo:rustc-link-arg=-Wl,{}", abs("libghidra_local"));
-                println!("cargo:rustc-link-arg=-Wl,--no-whole-archive");
+            // GNU ld. Every library goes through rustc-link-lib, which cargo hands on
+            // to the crates that depend on this one: rustc-link-arg reaches only this
+            // package's own targets, so a downstream crate using the `local` feature
+            // linked without libghidra at all. `-bundle` keeps each archive out of
+            // this crate's rlib and passes it to the final link as it is (bundling is
+            // what made plain `static=` archives seem to vanish from the cc command);
+            // `+whole-archive` keeps Ghidra's static registration initializers
+            // (libghidra_local) and makes the bundled abseil graph, which has cycles,
+            // independent of archive order. Dynamic libraries come after the
+            // archives, so --as-needed keeps the ones they use.
+            let lib_dir_path = Path::new(lib_dir_str);
+            println!("cargo:rustc-link-search=native={}", lib_dir_str);
+            if lib_dir_path.join("liblibghidra_local.a").exists() {
+                println!("cargo:rustc-link-lib=static:+whole-archive,-bundle=libghidra_local");
             }
-
-            // Other libghidra archives + bundled libbfd/libiberty/etc. as
-            // explicit `-Wl,/abs/path/to/lib.a` so they're not silently dropped.
-            for stem in &["libghidra_client", "bfd", "iberty", "sframe", "zstd"] {
-                let path = abs(stem);
-                if std::path::Path::new(&path).exists() {
-                    println!("cargo:rustc-link-arg=-Wl,{}", path);
+            if lib_dir_path.join("liblibghidra_client.a").exists() {
+                println!("cargo:rustc-link-lib=static:-bundle=libghidra_client");
+            }
+            // A bundled libbfd and the archives it needs (the CI SDK stages them).
+            for stem in &["bfd", "iberty", "sframe", "zstd"] {
+                if lib_dir_path.join(format!("lib{stem}.a")).exists() {
+                    println!("cargo:rustc-link-lib=static:-bundle={stem}");
                 }
             }
-            for dependency in &bundled_dependencies {
-                println!("cargo:rustc-link-arg=-Wl,{}", dependency.display());
+            // protobuf and abseil whole (abseil's archives reference each other in
+            // cycles); utf8_range and utf8_validity, which define the same symbols
+            // and only protobuf uses, as plain archives after them.
+            for whole in [true, false] {
+                for dependency in &bundled_dependencies {
+                    let dir = dependency.parent();
+                    let file = dependency.file_name().and_then(|name| name.to_str());
+                    let (Some(dir), Some(file)) = (dir, file) else {
+                        continue;
+                    };
+                    if file.starts_with("libutf8_") == whole {
+                        continue;
+                    }
+                    let modifiers = if whole {
+                        "+whole-archive,-bundle,+verbatim"
+                    } else {
+                        "-bundle,+verbatim"
+                    };
+                    println!("cargo:rustc-link-search=native={}", dir.display());
+                    println!("cargo:rustc-link-lib=static:{modifiers}={file}");
+                }
             }
-            println!("cargo:rustc-link-arg=-Wl,--end-group");
 
-            // Re-list dynamic deps after the static archives so their unresolved
-            // symbols actually find homes — the earlier -l<name> before the
-            // archives get dropped by --as-needed since at that point nothing
-            // refers to them yet. Specifically:
+            // After the archives:
             //   sqrt           (libghidra_local::float.cc)         -> libm
             //   __stack_chk_*  (libbfd built with -fstack-protector)-> libc
             //   __aarch64_*    (libgcc atomic builtins)             -> libgcc_s
             //   compress*      (libbfd compressed-section handling) -> libz
-            for lib in &["m", "c", "gcc_s", "z"] {
-                println!("cargo:rustc-link-arg=-l{}", lib);
+            //   ZSTD_*         (libbfd >= 2.38 section decompression) -> libzstd
+            for lib in &["m", "c", "gcc_s", "z", "zstd"] {
+                println!("cargo:rustc-link-lib=dylib={}", lib);
             }
 
-            // glibc ≥ 2.36 (Debian bookworm+, Ubuntu 24.04+, Fedora 36+) moved
+            // glibc >= 2.36 (Debian bookworm+, Ubuntu 24.04+, Fedora 36+) moved
             // __stack_chk_guard from libc.so.6 to ld-linux.so (the ELF
             // interpreter). When a source-built libiberty.a / libbfd.a was
             // compiled with -fstack-protector-strong, the linker errors with
             // "DSO missing from command line" unless ld-linux.so is on the
-            // command line explicitly. Emit it here. Harmless on older glibc
-            // (manylinux 2.28 ≈ glibc 2.28) where the symbol is still in libc.
-            // Only attempt when build host is Linux — readelf+/proc/self/exe is
+            // command line explicitly. Harmless on older glibc (manylinux 2.28)
+            // where the symbol is still in libc. readelf + /proc/self/exe are
             // Linux-only.
             if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
                 if let Some(interp) = elf_interpreter() {
-                    println!("cargo:rustc-link-arg={}", interp);
+                    let interp = Path::new(&interp);
+                    if let (Some(dir), Some(file)) = (
+                        interp.parent(),
+                        interp.file_name().and_then(|name| name.to_str()),
+                    ) {
+                        println!("cargo:rustc-link-search=native={}", dir.display());
+                        println!("cargo:rustc-link-lib=dylib:+verbatim={file}");
+                    }
                 }
-            }
-
-            println!("cargo:rustc-link-arg=-Wl,--pop-state");
-
-            // libbfd ≥ 2.38 references libzstd for ELF section decompression.
-            // Outside --no-as-needed so ld drops -lzstd cleanly when bfd was
-            // built without zstd support (manylinux_2_28's bfd ~2.30 does not
-            // reference it). libzstd.so is universally available on Linux
-            // distros shipping our prebuilt archive; on the rare host without
-            // it, the user gets a clear "cannot find -lzstd" — solvable by
-            // installing libzstd-dev / zstd-devel.
-            if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
-                println!("cargo:rustc-link-arg=-lzstd");
             }
         }
     } else {

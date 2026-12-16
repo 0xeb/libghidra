@@ -45,6 +45,7 @@ private static final long serialVersionUID = 0L;
             libghidra.MemoryBlockRecord.class, libghidra.MemoryBlockRecord.Builder.class);
   }
 
+  private int bitField0_;
   public static final int NAME_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
   private volatile java.lang.Object name_ = "";
@@ -254,6 +255,44 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int ADDRESS_SPACE_FIELD_NUMBER = 12;
+  private libghidra.AddressSpaceDescriptor addressSpace_;
+  /**
+   * <pre>
+   * Actual block space; overlays must retain their identity during joins.
+   * </pre>
+   *
+   * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+   * @return Whether the addressSpace field is set.
+   */
+  @java.lang.Override
+  public boolean hasAddressSpace() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * Actual block space; overlays must retain their identity during joins.
+   * </pre>
+   *
+   * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+   * @return The addressSpace.
+   */
+  @java.lang.Override
+  public libghidra.AddressSpaceDescriptor getAddressSpace() {
+    return addressSpace_ == null ? libghidra.AddressSpaceDescriptor.getDefaultInstance() : addressSpace_;
+  }
+  /**
+   * <pre>
+   * Actual block space; overlays must retain their identity during joins.
+   * </pre>
+   *
+   * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+   */
+  @java.lang.Override
+  public libghidra.AddressSpaceDescriptorOrBuilder getAddressSpaceOrBuilder() {
+    return addressSpace_ == null ? libghidra.AddressSpaceDescriptor.getDefaultInstance() : addressSpace_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -300,6 +339,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(comment_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 11, comment_);
+    }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeMessage(12, getAddressSpace());
     }
     getUnknownFields().writeTo(output);
   }
@@ -351,6 +393,10 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(comment_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(11, comment_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(12, getAddressSpace());
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -388,6 +434,11 @@ private static final long serialVersionUID = 0L;
         .equals(other.getSourceName())) return false;
     if (!getComment()
         .equals(other.getComment())) return false;
+    if (hasAddressSpace() != other.hasAddressSpace()) return false;
+    if (hasAddressSpace()) {
+      if (!getAddressSpace()
+          .equals(other.getAddressSpace())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -429,6 +480,10 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getSourceName().hashCode();
     hash = (37 * hash) + COMMENT_FIELD_NUMBER;
     hash = (53 * hash) + getComment().hashCode();
+    if (hasAddressSpace()) {
+      hash = (37 * hash) + ADDRESS_SPACE_FIELD_NUMBER;
+      hash = (53 * hash) + getAddressSpace().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -548,13 +603,19 @@ private static final long serialVersionUID = 0L;
 
     // Construct using libghidra.MemoryBlockRecord.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        getAddressSpaceFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
@@ -571,6 +632,11 @@ private static final long serialVersionUID = 0L;
       isInitialized_ = false;
       sourceName_ = "";
       comment_ = "";
+      addressSpace_ = null;
+      if (addressSpaceBuilder_ != null) {
+        addressSpaceBuilder_.dispose();
+        addressSpaceBuilder_ = null;
+      }
       return this;
     }
 
@@ -637,6 +703,14 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000400) != 0)) {
         result.comment_ = comment_;
       }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.addressSpace_ = addressSpaceBuilder_ == null
+            ? addressSpace_
+            : addressSpaceBuilder_.build();
+        to_bitField0_ |= 0x00000001;
+      }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -689,6 +763,9 @@ private static final long serialVersionUID = 0L;
         comment_ = other.comment_;
         bitField0_ |= 0x00000400;
         onChanged();
+      }
+      if (other.hasAddressSpace()) {
+        mergeAddressSpace(other.getAddressSpace());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -771,6 +848,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 90
+            case 98: {
+              input.readMessage(
+                  getAddressSpaceFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1270,6 +1354,163 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00000400;
       onChanged();
       return this;
+    }
+
+    private libghidra.AddressSpaceDescriptor addressSpace_;
+    private com.google.protobuf.SingleFieldBuilder<
+        libghidra.AddressSpaceDescriptor, libghidra.AddressSpaceDescriptor.Builder, libghidra.AddressSpaceDescriptorOrBuilder> addressSpaceBuilder_;
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     * @return Whether the addressSpace field is set.
+     */
+    public boolean hasAddressSpace() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     * @return The addressSpace.
+     */
+    public libghidra.AddressSpaceDescriptor getAddressSpace() {
+      if (addressSpaceBuilder_ == null) {
+        return addressSpace_ == null ? libghidra.AddressSpaceDescriptor.getDefaultInstance() : addressSpace_;
+      } else {
+        return addressSpaceBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     */
+    public Builder setAddressSpace(libghidra.AddressSpaceDescriptor value) {
+      if (addressSpaceBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        addressSpace_ = value;
+      } else {
+        addressSpaceBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     */
+    public Builder setAddressSpace(
+        libghidra.AddressSpaceDescriptor.Builder builderForValue) {
+      if (addressSpaceBuilder_ == null) {
+        addressSpace_ = builderForValue.build();
+      } else {
+        addressSpaceBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     */
+    public Builder mergeAddressSpace(libghidra.AddressSpaceDescriptor value) {
+      if (addressSpaceBuilder_ == null) {
+        if (((bitField0_ & 0x00000800) != 0) &&
+          addressSpace_ != null &&
+          addressSpace_ != libghidra.AddressSpaceDescriptor.getDefaultInstance()) {
+          getAddressSpaceBuilder().mergeFrom(value);
+        } else {
+          addressSpace_ = value;
+        }
+      } else {
+        addressSpaceBuilder_.mergeFrom(value);
+      }
+      if (addressSpace_ != null) {
+        bitField0_ |= 0x00000800;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     */
+    public Builder clearAddressSpace() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      addressSpace_ = null;
+      if (addressSpaceBuilder_ != null) {
+        addressSpaceBuilder_.dispose();
+        addressSpaceBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     */
+    public libghidra.AddressSpaceDescriptor.Builder getAddressSpaceBuilder() {
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return getAddressSpaceFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     */
+    public libghidra.AddressSpaceDescriptorOrBuilder getAddressSpaceOrBuilder() {
+      if (addressSpaceBuilder_ != null) {
+        return addressSpaceBuilder_.getMessageOrBuilder();
+      } else {
+        return addressSpace_ == null ?
+            libghidra.AddressSpaceDescriptor.getDefaultInstance() : addressSpace_;
+      }
+    }
+    /**
+     * <pre>
+     * Actual block space; overlays must retain their identity during joins.
+     * </pre>
+     *
+     * <code>.libghidra.AddressSpaceDescriptor address_space = 12;</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        libghidra.AddressSpaceDescriptor, libghidra.AddressSpaceDescriptor.Builder, libghidra.AddressSpaceDescriptorOrBuilder> 
+        getAddressSpaceFieldBuilder() {
+      if (addressSpaceBuilder_ == null) {
+        addressSpaceBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            libghidra.AddressSpaceDescriptor, libghidra.AddressSpaceDescriptor.Builder, libghidra.AddressSpaceDescriptorOrBuilder>(
+                getAddressSpace(),
+                getParentForChildren(),
+                isClean());
+        addressSpace_ = null;
+      }
+      return addressSpaceBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:libghidra.MemoryBlockRecord)

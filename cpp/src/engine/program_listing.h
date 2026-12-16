@@ -179,6 +179,11 @@ public:
     void tagFunction(uint64_t entry, const std::string& name);
     bool untagFunction(uint64_t entry, const std::string& name);
 
+    // Put the comments of the function at `entry` into the decompiler's
+    // comment database, as the host's encodeComments does. The decompile path
+    // calls it after the flow, so warnings precede comments as on the host.
+    void refreshFunctionComments(uint64_t entry);
+
 private:
     struct Label {
         uint64_t id = 0;
@@ -217,9 +222,6 @@ private:
     void refreshDataName(uint64_t address);
     // Give or take a code label for the primary label at `address`.
     void refreshCodeLabel(uint64_t address);
-    // Put the comments of the function at `entry` into the decompiler's
-    // comment database, as the host's encodeComments does.
-    void refreshFunctionComments(uint64_t entry);
     // The flags the host's data symbol carries (readonly / volatile).
     uint32_t dataFlags(uint64_t address, int mutability) const;
     bool dataCovers(uint64_t address) const;
@@ -241,6 +243,9 @@ private:
     // (DataType.getDefaultLabelPrefix); "" = none (the reference level names it).
     std::map<uint64_t, std::string> data_prefix_;
     std::map<std::pair<uint64_t, int>, std::string> comments_;
+    // A data item's EOL from its type's offset-0 component (by item address),
+    // reported where the item's address carries other comments but no EOL.
+    std::map<uint64_t, std::string> data_component_eol_;
     std::vector<Bookmark> bookmarks_;     // type order, then id
     std::vector<std::string> bookmark_types_;
     std::map<std::string, Tag> tags_;

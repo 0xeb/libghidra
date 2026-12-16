@@ -6,13 +6,17 @@
 
 package libghidra.host.runtime;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+
+import libghidra.host.contract.SessionContract;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import ghidra.app.decompiler.DecompInterface;
+import ghidra.framework.data.DomainObjectAdapterDB;
 import ghidra.framework.model.DomainFile;
 import ghidra.program.model.listing.Program;
 import ghidra.util.task.TaskMonitor;
@@ -20,8 +24,16 @@ import ghidra.util.task.TaskMonitor;
 public final class HostState {
 
 	private final ReentrantReadWriteLock stateLock = new ReentrantReadWriteLock(false);
-	private volatile Program currentProgram;
-	private volatile String currentProgramPath;
+	private Runnable javaSessionInvalidator = () -> {};
+	void setJavaSessionInvalidator(Runnable invalidator) { javaSessionInvalidator = invalidator; }
+	public void invalidateJavaSessions() { javaSessionInvalidator.run(); }
+	void invalidateDecompiler() { disposeWarmDecompiler(); }
+	private record ProgramBinding(Program program, String path, String id) {
+		ProgramBinding(Program program, String path) {
+			this(program, path, UUID.randomUUID().toString());
+		}
+	}
+	private volatile ProgramBinding binding = new ProgramBinding(null, "");
 	private volatile String hostMode;
 	private volatile boolean closing;
 
@@ -37,8 +49,8 @@ public final class HostState {
 
 	// An analysis job owns the program exclusively: its worker thread holds the write lock
 	// for the whole run, and every OTHER thread's readLock()/writeLock() fails fast with
-	// analysis_running instead of queueing behind it for minutes. Lock-free RPCs (health,
-	// GetRevision, ListAnalysisJobs, CancelAnalysis) stay available throughout.
+	// analysis_running instead of queueing behind it for minutes. Health/revision/job/cancel
+	// RPCs avoid this host lock; revision capture uses a bounded program read lock.
 	private static final long LOCK_POLL_MILLIS = 25L;
 	private static final long ANALYSIS_STOP_TIMEOUT_MILLIS = 30_000L;
 	private final AtomicReference<Thread> analysisThread = new AtomicReference<>();
@@ -63,7 +75,9 @@ public final class HostState {
 		throwIfClosing();
 		throwIfAnalysisBlocks();
 		try {
+			RequestCancellation.throwIfCancelled();
 			while (!lock.tryLock(LOCK_POLL_MILLIS, TimeUnit.MILLISECONDS)) {
+				RequestCancellation.throwIfCancelled();
 				throwIfClosing();
 				throwIfAnalysisBlocks();
 			}
@@ -145,6 +159,44 @@ public final class HostState {
 		}
 	}
 
+	private final Object guiBindingIntentLock = new Object();
+	private final java.util.concurrent.atomic.AtomicLong guiBindingGeneration =
+		new java.util.concurrent.atomic.AtomicLong();
+
+	long guiBindingGeneration() { return guiBindingGeneration.get(); }
+
+	/** Record GUI intent immediately, even when an RPC currently owns the program. */
+	public long beginGuiProgramChange() {
+		synchronized (guiBindingIntentLock) {
+			long generation = guiBindingGeneration.incrementAndGet();
+			closing = true;
+			ProgramBinding previous = binding;
+			binding = new ProgramBinding(previous.program(), previous.path());
+			invalidateJavaSessions();
+			return generation;
+		}
+	}
+
+	/** A stale deferred activation/deactivation must never overwrite a newer GUI event. */
+	public boolean tryGuiProgramBinding(Program program, long timeoutMillis, long generation)
+			throws InterruptedException {
+		if (guiBindingGeneration.get() != generation) return true;
+		if (!stateLock.writeLock().tryLock(Math.max(0L, timeoutMillis), TimeUnit.MILLISECONDS)) return false;
+		try {
+			// Native decompiler disposal must not hold the GUI intent mutex.
+			disposeWarmDecompiler();
+			synchronized (guiBindingIntentLock) {
+				if (guiBindingGeneration.get() == generation) {
+					binding = new ProgramBinding(program,
+						program != null ? ManagedProgramSupport.inferProgramPath(program) : "");
+					hostMode = "gui";
+					closing = false;
+				}
+			}
+			return true;
+		} finally { stateLock.writeLock().unlock(); }
+	}
+
 	public void bindProgram(Program program, String mode) {
 		bindProgram(program, mode, ManagedProgramSupport.inferProgramPath(program));
 	}
@@ -154,10 +206,12 @@ public final class HostState {
 		stateLock.writeLock().lock();
 		try {
 			disposeWarmDecompiler();
-			currentProgram = program;
-			currentProgramPath = ManagedProgramSupport.normalizeProgramPath(programPath);
-			hostMode = normalizeHostMode(mode);
-			closing = false;
+			synchronized (guiBindingIntentLock) {
+				if (binding.program() != program) invalidateJavaSessions();
+				binding = new ProgramBinding(program, ManagedProgramSupport.normalizeProgramPath(programPath));
+				hostMode = normalizeHostMode(mode);
+				closing = false;
+			}
 		}
 		finally {
 			stateLock.writeLock().unlock();
@@ -176,25 +230,76 @@ public final class HostState {
 		}
 	}
 
-	public boolean tryBeginUnbindProgram(Program program, long timeoutMillis) throws InterruptedException {
-		closing = true;
-		cancelAnalysisAndWait();
-		boolean acquired = stateLock.writeLock().tryLock(Math.max(0L, timeoutMillis), TimeUnit.MILLISECONDS);
-		if (!acquired) {
-			return false;
+
+	public Program getCurrentProgram() {
+		return binding.program();
+	}
+
+	/** Capture a synchronized revision without taking the host/analysis write lock. */
+	public SessionContract.GetRevisionResponse revisionSnapshot() {
+		ProgramBinding snapshot = binding;
+		Program program = snapshot.program();
+		if (program == null) {
+			synchronized (guiBindingIntentLock) {
+				checkRevisionBinding(snapshot);
+				return new SessionContract.GetRevisionResponse(0L, 0L, snapshot.path(), "", 0, 0L, snapshot.id());
+			}
 		}
+		if (!(program instanceof DomainObjectAdapterDB database)) {
+			throw new SessionRpcException(SessionRpcException.NOT_SUPPORTED,
+				"synchronized revision requires a database program read lock");
+		}
+		Lock read = database.getLock().readLock();
 		try {
-			unbindProgramLocked(program);
-			closing = false;
-			return true;
+			RequestCancellation.throwIfCancelled();
+			boolean acquired = read.tryLock(50L, TimeUnit.MILLISECONDS);
+			if (!acquired) {
+				RequestCancellation.throwIfCancelled();
+				throw new SessionRpcException(SessionRpcException.ACCESS_CONFLICT,
+					"program revision is busy");
+			}
 		}
-		finally {
-			stateLock.writeLock().unlock();
+		catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new SessionRpcException(SessionRpcException.CANCELLED,
+				"interrupted while capturing program revision");
+		}
+		try (LockScope ignored = LockScope.adopt(read)) {
+			RequestCancellation.throwIfCancelled();
+			synchronized (guiBindingIntentLock) {
+				checkRevisionBinding(snapshot);
+				DomainFile file = program.getDomainFile();
+				return new SessionContract.GetRevisionResponse(program.getUniqueProgramID(),
+					program.getModificationNumber(), snapshot.path(), file != null ? file.getFileID() : "",
+					file != null ? file.getVersion() : 0,
+					file != null ? file.getLastModifiedTime() : 0L, snapshot.id());
+			}
 		}
 	}
 
-	public Program getCurrentProgram() {
-		return currentProgram;
+	private void checkRevisionBinding(ProgramBinding expected) {
+		if (closing || binding != expected) {
+			throw new SessionRpcException(SessionRpcException.ACCESS_CONFLICT,
+				"program binding changed during revision capture");
+		}
+	}
+
+	Object programBindingMutex() { return guiBindingIntentLock; }
+	// Capability observations may recheck the immutable volatile binding generation
+	// without waiting for GUI binding serialization. This is not mutation authority.
+	Object programBindingGeneration() { return binding; }
+
+	/** Caller holds the host write lock and, for final validation, the program write lock. */
+	void checkExpectedContext(Program program, SessionContract.ExpectedProgramContext expected) {
+		if (expected.bindingId() == null || expected.bindingId().isBlank() ||
+			expected.modificationNumber() == null) {
+			throw SessionRpcException.invalidArgument("expected context requires binding_id and modification_number");
+		}
+		ProgramBinding current = binding;
+		if (closing || current.program() != program || !current.id().equals(expected.bindingId()) ||
+			program.getModificationNumber() != expected.modificationNumber()) {
+			throw new SessionRpcException(SessionRpcException.ACCESS_CONFLICT, "program context changed");
+		}
 	}
 
 	public String getHostMode() {
@@ -202,16 +307,16 @@ public final class HostState {
 	}
 
 	public String getCurrentProgramPath() {
-		return currentProgramPath != null ? currentProgramPath : "";
+		return binding.path();
 	}
 
 	public long getProgramId() {
-		Program program = currentProgram;
+		Program program = binding.program();
 		return program != null ? program.getUniqueProgramID() : 0L;
 	}
 
 	public long getModificationNumber() {
-		Program program = currentProgram;
+		Program program = binding.program();
 		return program != null ? program.getModificationNumber() : 0L;
 	}
 
@@ -282,16 +387,18 @@ public final class HostState {
 	}
 
 	private void unbindProgramLocked(Program program) {
-		if (currentProgram == null || currentProgram != program) {
+		if (binding.program() == null || binding.program() != program) {
 			return;
 		}
 		disposeWarmDecompiler();
-		currentProgram = null;
-		currentProgramPath = "";
+		synchronized (guiBindingIntentLock) {
+			invalidateJavaSessions();
+			binding = new ProgramBinding(null, "");
+		}
 	}
 
 	private DomainFile currentDomainFile() {
-		Program program = currentProgram;
+		Program program = binding.program();
 		if (program != null) {
 			return program.getDomainFile();
 		}

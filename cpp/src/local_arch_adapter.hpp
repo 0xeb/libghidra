@@ -337,6 +337,9 @@ class ArchAdapter {
   bool isProjectThunk(std::uint64_t entry) const;
   // An import slot where the project load placed an external function stub.
   bool isExternalStub(std::uint64_t address) const;
+  // A function's namespace as listings report it: its library for a project
+  // function in one (the decompiler sees those globally), else its scope path.
+  std::string functionNamespace(std::uint64_t entry, const ghidra::Scope* scope) const;
   // An opened project (not a bare binary) backs this adapter.
   bool fromProject() const;
   // The Ghidra path of a type: its program category (Ghidra data type id ->

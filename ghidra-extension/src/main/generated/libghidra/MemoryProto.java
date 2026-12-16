@@ -134,57 +134,61 @@ public final class MemoryProto {
       "ta\030\002 \001(\014\"?\n\026PatchBytesBatchRequest\022%\n\007pa" +
       "tches\030\002 \003(\0132\024.libghidra.BytePatch\"E\n\027Pat" +
       "chBytesBatchResponse\022\023\n\013patch_count\030\001 \001(" +
-      "\r\022\025\n\rbytes_written\030\002 \001(\r\"\345\001\n\021MemoryBlock" +
+      "\r\022\025\n\rbytes_written\030\002 \001(\r\"\237\002\n\021MemoryBlock" +
       "Record\022\014\n\004name\030\001 \001(\t\022\025\n\rstart_address\030\002 " +
       "\001(\004\022\023\n\013end_address\030\003 \001(\004\022\014\n\004size\030\004 \001(\004\022\017" +
       "\n\007is_read\030\005 \001(\010\022\020\n\010is_write\030\006 \001(\010\022\022\n\nis_" +
       "execute\030\007 \001(\010\022\023\n\013is_volatile\030\010 \001(\010\022\026\n\016is" +
       "_initialized\030\t \001(\010\022\023\n\013source_name\030\n \001(\t\022" +
-      "\017\n\007comment\030\013 \001(\t\">\n\027ListMemoryBlocksRequ" +
-      "est\022#\n\004page\030\002 \001(\0132\025.libghidra.Pagination" +
-      "\"H\n\030ListMemoryBlocksResponse\022,\n\006blocks\030\001" +
-      " \003(\0132\034.libghidra.MemoryBlockRecord\"\252\001\n\030C" +
-      "reateMemoryBlockRequest\022\014\n\004name\030\002 \001(\t\022\025\n" +
-      "\rstart_address\030\003 \001(\004\022\014\n\004size\030\004 \001(\004\022\017\n\007is" +
-      "_read\030\005 \001(\010\022\020\n\010is_write\030\006 \001(\010\022\022\n\nis_exec" +
-      "ute\030\007 \001(\010\022\023\n\013initialized\030\010 \001(\010\022\017\n\007overla" +
-      "y\030\t \001(\010\"Y\n\031CreateMemoryBlockResponse\022\017\n\007" +
-      "created\030\001 \001(\010\022+\n\005block\030\002 \001(\0132\034.libghidra" +
-      ".MemoryBlockRecord\"+\n\030RemoveMemoryBlockR" +
-      "equest\022\017\n\007address\030\002 \001(\004\",\n\031RemoveMemoryB" +
-      "lockResponse\022\017\n\007removed\030\001 \001(\010\"D\n\026MoveMem" +
-      "oryBlockRequest\022\017\n\007address\030\002 \001(\004\022\031\n\021new_" +
-      "start_address\030\003 \001(\004\"U\n\027MoveMemoryBlockRe" +
-      "sponse\022\r\n\005moved\030\001 \001(\010\022+\n\005block\030\002 \001(\0132\034.l" +
-      "ibghidra.MemoryBlockRecord\"\346\001\n\037SetMemory" +
-      "BlockAttributesRequest\022\017\n\007address\030\002 \001(\004\022" +
-      "\021\n\004name\030\003 \001(\tH\000\210\001\001\022\024\n\007is_read\030\004 \001(\010H\001\210\001\001" +
-      "\022\025\n\010is_write\030\005 \001(\010H\002\210\001\001\022\027\n\nis_execute\030\006 " +
-      "\001(\010H\003\210\001\001\022\030\n\013end_address\030\007 \001(\004H\004\210\001\001B\007\n\005_n" +
-      "ameB\n\n\010_is_readB\013\n\t_is_writeB\r\n\013_is_exec" +
-      "uteB\016\n\014_end_address\"`\n SetMemoryBlockAtt" +
-      "ributesResponse\022\017\n\007updated\030\001 \001(\010\022+\n\005bloc" +
-      "k\030\002 \001(\0132\034.libghidra.MemoryBlockRecord2\350\005" +
-      "\n\rMemoryService\022F\n\tReadBytes\022\033.libghidra" +
-      ".ReadBytesRequest\032\034.libghidra.ReadBytesR" +
-      "esponse\022I\n\nWriteBytes\022\034.libghidra.WriteB" +
-      "ytesRequest\032\035.libghidra.WriteBytesRespon" +
-      "se\022X\n\017PatchBytesBatch\022!.libghidra.PatchB" +
-      "ytesBatchRequest\032\".libghidra.PatchBytesB" +
-      "atchResponse\022[\n\020ListMemoryBlocks\022\".libgh" +
-      "idra.ListMemoryBlocksRequest\032#.libghidra" +
-      ".ListMemoryBlocksResponse\022^\n\021CreateMemor" +
-      "yBlock\022#.libghidra.CreateMemoryBlockRequ" +
-      "est\032$.libghidra.CreateMemoryBlockRespons" +
-      "e\022^\n\021RemoveMemoryBlock\022#.libghidra.Remov" +
-      "eMemoryBlockRequest\032$.libghidra.RemoveMe" +
-      "moryBlockResponse\022X\n\017MoveMemoryBlock\022!.l" +
-      "ibghidra.MoveMemoryBlockRequest\032\".libghi" +
-      "dra.MoveMemoryBlockResponse\022s\n\030SetMemory" +
-      "BlockAttributes\022*.libghidra.SetMemoryBlo" +
-      "ckAttributesRequest\032+.libghidra.SetMemor" +
-      "yBlockAttributesResponseB\032\n\tlibghidraB\013M" +
-      "emoryProtoP\001b\006proto3"
+      "\017\n\007comment\030\013 \001(\t\0228\n\raddress_space\030\014 \001(\0132" +
+      "!.libghidra.AddressSpaceDescriptor\"\240\001\n\027L" +
+      "istMemoryBlocksRequest\022#\n\004page\030\002 \001(\0132\025.l" +
+      "ibghidra.Pagination\022\035\n\020contains_address\030" +
+      "\003 \001(\004H\000\210\001\001\022\032\n\raddress_space\030\004 \001(\tH\001\210\001\001B\023" +
+      "\n\021_contains_addressB\020\n\016_address_space\"H\n" +
+      "\030ListMemoryBlocksResponse\022,\n\006blocks\030\001 \003(" +
+      "\0132\034.libghidra.MemoryBlockRecord\"\252\001\n\030Crea" +
+      "teMemoryBlockRequest\022\014\n\004name\030\002 \001(\t\022\025\n\rst" +
+      "art_address\030\003 \001(\004\022\014\n\004size\030\004 \001(\004\022\017\n\007is_re" +
+      "ad\030\005 \001(\010\022\020\n\010is_write\030\006 \001(\010\022\022\n\nis_execute" +
+      "\030\007 \001(\010\022\023\n\013initialized\030\010 \001(\010\022\017\n\007overlay\030\t" +
+      " \001(\010\"Y\n\031CreateMemoryBlockResponse\022\017\n\007cre" +
+      "ated\030\001 \001(\010\022+\n\005block\030\002 \001(\0132\034.libghidra.Me" +
+      "moryBlockRecord\"+\n\030RemoveMemoryBlockRequ" +
+      "est\022\017\n\007address\030\002 \001(\004\",\n\031RemoveMemoryBloc" +
+      "kResponse\022\017\n\007removed\030\001 \001(\010\"D\n\026MoveMemory" +
+      "BlockRequest\022\017\n\007address\030\002 \001(\004\022\031\n\021new_sta" +
+      "rt_address\030\003 \001(\004\"U\n\027MoveMemoryBlockRespo" +
+      "nse\022\r\n\005moved\030\001 \001(\010\022+\n\005block\030\002 \001(\0132\034.libg" +
+      "hidra.MemoryBlockRecord\"\346\001\n\037SetMemoryBlo" +
+      "ckAttributesRequest\022\017\n\007address\030\002 \001(\004\022\021\n\004" +
+      "name\030\003 \001(\tH\000\210\001\001\022\024\n\007is_read\030\004 \001(\010H\001\210\001\001\022\025\n" +
+      "\010is_write\030\005 \001(\010H\002\210\001\001\022\027\n\nis_execute\030\006 \001(\010" +
+      "H\003\210\001\001\022\030\n\013end_address\030\007 \001(\004H\004\210\001\001B\007\n\005_name" +
+      "B\n\n\010_is_readB\013\n\t_is_writeB\r\n\013_is_execute" +
+      "B\016\n\014_end_address\"`\n SetMemoryBlockAttrib" +
+      "utesResponse\022\017\n\007updated\030\001 \001(\010\022+\n\005block\030\002" +
+      " \001(\0132\034.libghidra.MemoryBlockRecord2\350\005\n\rM" +
+      "emoryService\022F\n\tReadBytes\022\033.libghidra.Re" +
+      "adBytesRequest\032\034.libghidra.ReadBytesResp" +
+      "onse\022I\n\nWriteBytes\022\034.libghidra.WriteByte" +
+      "sRequest\032\035.libghidra.WriteBytesResponse\022" +
+      "X\n\017PatchBytesBatch\022!.libghidra.PatchByte" +
+      "sBatchRequest\032\".libghidra.PatchBytesBatc" +
+      "hResponse\022[\n\020ListMemoryBlocks\022\".libghidr" +
+      "a.ListMemoryBlocksRequest\032#.libghidra.Li" +
+      "stMemoryBlocksResponse\022^\n\021CreateMemoryBl" +
+      "ock\022#.libghidra.CreateMemoryBlockRequest" +
+      "\032$.libghidra.CreateMemoryBlockResponse\022^" +
+      "\n\021RemoveMemoryBlock\022#.libghidra.RemoveMe" +
+      "moryBlockRequest\032$.libghidra.RemoveMemor" +
+      "yBlockResponse\022X\n\017MoveMemoryBlock\022!.libg" +
+      "hidra.MoveMemoryBlockRequest\032\".libghidra" +
+      ".MoveMemoryBlockResponse\022s\n\030SetMemoryBlo" +
+      "ckAttributes\022*.libghidra.SetMemoryBlockA" +
+      "ttributesRequest\032+.libghidra.SetMemoryBl" +
+      "ockAttributesResponseB\032\n\tlibghidraB\013Memo" +
+      "ryProtoP\001b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -238,13 +242,13 @@ public final class MemoryProto {
     internal_static_libghidra_MemoryBlockRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_MemoryBlockRecord_descriptor,
-        new java.lang.String[] { "Name", "StartAddress", "EndAddress", "Size", "IsRead", "IsWrite", "IsExecute", "IsVolatile", "IsInitialized", "SourceName", "Comment", });
+        new java.lang.String[] { "Name", "StartAddress", "EndAddress", "Size", "IsRead", "IsWrite", "IsExecute", "IsVolatile", "IsInitialized", "SourceName", "Comment", "AddressSpace", });
     internal_static_libghidra_ListMemoryBlocksRequest_descriptor =
       getDescriptor().getMessageTypes().get(8);
     internal_static_libghidra_ListMemoryBlocksRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_libghidra_ListMemoryBlocksRequest_descriptor,
-        new java.lang.String[] { "Page", });
+        new java.lang.String[] { "Page", "ContainsAddress", "AddressSpace", });
     internal_static_libghidra_ListMemoryBlocksResponse_descriptor =
       getDescriptor().getMessageTypes().get(9);
     internal_static_libghidra_ListMemoryBlocksResponse_fieldAccessorTable = new

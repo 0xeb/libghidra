@@ -6,7 +6,7 @@
 
 [package]
 name = "libghidra"
-version = "0.0.12"
+version = "0.0.13"
 edition = "2021"
 # Distribution model mirrors the Python wheel: not published to crates.io;
 # users add a git dep or `cargo binstall` from the GitHub Releases page.
@@ -15,7 +15,6 @@ publish = false
 license-file = "LICENSE"
 description = "Ghidra decompiler client: live (HTTP/RPC) and local (offline, embedded engine) backends"
 repository = "https://github.com/0xeb/libghidra"
-homepage = "https://github.com/0xeb/libghidra"
 readme = "README.md"
 keywords = ["ghidra", "decompiler", "reverse-engineering", "disassembly"]
 categories = ["api-bindings", "development-tools"]
@@ -57,7 +56,7 @@ name = "libghidra"
 [features]
 default = ["live"]
 live = []
-local = ["dep:cxx", "dep:serde", "dep:serde_json"]
+local = ["dep:cxx", "dep:serde_json"]
 all = ["live", "local"]
 
 [dependencies]
@@ -65,12 +64,10 @@ all = ["live", "local"]
 prost = "0.13"
 prost-types = "0.13"
 ureq = "3"
-thiserror = "2"
 rand = "0.9"
 
 # Local (offline) backend — pulled in by the `local` feature only.
 cxx = { version = "1", optional = true }
-serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 
 [build-dependencies]

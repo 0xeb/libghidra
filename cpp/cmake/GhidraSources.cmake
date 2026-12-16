@@ -67,7 +67,9 @@ if(NOT MSVC AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # Prefer libbfd.a — libbfd has an unstable ABI, static linking makes the
     # wheel self-contained and immune to binutils version skew on end-user
     # machines.
-    find_library(LIBGHIDRA_BFD_LIB NAMES libbfd.a bfd)
+    # libbfd_pic.a (Debian/Ubuntu binutils-dev) links into the Python extension's
+    # shared object as well as into executables; plain libbfd.a only into the latter.
+    find_library(LIBGHIDRA_BFD_LIB NAMES libbfd_pic.a libbfd.a bfd)
     if(LIBGHIDRA_BFD_LIB AND LIBGHIDRA_BFD_INCLUDE)
         message(STATUS "libghidra: BFD-backed ELF loader enabled (lib=${LIBGHIDRA_BFD_LIB})")
         list(APPEND GHIDRA_EXTRA bfd_arch loadimage_bfd analyzesigs codedata)
@@ -174,13 +176,19 @@ if(LIBGHIDRA_HAS_BFD)
         target_link_libraries(ghidra_libdecomp PUBLIC "${LIBGHIDRA_IBERTY_LIB}")
     endif()
     # Newer binutils also splits out sframe/zstd; link if present, noop otherwise.
-    find_library(LIBGHIDRA_SFRAME_LIB NAMES libsframe.a sframe)
+    # Shared first: distros ship libsframe.a without -fPIC (no shared object can take it).
+    find_library(LIBGHIDRA_SFRAME_LIB NAMES sframe libsframe.a)
     if(LIBGHIDRA_SFRAME_LIB)
         target_link_libraries(ghidra_libdecomp PUBLIC "${LIBGHIDRA_SFRAME_LIB}")
     endif()
     find_library(LIBGHIDRA_ZSTD_LIB NAMES libzstd.a zstd)
     if(LIBGHIDRA_ZSTD_LIB)
         target_link_libraries(ghidra_libdecomp PUBLIC "${LIBGHIDRA_ZSTD_LIB}")
+    endif()
+    # libbfd's compressed-section support calls zlib (compress, uncompress2).
+    find_library(LIBGHIDRA_ZLIB_LIB NAMES libz.a z)
+    if(LIBGHIDRA_ZLIB_LIB)
+        target_link_libraries(ghidra_libdecomp PUBLIC "${LIBGHIDRA_ZLIB_LIB}")
     endif()
     # libbfd uses dlopen for format plugins; make sure libdl is linked.
     target_link_libraries(ghidra_libdecomp PUBLIC ${CMAKE_DL_LIBS})

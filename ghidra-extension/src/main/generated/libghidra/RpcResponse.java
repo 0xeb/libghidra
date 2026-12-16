@@ -91,6 +91,7 @@ private static final long serialVersionUID = 0L;
    * unknown_method        the method name is not an RPC
    * invalid_payload       the payload does not decode as the method's request
    * config_error          the host or client is misconfigured
+   * execution_error       Java code or result conversion failed
    * unknown_type          a type named as an argument (a member, parameter or
    * local type, an alias target) does not resolve; a
    * missing target type is not_found
@@ -137,6 +138,7 @@ private static final long serialVersionUID = 0L;
    * unknown_method        the method name is not an RPC
    * invalid_payload       the payload does not decode as the method's request
    * config_error          the host or client is misconfigured
+   * execution_error       Java code or result conversion failed
    * unknown_type          a type named as an argument (a member, parameter or
    * local type, an alias target) does not resolve; a
    * missing target type is not_found
@@ -238,6 +240,44 @@ private static final long serialVersionUID = 0L;
     return revision_;
   }
 
+  public static final int ERROR_DETAILS_FIELD_NUMBER = 6;
+  private com.google.protobuf.Any errorDetails_;
+  /**
+   * <pre>
+   * Optional typed diagnostic report; error responses still have success=false.
+   * </pre>
+   *
+   * <code>.google.protobuf.Any error_details = 6;</code>
+   * @return Whether the errorDetails field is set.
+   */
+  @java.lang.Override
+  public boolean hasErrorDetails() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * Optional typed diagnostic report; error responses still have success=false.
+   * </pre>
+   *
+   * <code>.google.protobuf.Any error_details = 6;</code>
+   * @return The errorDetails.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Any getErrorDetails() {
+    return errorDetails_ == null ? com.google.protobuf.Any.getDefaultInstance() : errorDetails_;
+  }
+  /**
+   * <pre>
+   * Optional typed diagnostic report; error responses still have success=false.
+   * </pre>
+   *
+   * <code>.google.protobuf.Any error_details = 6;</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.AnyOrBuilder getErrorDetailsOrBuilder() {
+    return errorDetails_ == null ? com.google.protobuf.Any.getDefaultInstance() : errorDetails_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -267,6 +307,9 @@ private static final long serialVersionUID = 0L;
     if (revision_ != 0L) {
       output.writeUInt64(5, revision_);
     }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeMessage(6, getErrorDetails());
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -293,6 +336,10 @@ private static final long serialVersionUID = 0L;
     if (revision_ != 0L) {
       size += com.google.protobuf.CodedOutputStream
         .computeUInt64Size(5, revision_);
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(6, getErrorDetails());
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -322,6 +369,11 @@ private static final long serialVersionUID = 0L;
     }
     if (getRevision()
         != other.getRevision()) return false;
+    if (hasErrorDetails() != other.hasErrorDetails()) return false;
+    if (hasErrorDetails()) {
+      if (!getErrorDetails()
+          .equals(other.getErrorDetails())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -347,6 +399,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + REVISION_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getRevision());
+    if (hasErrorDetails()) {
+      hash = (37 * hash) + ERROR_DETAILS_FIELD_NUMBER;
+      hash = (53 * hash) + getErrorDetails().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -487,6 +543,7 @@ private static final long serialVersionUID = 0L;
       if (com.google.protobuf.GeneratedMessage
               .alwaysUseFieldBuilders) {
         getPayloadFieldBuilder();
+        getErrorDetailsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -502,6 +559,11 @@ private static final long serialVersionUID = 0L;
         payloadBuilder_ = null;
       }
       revision_ = 0L;
+      errorDetails_ = null;
+      if (errorDetailsBuilder_ != null) {
+        errorDetailsBuilder_.dispose();
+        errorDetailsBuilder_ = null;
+      }
       return this;
     }
 
@@ -554,6 +616,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000010) != 0)) {
         result.revision_ = revision_;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.errorDetails_ = errorDetailsBuilder_ == null
+            ? errorDetails_
+            : errorDetailsBuilder_.build();
+        to_bitField0_ |= 0x00000002;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -587,6 +655,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getRevision() != 0L) {
         setRevision(other.getRevision());
+      }
+      if (other.hasErrorDetails()) {
+        mergeErrorDetails(other.getErrorDetails());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -641,6 +712,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 40
+            case 50: {
+              input.readMessage(
+                  getErrorDetailsFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -714,6 +792,7 @@ private static final long serialVersionUID = 0L;
      * unknown_method        the method name is not an RPC
      * invalid_payload       the payload does not decode as the method's request
      * config_error          the host or client is misconfigured
+     * execution_error       Java code or result conversion failed
      * unknown_type          a type named as an argument (a member, parameter or
      * local type, an alias target) does not resolve; a
      * missing target type is not_found
@@ -759,6 +838,7 @@ private static final long serialVersionUID = 0L;
      * unknown_method        the method name is not an RPC
      * invalid_payload       the payload does not decode as the method's request
      * config_error          the host or client is misconfigured
+     * execution_error       Java code or result conversion failed
      * unknown_type          a type named as an argument (a member, parameter or
      * local type, an alias target) does not resolve; a
      * missing target type is not_found
@@ -805,6 +885,7 @@ private static final long serialVersionUID = 0L;
      * unknown_method        the method name is not an RPC
      * invalid_payload       the payload does not decode as the method's request
      * config_error          the host or client is misconfigured
+     * execution_error       Java code or result conversion failed
      * unknown_type          a type named as an argument (a member, parameter or
      * local type, an alias target) does not resolve; a
      * missing target type is not_found
@@ -847,6 +928,7 @@ private static final long serialVersionUID = 0L;
      * unknown_method        the method name is not an RPC
      * invalid_payload       the payload does not decode as the method's request
      * config_error          the host or client is misconfigured
+     * execution_error       Java code or result conversion failed
      * unknown_type          a type named as an argument (a member, parameter or
      * local type, an alias target) does not resolve; a
      * missing target type is not_found
@@ -886,6 +968,7 @@ private static final long serialVersionUID = 0L;
      * unknown_method        the method name is not an RPC
      * invalid_payload       the payload does not decode as the method's request
      * config_error          the host or client is misconfigured
+     * execution_error       Java code or result conversion failed
      * unknown_type          a type named as an argument (a member, parameter or
      * local type, an alias target) does not resolve; a
      * missing target type is not_found
@@ -1130,6 +1213,163 @@ private static final long serialVersionUID = 0L;
       revision_ = 0L;
       onChanged();
       return this;
+    }
+
+    private com.google.protobuf.Any errorDetails_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Any, com.google.protobuf.Any.Builder, com.google.protobuf.AnyOrBuilder> errorDetailsBuilder_;
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     * @return Whether the errorDetails field is set.
+     */
+    public boolean hasErrorDetails() {
+      return ((bitField0_ & 0x00000020) != 0);
+    }
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     * @return The errorDetails.
+     */
+    public com.google.protobuf.Any getErrorDetails() {
+      if (errorDetailsBuilder_ == null) {
+        return errorDetails_ == null ? com.google.protobuf.Any.getDefaultInstance() : errorDetails_;
+      } else {
+        return errorDetailsBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     */
+    public Builder setErrorDetails(com.google.protobuf.Any value) {
+      if (errorDetailsBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        errorDetails_ = value;
+      } else {
+        errorDetailsBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     */
+    public Builder setErrorDetails(
+        com.google.protobuf.Any.Builder builderForValue) {
+      if (errorDetailsBuilder_ == null) {
+        errorDetails_ = builderForValue.build();
+      } else {
+        errorDetailsBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     */
+    public Builder mergeErrorDetails(com.google.protobuf.Any value) {
+      if (errorDetailsBuilder_ == null) {
+        if (((bitField0_ & 0x00000020) != 0) &&
+          errorDetails_ != null &&
+          errorDetails_ != com.google.protobuf.Any.getDefaultInstance()) {
+          getErrorDetailsBuilder().mergeFrom(value);
+        } else {
+          errorDetails_ = value;
+        }
+      } else {
+        errorDetailsBuilder_.mergeFrom(value);
+      }
+      if (errorDetails_ != null) {
+        bitField0_ |= 0x00000020;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     */
+    public Builder clearErrorDetails() {
+      bitField0_ = (bitField0_ & ~0x00000020);
+      errorDetails_ = null;
+      if (errorDetailsBuilder_ != null) {
+        errorDetailsBuilder_.dispose();
+        errorDetailsBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     */
+    public com.google.protobuf.Any.Builder getErrorDetailsBuilder() {
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return getErrorDetailsFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     */
+    public com.google.protobuf.AnyOrBuilder getErrorDetailsOrBuilder() {
+      if (errorDetailsBuilder_ != null) {
+        return errorDetailsBuilder_.getMessageOrBuilder();
+      } else {
+        return errorDetails_ == null ?
+            com.google.protobuf.Any.getDefaultInstance() : errorDetails_;
+      }
+    }
+    /**
+     * <pre>
+     * Optional typed diagnostic report; error responses still have success=false.
+     * </pre>
+     *
+     * <code>.google.protobuf.Any error_details = 6;</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Any, com.google.protobuf.Any.Builder, com.google.protobuf.AnyOrBuilder> 
+        getErrorDetailsFieldBuilder() {
+      if (errorDetailsBuilder_ == null) {
+        errorDetailsBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Any, com.google.protobuf.Any.Builder, com.google.protobuf.AnyOrBuilder>(
+                getErrorDetails(),
+                getParentForChildren(),
+                isClean());
+        errorDetails_ = null;
+      }
+      return errorDetailsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:libghidra.RpcResponse)

@@ -26,4 +26,34 @@ public interface RenameFunctionResponseOrBuilder extends
    */
   com.google.protobuf.ByteString
       getNameBytes();
+
+  /**
+   * <pre>
+   * Guarded calls only. Captured after the write under writer/binding exclusion;
+   * returned only after independent transaction completion. Not latest state.
+   * </pre>
+   *
+   * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+   * @return Whether the receipt field is set.
+   */
+  boolean hasReceipt();
+  /**
+   * <pre>
+   * Guarded calls only. Captured after the write under writer/binding exclusion;
+   * returned only after independent transaction completion. Not latest state.
+   * </pre>
+   *
+   * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+   * @return The receipt.
+   */
+  libghidra.FunctionMutationReceipt getReceipt();
+  /**
+   * <pre>
+   * Guarded calls only. Captured after the write under writer/binding exclusion;
+   * returned only after independent transaction completion. Not latest state.
+   * </pre>
+   *
+   * <code>.libghidra.FunctionMutationReceipt receipt = 3;</code>
+   */
+  libghidra.FunctionMutationReceiptOrBuilder getReceiptOrBuilder();
 }

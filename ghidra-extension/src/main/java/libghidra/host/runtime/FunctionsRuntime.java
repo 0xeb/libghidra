@@ -23,6 +23,8 @@ import ghidra.graph.GEdge;
 import ghidra.graph.GraphAlgorithms;
 import ghidra.graph.jung.JungDirectedGraph;
 import ghidra.program.model.address.Address;
+import ghidra.program.model.address.AddressSet;
+import ghidra.framework.data.DomainObjectAdapterDB;
 import ghidra.program.model.address.AddressIterator;
 import ghidra.program.model.address.AddressRange;
 import ghidra.program.model.address.AddressSetView;
@@ -54,11 +56,26 @@ import ghidra.util.exception.DuplicateNameException;
 import ghidra.util.exception.InvalidInputException;
 import ghidra.util.task.TaskMonitor;
 import libghidra.host.contract.FunctionsContract;
+import libghidra.host.contract.SessionContract;
 
 public final class FunctionsRuntime extends RuntimeSupport implements FunctionsOperations {
 
 	public FunctionsRuntime(HostState state) {
 		super(state);
+	}
+
+	public libghidra.host.contract.FunctionAnnotationContract.FactsReport getFunctionFacts(libghidra.host.contract.FunctionAnnotationContract.FactsRequest request) {
+		return new FunctionAnnotationRuntime(state).facts(request);
+	}
+
+	public libghidra.host.contract.FunctionAnnotationContract.NoReturnReport setFunctionNoReturn(libghidra.host.contract.FunctionAnnotationContract.NoReturnRequest request) {
+		return new FunctionAnnotationRuntime(state).set(request);
+	}
+
+	@Override
+	public FunctionsContract.FunctionDeletionReport deleteFunctionDefinition(
+			FunctionsContract.DeleteFunctionDefinitionRequest request) {
+		return new FunctionDeletionRuntime(state).delete(request);
 	}
 
 	@Override
@@ -86,7 +103,8 @@ public final class FunctionsRuntime extends RuntimeSupport implements FunctionsO
 		try (LockScope ignored = readLock()) {
 			Program program = requireProgram();
 			try {
-				long defaultStart = programMinOffset(program);
+				long defaultStart = program.getAddressFactory().getDefaultAddressSpace()
+					.getMinAddress().getOffset();
 				long startOffset = request != null ? request.rangeStart() : defaultStart;
 				long endOffset = request != null ? request.rangeEnd() : -1L;
 				if (startOffset == 0) {
@@ -101,10 +119,16 @@ public final class FunctionsRuntime extends RuntimeSupport implements FunctionsO
 
 				FunctionManager functionManager = program.getFunctionManager();
 				Address start = toAddress(program, startOffset);
-				FunctionIterator it = functionManager.getFunctions(start, true);
+				Address end = start.getAddressSpace().getMaxAddress();
+				if (Long.compareUnsigned(endOffset, end.getOffset()) < 0) {
+					end = toAddress(program, endOffset);
+				}
+				checkCancelled();
+				FunctionIterator it = functionManager.getFunctions(new AddressSet(start, end), true);
 				List<FunctionsContract.FunctionRecord> rows = new ArrayList<>();
 				int seen = 0;
 				while (it.hasNext()) {
+					checkCancelled();
 					Function function = it.next();
 					if (function == null) {
 						continue;
@@ -301,6 +325,9 @@ public final class FunctionsRuntime extends RuntimeSupport implements FunctionsO
 			Program program = requireProgram();
 			requireRequest(request);
 			String newName = requireText(request.newName(), "new function name");
+			if (request.expectedContext() != null) {
+				return conditionalRename(program, request, newName);
+			}
 			Function function = requireFunction(program, request.address());
 			int tx = program.startTransaction("libghidra rename function");
 			boolean commit = false;
@@ -310,6 +337,7 @@ public final class FunctionsRuntime extends RuntimeSupport implements FunctionsO
 				return new FunctionsContract.RenameFunctionResponse(
 					true,
 					nullableString(function.getName()),
+					null,
 					"",
 					"");
 			}
@@ -322,6 +350,77 @@ public final class FunctionsRuntime extends RuntimeSupport implements FunctionsO
 					flushProgramEvents(program);
 				}
 			}
+		}
+	}
+
+	private FunctionsContract.RenameFunctionResponse conditionalRename(Program program,
+			FunctionsContract.RenameFunctionRequest request, String newName) {
+		if (!(program instanceof DomainObjectAdapterDB database)) {
+			throw new SessionRpcException(SessionRpcException.NOT_SUPPORTED,
+				"conditional rename requires a database program write lock");
+		}
+		// Never knowingly join a pre-existing transaction belonging to another operation.
+		if (program.getCurrentTransactionInfo() != null) {
+			throw new SessionRpcException(SessionRpcException.ACCESS_CONFLICT,
+				"conditional rename requires an idle program transaction");
+		}
+		synchronized (state.programBindingMutex()) {
+			state.checkExpectedContext(program, request.expectedContext());
+		}
+		int tx = program.startTransaction("libghidra conditional rename function");
+		boolean commit = true; // A rejected guard must not roll back another joined transaction.
+		FunctionsContract.RenameFunctionResponse result;
+		try {
+			// Transactions group changes; this write lock actually serializes the CAS and name write.
+			// Start/end transactions outside this lock to preserve Ghidra's transaction lock order.
+			try (LockScope ignored = programWriteLock(database)) {
+				synchronized (state.programBindingMutex()) {
+					state.checkExpectedContext(program, request.expectedContext());
+					Function function = requireFunction(program, request.address());
+					function.setName(newName, SourceType.USER_DEFINED);
+					result = new FunctionsContract.RenameFunctionResponse(
+						true, nullableString(function.getName()),
+						new FunctionsContract.FunctionMutationReceipt(
+							new SessionContract.ExpectedProgramContext(request.expectedContext().bindingId(),
+								program.getModificationNumber()), function.getSymbol().getID(),
+							function.getEntryPoint().getOffset(), function.getEntryPoint().getAddressSpace().getName()),
+						"", "");
+				}
+			}
+		}
+		catch (DuplicateNameException | InvalidInputException e) {
+			throw SessionRpcException.from("conditional rename function", e);
+		}
+		catch (RuntimeException e) {
+			// Validation/conflict/cancellation have not changed the name. Other failures may have.
+			commit = e instanceof SessionRpcException;
+			throw e;
+		}
+		finally {
+			boolean committed = program.endTransaction(tx, commit);
+			if (commit) flushProgramEvents(program);
+			if (commit && !committed) {
+				throw new SessionRpcException(SessionRpcException.ACCESS_CONFLICT,
+					"rename transaction did not commit independently; re-read the source before retrying");
+			}
+		}
+		return result;
+	}
+
+	private LockScope programWriteLock(DomainObjectAdapterDB program) {
+		java.util.concurrent.locks.Lock lock = program.getLock().writeLock();
+		try {
+			while (!lock.tryLock(25L, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+				checkCancelled();
+				if (state.isClosing()) throw new SessionRpcException(
+					SessionRpcException.ACCESS_CONFLICT, "program binding is changing");
+			}
+			return LockScope.adopt(lock);
+		}
+		catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new SessionRpcException(SessionRpcException.CANCELLED,
+				"interrupted while acquiring program write lock");
 		}
 	}
 

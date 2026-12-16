@@ -1,0 +1,78 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Elias Bachaalany <elias.bachaalany@gmail.com>
+Date: Fri, 20 Nov 2026 21:12:15 -0800
+Subject: [PATCH 13/13] Decompiler: bitfields are primitives of their structure
+
+PrimitiveExtractor walked a structure's fields only, so a structure made
+of bitfields yielded no primitives and join_dual_class sent it to the
+stack. The Java PrimitiveExtractor walks Structure.getDefinedComponents,
+bitfields included: each is an unknown primitive of its storage bytes,
+and a packed structure (the form bitfield structures take) skips the
+alignment checks. Ghidra's own decompiler gets parameter storage from
+Java, so an x86-64 gcc function taking such a structure by value saw it
+in RDI there and on the stack in the standalone engine. Extract bitfields
+the same way; with no packing on the C++ side, they only advance the
+expected offset.
+---
+ .../src/decompile/cpp/modelrules.cc           | 39 ++++++++++++++++++-
+ 1 file changed, 38 insertions(+), 1 deletion(-)
+
+diff --git a/Ghidra/Features/Decompiler/src/decompile/cpp/modelrules.cc b/Ghidra/Features/Decompiler/src/decompile/cpp/modelrules.cc
+index 612f1db483..090dd57ad1 100644
+--- a/Ghidra/Features/Decompiler/src/decompile/cpp/modelrules.cc
++++ b/Ghidra/Features/Decompiler/src/decompile/cpp/modelrules.cc
+@@ -176,6 +176,21 @@ bool PrimitiveExtractor::handleUnion(TypeUnion *dt,int4 max,int4 offset)
+ /// \param max is the maximum number of primitives to extract before giving up
+ /// \param offset is the starting offset to associate with the first primitive
+ /// \return \b true if all primitives were extracted
++/// \brief An \e unknown data-type standing for the storage bytes of a bitfield
++///
++/// Process-wide and immutable, so a Primitive copied out of a nested extractor stays valid.
++/// \param size is the number of storage bytes (1 through 8)
++/// \return the data-type, or null for an unsupported size
++static Datatype *bitfieldStorage(int4 size)
++
++{
++  static TypeBase storage[8] = { TypeBase(1,TYPE_UNKNOWN), TypeBase(2,TYPE_UNKNOWN), TypeBase(3,TYPE_UNKNOWN),
++				 TypeBase(4,TYPE_UNKNOWN), TypeBase(5,TYPE_UNKNOWN), TypeBase(6,TYPE_UNKNOWN),
++				 TypeBase(7,TYPE_UNKNOWN), TypeBase(8,TYPE_UNKNOWN) };
++  if (size < 1 || size > 8) return (Datatype *)0;
++  return &storage[size-1];
++}
++
+ bool PrimitiveExtractor::extract(Datatype *dt,int4 max,int4 offset)
+ 
+ {
+@@ -213,9 +228,31 @@ bool PrimitiveExtractor::extract(Datatype *dt,int4 max,int4 offset)
+       return false;
+   }
+   TypeStruct *structPtr = (TypeStruct *)dt;
++  // Bitfields are components of the structure too (Structure.getDefinedComponents on the Java side):
++  // each is an unknown primitive of its storage bytes, in byte order among the fields.  The Java
++  // extractor skips its alignment checks for a packed structure, the form bitfield structures take,
++  // and this data-type carries no packing, so bitfields only advance the expected offset.
++  vector<const TypeBitField *> bitfields;
++  for(int4 i=0;i<structPtr->numBitFields();++i)
++    bitfields.push_back(&structPtr->getBitField(i));
++  stable_sort(bitfields.begin(),bitfields.end(),[](const TypeBitField *a,const TypeBitField *b) {
++    return a->bits.byteOffset < b->bits.byteOffset; });
++  vector<const TypeBitField *>::const_iterator bititer = bitfields.begin();
+   vector<TypeField>::const_iterator enditer = structPtr->endField();
+   int4 expectedOff = offset;
+-  for(vector<TypeField>::const_iterator iter=structPtr->beginField();iter!=enditer;++iter) {
++  for(vector<TypeField>::const_iterator iter=structPtr->beginField();;++iter) {
++    while(bititer != bitfields.end() && (iter == enditer || (*bititer)->bits.byteOffset <= (*iter).offset)) {
++      Datatype *storage = bitfieldStorage((*bititer)->bits.byteSize);
++      if (storage == (Datatype *)0 || primitives.size() >= max)
++	return false;
++      flags |= unknown_element;
++      int4 bitOff = (*bititer)->bits.byteOffset + offset;
++      primitives.emplace_back(storage,bitOff);
++      if (bitOff + (*bititer)->bits.byteSize > expectedOff)
++	expectedOff = bitOff + (*bititer)->bits.byteSize;
++      ++bititer;
++    }
++    if (iter == enditer) break;
+     Datatype *compDt = (*iter).type;
+     int4 curOff = (*iter).offset + offset;
+     int4 align = compDt->getAlignment();

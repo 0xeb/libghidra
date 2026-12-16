@@ -12,6 +12,9 @@
 #include "host_print.h"
 #include "core_types.h"
 #include "libdecomp.hh"
+#ifdef LIBGHIDRA_HAS_BFD
+#include "loadimage_bfd.hh"  // bfd.h, with the PACKAGE guard it needs
+#endif
 #include "function_state.h"
 #include "program_listing.h"
 #include "../symbol_entry.hpp"
@@ -142,6 +145,9 @@ struct Decompiler::Impl {
     ProjectFunctionState functionState;
     // Import-slot addresses holding an external function stub (loadProject).
     std::set<uint64_t> externalStubs;
+    // Entry -> library name of the functions whose namespace is a library: the
+    // decompiler sees them in the global scope, listings in the library.
+    std::map<uint64_t, std::string> libraryNamespaces;
     // The program database loadProject read: its function entries, body ranges
     // (first -> {last, entry}) and listing instruction starts.
     bool projectLoaded = false;
@@ -151,6 +157,10 @@ struct Decompiler::Impl {
     std::vector<uint64_t> instructionStarts;
     // The program's memory map, in address order (see memoryBlocks()).
     std::vector<MemoryBlockInfo> blocks;
+    // Every block of the program, as the host's Memory.getBlocks() lists them:
+    // `blocks` plus those of other spaces (an ELF's non-loaded sections, each in
+    // an overlay of OTHER). Listing only; none of them is mapped program memory.
+    std::vector<MemoryBlockInfo> listedBlocks;
     // Labels, defined data, comments, bookmarks and function tags.
     ProgramListing listing;
     // The program's built-in data types by name (Ghidra id), and the
@@ -217,12 +227,14 @@ struct Decompiler::Impl {
         projectThunks.clear();
         functionState = ProjectFunctionState{};
         externalStubs.clear();
+        libraryNamespaces.clear();
         projectLoaded = false;
         projectEntries.clear();
         projectBodies.clear();
         hasInstructionIndex = false;
         instructionStarts.clear();
         blocks.clear();
+        listedBlocks.clear();
         // The bootstrap loader (held open by arch until now) is gone; drop its
         // scratch file. Safe to remove after the arch — and thus the loader's
         // file handle — is destroyed (matters on Windows, which can't unlink an
@@ -412,6 +424,39 @@ static PeImageStatus prepare_pe_image(const std::string& filepath,
                                       std::vector<MemoryBlockInfo>& rva_blocks,
                                       std::string& error);
 
+// Whether libbfd can read the file as an object (ELF, PE, Mach-O...). Ghidra's
+// bfd capability claims every file that is not XML, so a raw code blob or a
+// flattened project image would otherwise fail in bfd ("not in recognized
+// object file format") instead of loading raw.
+static bool bfdRecognizes(const std::string& path)
+{
+#ifdef LIBGHIDRA_HAS_BFD
+    bfd_init();
+    bfd *abfd = bfd_openr(path.c_str(), nullptr);
+    if (abfd == nullptr) return false;
+    const bool object = bfd_check_format(abfd, bfd_object);
+    bfd_close(abfd);
+    return object;
+#else
+    (void)path;
+    return false;
+#endif
+}
+
+// The file is a PE image: "MZ", then "PE\0\0" at e_lfanew (offset 0x3c).
+static bool hasPeSignature(const std::string& path)
+{
+    std::ifstream f(path, std::ios::binary);
+    unsigned char dos[0x40] = {};
+    if (!f.read(reinterpret_cast<char*>(dos), sizeof dos) || dos[0] != 'M' || dos[1] != 'Z')
+        return false;
+    const uint32_t lfanew = static_cast<uint32_t>(dos[0x3c]) | (static_cast<uint32_t>(dos[0x3d]) << 8) |
+                            (static_cast<uint32_t>(dos[0x3e]) << 16) | (static_cast<uint32_t>(dos[0x3f]) << 24);
+    char sig[4] = {};
+    f.seekg(lfanew);
+    return f.read(sig, 4) && sig[0] == 'P' && sig[1] == 'E' && sig[2] == 0 && sig[3] == 0;
+}
+
 bool Decompiler::loadBinary(const std::string& filepath, const std::string& arch,
                             uint64_t base_address, const std::string& format)
 {
@@ -428,6 +473,12 @@ bool Decompiler::loadBinary(const std::string& filepath, const std::string& arch
 
     try {
         ArchitectureCapability *capa = ArchitectureCapability::findCapability(filepath);
+        // An explicit raw load, or a file bfd cannot read, takes the raw loader.
+        // So does a PE: the raw path maps it as the host's PE loader does (its
+        // memory map, image base), which bfd's loader does not report.
+        if (capa != nullptr && capa->getName() == "bfd" &&
+            (format == "raw" || hasPeSignature(filepath) || !bfdRecognizes(filepath)))
+            capa = ArchitectureCapability::getCapability("raw");
         if (capa == nullptr) {
             impl_->setError(EngineError::kInternal, "Unable to recognize image file: " + filepath);
             return false;
@@ -524,6 +575,9 @@ bool Decompiler::loadBinary(const std::string& filepath, const std::string& arch
             }
         }
 
+        // A bare binary's blocks are all mapped: it lists what it maps.
+        impl_->listedBlocks = impl_->blocks;
+
         impl_->resetListing();
         impl_->applyMemoryProperties({});
 
@@ -583,6 +637,8 @@ std::string Decompiler::decompileAt(uint64_t address)
             impl_->arch->clearAnalysis(fd);
             return "";
         }
+
+        commentsAfterFlow(fd);
 
         // The host's text: markup tokens rebuilt into lines, symbols sanitized.
         std::string text = printFunctionLikeHost(impl_->arch, fd);
@@ -1808,6 +1864,33 @@ static bool installPieces(Funcdata *fd, const PrototypePieces &pieces, std::stri
     return true;
 }
 
+// A prototype's declarator name is the identifier right before its first '('.
+// A program analysed with DWARF holds a function definition type named after
+// every function, and the C grammar's lexer reads any type name as a type
+// specifier, so "int f(int n)" fails with "Multiple type specifiers" when f is
+// such a type. The host's parser takes the declarator name as a name. Mask it
+// for the parse when it names a function definition; `masked` receives it so
+// the caller can put it back.
+static std::string maskFunctionTypeName(Architecture *arch, const std::string &text,
+                                        std::string &masked)
+{
+    masked.clear();
+    const size_t open = text.find('(');
+    if (open == std::string::npos) return text;
+    size_t end = open;
+    while (end > 0 && std::isspace(static_cast<unsigned char>(text[end - 1]))) --end;
+    size_t begin = end;
+    while (begin > 0 && (std::isalnum(static_cast<unsigned char>(text[begin - 1])) ||
+                         text[begin - 1] == '_'))
+        --begin;
+    if (begin == end || std::isdigit(static_cast<unsigned char>(text[begin]))) return text;
+    const std::string name = text.substr(begin, end - begin);
+    Datatype *dt = arch->types->findByName(name);
+    if (dt == nullptr || dt->getMetatype() != TYPE_CODE) return text;
+    masked = name;
+    return text.substr(0, begin) + "libghidra_masked_declarator" + text.substr(end);
+}
+
 bool Decompiler::setPrototype(uint64_t address, const std::string& prototype)
 {
     if (impl_->arch == nullptr) {
@@ -1828,8 +1911,11 @@ bool Decompiler::setPrototype(uint64_t address, const std::string& prototype)
         // Parse the prototype string into PrototypePieces.
         // The C grammar requires a trailing semicolon for declarations.
         PrototypePieces pieces;
-        std::istringstream ss(dropTypeQualifiers(prototype) + ";");
+        std::string masked;
+        std::istringstream ss(
+            maskFunctionTypeName(impl_->arch, dropTypeQualifiers(prototype), masked) + ";");
         parse_protopieces(pieces, ss, impl_->arch);
+        if (!masked.empty()) pieces.name = masked;
         // A prototype that names no calling convention keeps the function's own
         // (the host treats the parser's "unknown" as unspecified); the grammar
         // would otherwise substitute the default model.
@@ -2193,6 +2279,9 @@ static PeImageStatus prepare_pe_image(const std::string& filepath,
 // Ghidra symbol id as its scope id (what the host's decompiler interface uses).
 // Global namespace = 0. A chain deeper than any real program is cut off at the
 // global scope rather than recursing on a malformed parent loop.
+// SymbolType id of a library namespace ("Symbols" table).
+static constexpr int kSymbolTypeLibrary = 1;
+
 static Scope *projectScope(Architecture *arch, const ghidra_db::ProjectData &data,
                            int64_t id, int depth = 0)
 {
@@ -2200,6 +2289,9 @@ static Scope *projectScope(Architecture *arch, const ghidra_db::ProjectData &dat
     if (id == 0 || depth > 64) return global;
     auto it = data.namespaces.find(id);
     if (it == data.namespaces.end() || it->second.name.empty()) return global;
+    // A library (e.g. ELF's <EXTERNAL>) is the global scope to the decompiler:
+    // DecompileCallback.encodeResult sends a Library namespace as the global one.
+    if (it->second.symbol_type == kSymbolTypeLibrary) return global;
     Scope *parent = projectScope(arch, data, it->second.parent_id, depth + 1);
     return arch->symboltab->findCreateScope(static_cast<uint8>(id), it->second.name, parent);
 }
@@ -2208,11 +2300,15 @@ static Scope *projectScope(Architecture *arch, const ghidra_db::ProjectData &dat
 // body ranges are given to its scope, so an address lookup from anywhere
 // (Scope::queryFunction resolves through Database::mapScope) still finds it.
 static void applyProjectFunctions(Architecture *arch, const ghidra_db::ProjectData &data,
-                                  std::set<uint64_t> &external_stubs)
+                                  std::set<uint64_t> &external_stubs,
+                                  std::map<uint64_t, std::string> &library_namespaces)
 {
     AddrSpace *code = arch->getDefaultCodeSpace();
     for (const auto &func : data.functions) {
         if (func.name.empty()) continue;
+        if (auto ns = data.namespaces.find(func.namespace_id);
+            ns != data.namespaces.end() && ns->second.symbol_type == kSymbolTypeLibrary)
+            library_namespaces[func.address] = ns->second.name;
         Scope *scope = projectScope(arch, data, func.namespace_id);
         FunctionSymbol *sym = scope->addFunction(Address(code, (uintb)func.address), func.name);
         scope->setAttribute(sym, Varnode::namelock);
@@ -2328,6 +2424,13 @@ bool Decompiler::loadProject(const std::string& gpr_path, const std::string& pro
         return false;
     }
 
+    // The program's language and compiler spec, as the host loads it. A language
+    // alone takes its first listed compiler (x86-64: windows), so an ELF program
+    // would get the Windows calling conventions and default model.
+    const std::string arch_id = data.info.compiler_spec.empty()
+        ? data.info.language_id
+        : data.info.language_id + ":" + data.info.compiler_spec;
+
     // Preferred path: reconstruct the loaded memory image from the project db and
     // serve bytes at their real VAs. This needs no external binary and is correct
     // for a PE (whose file layout != memory layout), unlike raw-loading the .exe.
@@ -2359,7 +2462,7 @@ bool Decompiler::loadProject(const std::string& gpr_path, const std::string& pro
         }
         // Build a raw arch from the scratch file (destroyArch() inside clears any
         // prior bootstrap temp), then record ours so teardown removes it.
-        if (!loadBinary(temp, data.info.language_id, 0, "raw")) {
+        if (!loadBinary(temp, arch_id, 0, "raw")) {
             std::error_code ec;
             std::filesystem::remove(temp, ec);
             return false;  // lastError set by loadBinary
@@ -2382,7 +2485,7 @@ bool Decompiler::loadProject(const std::string& gpr_path, const std::string& pro
                                ") and no executable path/override to fall back on");
             return false;
         }
-        if (!loadBinary(binary_path, data.info.language_id)) {
+        if (!loadBinary(binary_path, arch_id)) {
             return false; // lastError already set
         }
     }
@@ -2391,7 +2494,7 @@ bool Decompiler::loadProject(const std::string& gpr_path, const std::string& pro
     // each in its own namespace, as the host's decompiler sees them: a
     // `__scrt_narrow_argv_policy::configure_argv` is declared qualified.
     try {
-        applyProjectFunctions(impl_->arch, data, impl_->externalStubs);
+        applyProjectFunctions(impl_->arch, data, impl_->externalStubs, impl_->libraryNamespaces);
     } catch (LowlevelError &err) {
         impl_->setError(EngineError::kInternal, "Failed to apply project functions: " + err.explain);
         return false;
@@ -2431,9 +2534,12 @@ bool Decompiler::loadProject(const std::string& gpr_path, const std::string& pro
     // the blocks of the code space (an overlay space is not this space), as the
     // host lists them. Read even when the db carries no image bytes.
     impl_->blocks.clear();
+    impl_->listedBlocks.clear();
     const std::string code_space = impl_->arch->getDefaultCodeSpace()->getName();
+    std::vector<std::pair<std::string, MemoryBlockInfo>> other_blocks;  // (space, block)
     for (const auto& b : img.blocks()) {
-        if (b.length == 0 || (!b.space.empty() && b.space != code_space)) continue;
+        if (b.length == 0) continue;
+        const bool mapped = b.space.empty() || b.space == code_space;
         MemoryBlockInfo blk;
         blk.name = b.name;
         blk.start = b.start;
@@ -2445,8 +2551,18 @@ bool Decompiler::loadProject(const std::string& gpr_path, const std::string& pro
         blk.initialized = b.initialized;
         blk.source_name = b.source_name;
         blk.comment = b.comment;
-        impl_->blocks.push_back(std::move(blk));
+        if (mapped)
+            impl_->blocks.push_back(std::move(blk));
+        else
+            other_blocks.emplace_back(b.space, std::move(blk));
     }
+    // Address space order (AbstractAddressSpace.compareTo): the code space, then
+    // overlays by base space and name; by start within a space.
+    std::stable_sort(other_blocks.begin(), other_blocks.end(), [](const auto& a, const auto& b) {
+        return a.first != b.first ? a.first < b.first : a.second.start < b.second.start;
+    });
+    impl_->listedBlocks = impl_->blocks;
+    for (auto& [space, blk] : other_blocks) impl_->listedBlocks.push_back(std::move(blk));
 
     // Memory properties and the listing (labels, data, comments, bookmarks,
     // tags), as the host's DecompileCallback hands them to its decompiler.
@@ -2489,6 +2605,11 @@ const std::set<uint64_t>& Decompiler::externalStubs() const
     return impl_->externalStubs;
 }
 
+const std::map<uint64_t, std::string>& Decompiler::libraryNamespaces() const
+{
+    return impl_->libraryNamespaces;
+}
+
 bool Decompiler::isProjectLoaded() const
 {
     return impl_->projectLoaded;
@@ -2526,6 +2647,11 @@ const std::vector<MemoryBlockInfo>& Decompiler::memoryBlocks() const
     return impl_->blocks;
 }
 
+const std::vector<MemoryBlockInfo>& Decompiler::listedMemoryBlocks() const
+{
+    return impl_->listedBlocks;
+}
+
 const MemoryBlockInfo* Decompiler::blockAt(uint64_t address) const
 {
     auto it = std::upper_bound(impl_->blocks.begin(), impl_->blocks.end(), address,
@@ -2538,6 +2664,12 @@ const MemoryBlockInfo* Decompiler::blockAt(uint64_t address) const
 void Decompiler::prepareFunction(Funcdata* fd) const
 {
     if (fd != nullptr) prepareSavedFunction(fd, impl_->functionState);
+}
+
+void Decompiler::commentsAfterFlow(Funcdata* fd) const
+{
+    if (fd != nullptr && impl_->projectLoaded)
+        impl_->listing.refreshFunctionComments(fd->getAddress().getOffset());
 }
 
 const PrototypePieces* Decompiler::savedPrototype(uint64_t entry, bool* output_locked) const

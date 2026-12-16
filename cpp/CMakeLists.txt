@@ -223,8 +223,11 @@ endif()
 # ============================================================================
 
 add_library(libghidra_client
+    src/java.cpp
     src/http_client.cpp
     src/headless.cpp
+    src/gui.cpp
+    generated/libghidra/java.pb.cc
     generated/libghidra/analysis.pb.cc
     generated/libghidra/common.pb.cc
     generated/libghidra/decompiler.pb.cc
@@ -238,6 +241,9 @@ add_library(libghidra_client
     generated/libghidra/xrefs.pb.cc
     generated/libghidra/rpc.pb.cc
 )
+if(WIN32)
+    target_link_libraries(libghidra_client PRIVATE advapi32 user32)
+endif()
 add_library(libghidra::client ALIAS libghidra_client)
 set_target_properties(libghidra_client PROPERTIES EXPORT_NAME client)
 
@@ -372,6 +378,9 @@ if(LIBGHIDRA_WITH_LOCAL)
         endif()
         if(LIBGHIDRA_ZSTD_LIB)
             target_link_libraries(libghidra_local PUBLIC "${LIBGHIDRA_ZSTD_LIB}")
+        endif()
+        if(LIBGHIDRA_ZLIB_LIB)
+            target_link_libraries(libghidra_local PUBLIC "${LIBGHIDRA_ZLIB_LIB}")
         endif()
         target_link_libraries(libghidra_local PUBLIC ${CMAKE_DL_LIBS})
         # Also surface LIBGHIDRA_HAS_BFD to libghidra_local's own translation

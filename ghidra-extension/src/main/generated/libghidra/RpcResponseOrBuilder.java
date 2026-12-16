@@ -38,6 +38,7 @@ public interface RpcResponseOrBuilder extends
    * unknown_method        the method name is not an RPC
    * invalid_payload       the payload does not decode as the method's request
    * config_error          the host or client is misconfigured
+   * execution_error       Java code or result conversion failed
    * unknown_type          a type named as an argument (a member, parameter or
    * local type, an alias target) does not resolve; a
    * missing target type is not_found
@@ -72,6 +73,7 @@ public interface RpcResponseOrBuilder extends
    * unknown_method        the method name is not an RPC
    * invalid_payload       the payload does not decode as the method's request
    * config_error          the host or client is misconfigured
+   * execution_error       Java code or result conversion failed
    * unknown_type          a type named as an argument (a member, parameter or
    * local type, an alias target) does not resolve; a
    * missing target type is not_found
@@ -117,4 +119,31 @@ public interface RpcResponseOrBuilder extends
    * @return The revision.
    */
   long getRevision();
+
+  /**
+   * <pre>
+   * Optional typed diagnostic report; error responses still have success=false.
+   * </pre>
+   *
+   * <code>.google.protobuf.Any error_details = 6;</code>
+   * @return Whether the errorDetails field is set.
+   */
+  boolean hasErrorDetails();
+  /**
+   * <pre>
+   * Optional typed diagnostic report; error responses still have success=false.
+   * </pre>
+   *
+   * <code>.google.protobuf.Any error_details = 6;</code>
+   * @return The errorDetails.
+   */
+  com.google.protobuf.Any getErrorDetails();
+  /**
+   * <pre>
+   * Optional typed diagnostic report; error responses still have success=false.
+   * </pre>
+   *
+   * <code>.google.protobuf.Any error_details = 6;</code>
+   */
+  com.google.protobuf.AnyOrBuilder getErrorDetailsOrBuilder();
 }

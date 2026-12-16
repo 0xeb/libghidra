@@ -222,8 +222,13 @@ def regen_rust(protoc: Path, wkt: Path | None) -> None:
         print(f"[rust] PROTOC={protoc} cargo build (in {RUST_CRATE_DIR}, target {target_root})")
         subprocess.run(cmd, cwd=str(RUST_CRATE_DIR), env=env, check=True)
 
+        # Build-script output is <pkg>-<hash>/out before Cargo 1.100 and
+        # <pkg>/<hash>/out from 1.100 on; match both layouts.
         target_build_dir = Path(target_root) / "debug" / "build"
-        candidates = list(target_build_dir.glob("*/out/libghidra.rs"))
+        candidates = [
+            *target_build_dir.glob("*/out/libghidra.rs"),
+            *target_build_dir.glob("*/*/out/libghidra.rs"),
+        ]
         if len(candidates) != 1:
             raise FileNotFoundError(
                 f"expected exactly one generated libghidra.rs under {target_build_dir}, "

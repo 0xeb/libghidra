@@ -208,6 +208,7 @@ public final class LibGhidraHeadlessHost implements AutoCloseable {
 	public void stopServer() {
 		synchronized (stateLock) {
 			server.stop();
+			runtimes.java().close();
 		}
 	}
 
@@ -237,6 +238,7 @@ public final class LibGhidraHeadlessHost implements AutoCloseable {
 				return;
 			}
 			server.stop();
+			runtimes.java().close();
 			try {
 				// A running analysis job owns the program; stop it before the policy runs.
 				runtimes.state().cancelAnalysisAndWait();
@@ -263,6 +265,10 @@ public final class LibGhidraHeadlessHost implements AutoCloseable {
 
 	private LibGhidraHttpServer.Callbacks newCallbacks() {
 		return new LibGhidraHttpServer.Callbacks() {
+			@Override public libghidra.host.runtime.JavaOperations javaOperations() {
+				return new libghidra.host.service.JavaServiceHandler(runtimes.java());
+			}
+
 			@Override
 			public libghidra.host.contract.HealthContract.HealthStatusResponse healthStatus(
 					libghidra.host.contract.HealthContract.HealthStatusRequest request) {
@@ -483,6 +489,20 @@ public final class LibGhidraHeadlessHost implements AutoCloseable {
 			public FunctionsContract.RenameFunctionResponse renameFunction(
 					FunctionsContract.RenameFunctionRequest request) {
 				return functionsHandler.renameFunction(request);
+			}
+
+			public libghidra.host.contract.FunctionAnnotationContract.FactsReport getFunctionFacts(libghidra.host.contract.FunctionAnnotationContract.FactsRequest request) {
+				return functionsHandler.getFunctionFacts(request);
+			}
+
+			public libghidra.host.contract.FunctionAnnotationContract.NoReturnReport setFunctionNoReturn(libghidra.host.contract.FunctionAnnotationContract.NoReturnRequest request) {
+				return functionsHandler.setFunctionNoReturn(request);
+			}
+
+			@Override
+			public FunctionsContract.FunctionDeletionReport deleteFunctionDefinition(
+					FunctionsContract.DeleteFunctionDefinitionRequest request) {
+				return functionsHandler.deleteFunctionDefinition(request);
 			}
 
 			@Override

@@ -44,6 +44,19 @@ bool AddressDecoder::load(BufferFile& bf, const std::vector<MasterTableEntry>& t
         return true;
     }
 
+    // Overlay spaces and the space each one overlays ("Overlay Spaces":
+    // Overlay Space Name, Base Space Name). An ELF's non-loaded sections are
+    // overlays of OTHER, one per section.
+    overlay_bases_.clear();
+    for (const auto& t : tables) {
+        if (t.name != "Overlay Spaces" || t.indexed_column != -1) continue;
+        BTreeReader(bf).iterateRecords(t.root_buffer_id, t.schema, [&](const Record& rec) -> bool {
+            if (rec.fields.size() >= 2)
+                overlay_bases_[rec.fields[0].asString()] = rec.fields[1].asString();
+            return true;
+        });
+    }
+
     // Read all address map entries.
     // V1 schema: Key(Long), SpaceName(String), Segment(Int), Deleted(Boolean)
     // V0 schema: Key(Long), SpaceName(String), Segment(Short)
@@ -88,8 +101,14 @@ uint64_t AddressDecoder::decodeAddress(int64_t key) const {
             auto it = base_addresses_.find(base_index);
             uint64_t base = (it != base_addresses_.end()) ? it->second : 0;
             uint64_t addr = base + offset;
+            // AddressMapDB.decodeAddress adds the image base only for the
+            // default space; an overlay (an ELF section in OTHER) and OTHER
+            // itself keep their own offsets.
             if (type == RELOCATABLE_ADDR_TYPE) {
-                addr += image_base_offset_;
+                auto space = base_spaces_.find(base_index);
+                const bool default_space = space == base_spaces_.end() ||
+                    (space->second != "OTHER" && overlay_bases_.count(space->second) == 0);
+                if (default_space) addr += image_base_offset_;
             }
             return addr;
         }
@@ -107,9 +126,8 @@ uint64_t AddressDecoder::decodeAddress(int64_t key) const {
 }
 
 std::string AddressDecoder::spaceName(int64_t key) const {
-    if (!isMemoryAddress(key)) return "";
     const int type = static_cast<int>((static_cast<uint64_t>(key) >> ADDR_TYPE_SHIFT) & ADDR_TYPE_MASK);
-    if (type == OLD_ADDRESS_KEY_TYPE) return "";
+    if (type != ABSOLUTE_ADDR_TYPE && type != RELOCATABLE_ADDR_TYPE) return "";
     const int32_t base_index = static_cast<int32_t>(
         (static_cast<uint64_t>(key) >> ADDR_OFFSET_SIZE) & ID_MASK);
     auto it = base_spaces_.find(base_index);
@@ -118,9 +136,20 @@ std::string AddressDecoder::spaceName(int64_t key) const {
 
 bool AddressDecoder::isMemoryAddress(int64_t key) const {
     int type = static_cast<int>((static_cast<uint64_t>(key) >> ADDR_TYPE_SHIFT) & ADDR_TYPE_MASK);
-    return type == OLD_ADDRESS_KEY_TYPE ||
-           type == ABSOLUTE_ADDR_TYPE ||
-           type == RELOCATABLE_ADDR_TYPE;
+    if (type == OLD_ADDRESS_KEY_TYPE) return true;
+    if (type != ABSOLUTE_ADDR_TYPE && type != RELOCATABLE_ADDR_TYPE) return false;
+    // The OTHER space, and every overlay of it, holds what the loader did not
+    // load (an ELF's .comment, .symtab, section headers): not program memory,
+    // and its offsets would collide with the default space's. The host's
+    // memory-space symbol iteration never reaches it.
+    std::string space = spaceName(key);
+    for (int depth = 0; depth < 8; ++depth) {
+        if (space == "OTHER") return false;
+        auto base = overlay_bases_.find(space);
+        if (base == overlay_bases_.end()) break;
+        space = base->second;
+    }
+    return true;
 }
 
 } // namespace ghidra_db

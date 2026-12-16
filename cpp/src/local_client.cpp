@@ -223,6 +223,12 @@ class LocalClient final : public IClient {
             : "supported";
     std::vector<Capability> caps = {
         {"health", "supported", ""},
+        {"functions.annotations.v1", "unsupported", "Native annotation metadata is unavailable"},
+        {"session.program_metadata.v1", "unsupported", "Qualified program metadata is unavailable"},
+        {"memory.address_spaces.v1", "unsupported", "Qualified block metadata is unavailable"},
+        {"memory.block_lookup.v1", "unsupported", "Qualified block lookup is unavailable"},
+        {"functions.rename.receipt.v1", "unsupported", "Conditional mutation receipts are unavailable"},
+        {"functions.rename.entry_set.v1", "unsupported", "Controlled live entry-set transitions are unavailable"},
         {"session", "supported", ""},
         {"decompiler", "supported", decompiler_note},
         {"functions", "supported",
@@ -576,8 +582,11 @@ class LocalClient final : public IClient {
   }
 
   StatusOr<RenameFunctionResponse> RenameFunction(
-      std::uint64_t address, const std::string& new_name) override {
+      std::uint64_t address, const std::string& new_name,
+      const std::optional<ExpectedProgramContext>& expected_context = std::nullopt) override {
     std::lock_guard<std::mutex> req_lock(req_mu_);
+    if (expected_context) return StatusOr<RenameFunctionResponse>::FromError(
+        codes::kNotSupported, "conditional rename is not supported by this backend");
     if (!ensure_loaded()) return not_loaded<RenameFunctionResponse>();
     if (new_name.empty()) {
       return StatusOr<RenameFunctionResponse>::FromError(codes::kInvalidArgument,
@@ -1286,10 +1295,13 @@ class LocalClient final : public IClient {
   }
 
   StatusOr<ListMemoryBlocksResponse> ListMemoryBlocks(int limit,
-                                                       int offset) override {
+                                                       int offset,
+      std::optional<MemoryBlockLookup> lookup) override {
     std::lock_guard<std::mutex> req_lock(req_mu_);
     if (!ensure_loaded()) return not_loaded<ListMemoryBlocksResponse>();
 
+    if (lookup) return StatusOr<ListMemoryBlocksResponse>::FromError(
+        "not_supported", "qualified block lookup is unavailable locally");
     auto all = pool_->primaryAdapter().listMemoryBlocks();
 
     ListMemoryBlocksResponse resp;

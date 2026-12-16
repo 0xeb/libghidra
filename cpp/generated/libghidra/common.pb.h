@@ -56,9 +56,15 @@ namespace libghidra {
 class AddressRange;
 struct AddressRangeDefaultTypeInternal;
 extern AddressRangeDefaultTypeInternal _AddressRange_default_instance_;
+class AddressSpaceDescriptor;
+struct AddressSpaceDescriptorDefaultTypeInternal;
+extern AddressSpaceDescriptorDefaultTypeInternal _AddressSpaceDescriptor_default_instance_;
 class ErrorDetail;
 struct ErrorDetailDefaultTypeInternal;
 extern ErrorDetailDefaultTypeInternal _ErrorDetail_default_instance_;
+class ExpectedProgramContext;
+struct ExpectedProgramContextDefaultTypeInternal;
+extern ExpectedProgramContextDefaultTypeInternal _ExpectedProgramContext_default_instance_;
 class Pagination;
 struct PaginationDefaultTypeInternal;
 extern PaginationDefaultTypeInternal _Pagination_default_instance_;
@@ -169,7 +175,7 @@ class Pagination final : public ::google::protobuf::Message
     return reinterpret_cast<const Pagination*>(
         &_Pagination_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 1;
+  static constexpr int kIndexInFileMessages = 2;
   friend void swap(Pagination& a, Pagination& b) { a.Swap(&b); }
   inline void Swap(Pagination* other) {
     if (other == this) return;
@@ -305,6 +311,216 @@ class Pagination final : public ::google::protobuf::Message
     ::uint32_t limit_;
     ::uint32_t offset_;
     ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_libghidra_2fcommon_2eproto;
+};
+// -------------------------------------------------------------------
+
+class ExpectedProgramContext final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:libghidra.ExpectedProgramContext) */ {
+ public:
+  inline ExpectedProgramContext() : ExpectedProgramContext(nullptr) {}
+  ~ExpectedProgramContext() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(ExpectedProgramContext* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(ExpectedProgramContext));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR ExpectedProgramContext(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline ExpectedProgramContext(const ExpectedProgramContext& from) : ExpectedProgramContext(nullptr, from) {}
+  inline ExpectedProgramContext(ExpectedProgramContext&& from) noexcept
+      : ExpectedProgramContext(nullptr, std::move(from)) {}
+  inline ExpectedProgramContext& operator=(const ExpectedProgramContext& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ExpectedProgramContext& operator=(ExpectedProgramContext&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const ExpectedProgramContext& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const ExpectedProgramContext* internal_default_instance() {
+    return reinterpret_cast<const ExpectedProgramContext*>(
+        &_ExpectedProgramContext_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 1;
+  friend void swap(ExpectedProgramContext& a, ExpectedProgramContext& b) { a.Swap(&b); }
+  inline void Swap(ExpectedProgramContext* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ExpectedProgramContext* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  ExpectedProgramContext* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<ExpectedProgramContext>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const ExpectedProgramContext& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const ExpectedProgramContext& from) { ExpectedProgramContext::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(ExpectedProgramContext* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "libghidra.ExpectedProgramContext"; }
+
+ protected:
+  explicit ExpectedProgramContext(::google::protobuf::Arena* arena);
+  ExpectedProgramContext(::google::protobuf::Arena* arena, const ExpectedProgramContext& from);
+  ExpectedProgramContext(::google::protobuf::Arena* arena, ExpectedProgramContext&& from) noexcept
+      : ExpectedProgramContext(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kBindingIdFieldNumber = 1,
+    kModificationNumberFieldNumber = 2,
+  };
+  // string binding_id = 1;
+  void clear_binding_id() ;
+  const std::string& binding_id() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_binding_id(Arg_&& arg, Args_... args);
+  std::string* mutable_binding_id();
+  PROTOBUF_NODISCARD std::string* release_binding_id();
+  void set_allocated_binding_id(std::string* value);
+
+  private:
+  const std::string& _internal_binding_id() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_binding_id(
+      const std::string& value);
+  std::string* _internal_mutable_binding_id();
+
+  public:
+  // optional uint64 modification_number = 2;
+  bool has_modification_number() const;
+  void clear_modification_number() ;
+  ::uint64_t modification_number() const;
+  void set_modification_number(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_modification_number() const;
+  void _internal_set_modification_number(::uint64_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:libghidra.ExpectedProgramContext)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      1, 2, 0,
+      51, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const ExpectedProgramContext& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr binding_id_;
+    ::uint64_t modification_number_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -544,6 +760,300 @@ class ErrorDetail final : public ::google::protobuf::Message
 };
 // -------------------------------------------------------------------
 
+class AddressSpaceDescriptor final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:libghidra.AddressSpaceDescriptor) */ {
+ public:
+  inline AddressSpaceDescriptor() : AddressSpaceDescriptor(nullptr) {}
+  ~AddressSpaceDescriptor() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(AddressSpaceDescriptor* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(AddressSpaceDescriptor));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR AddressSpaceDescriptor(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline AddressSpaceDescriptor(const AddressSpaceDescriptor& from) : AddressSpaceDescriptor(nullptr, from) {}
+  inline AddressSpaceDescriptor(AddressSpaceDescriptor&& from) noexcept
+      : AddressSpaceDescriptor(nullptr, std::move(from)) {}
+  inline AddressSpaceDescriptor& operator=(const AddressSpaceDescriptor& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline AddressSpaceDescriptor& operator=(AddressSpaceDescriptor&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const AddressSpaceDescriptor& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const AddressSpaceDescriptor* internal_default_instance() {
+    return reinterpret_cast<const AddressSpaceDescriptor*>(
+        &_AddressSpaceDescriptor_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 3;
+  friend void swap(AddressSpaceDescriptor& a, AddressSpaceDescriptor& b) { a.Swap(&b); }
+  inline void Swap(AddressSpaceDescriptor* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(AddressSpaceDescriptor* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  AddressSpaceDescriptor* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<AddressSpaceDescriptor>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const AddressSpaceDescriptor& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const AddressSpaceDescriptor& from) { AddressSpaceDescriptor::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(AddressSpaceDescriptor* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "libghidra.AddressSpaceDescriptor"; }
+
+ protected:
+  explicit AddressSpaceDescriptor(::google::protobuf::Arena* arena);
+  AddressSpaceDescriptor(::google::protobuf::Arena* arena, const AddressSpaceDescriptor& from);
+  AddressSpaceDescriptor(::google::protobuf::Arena* arena, AddressSpaceDescriptor&& from) noexcept
+      : AddressSpaceDescriptor(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kNameFieldNumber = 1,
+    kKindFieldNumber = 2,
+    kPhysicalSpaceNameFieldNumber = 8,
+    kAddressSizeBitsFieldNumber = 3,
+    kAddressableUnitSizeBytesFieldNumber = 4,
+    kMinOffsetFieldNumber = 5,
+    kMaxOffsetFieldNumber = 6,
+    kIsOverlayFieldNumber = 7,
+  };
+  // string name = 1;
+  void clear_name() ;
+  const std::string& name() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_name(Arg_&& arg, Args_... args);
+  std::string* mutable_name();
+  PROTOBUF_NODISCARD std::string* release_name();
+  void set_allocated_name(std::string* value);
+
+  private:
+  const std::string& _internal_name() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_name(
+      const std::string& value);
+  std::string* _internal_mutable_name();
+
+  public:
+  // string kind = 2;
+  void clear_kind() ;
+  const std::string& kind() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_kind(Arg_&& arg, Args_... args);
+  std::string* mutable_kind();
+  PROTOBUF_NODISCARD std::string* release_kind();
+  void set_allocated_kind(std::string* value);
+
+  private:
+  const std::string& _internal_kind() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_kind(
+      const std::string& value);
+  std::string* _internal_mutable_kind();
+
+  public:
+  // optional string physical_space_name = 8;
+  bool has_physical_space_name() const;
+  void clear_physical_space_name() ;
+  const std::string& physical_space_name() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_physical_space_name(Arg_&& arg, Args_... args);
+  std::string* mutable_physical_space_name();
+  PROTOBUF_NODISCARD std::string* release_physical_space_name();
+  void set_allocated_physical_space_name(std::string* value);
+
+  private:
+  const std::string& _internal_physical_space_name() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_physical_space_name(
+      const std::string& value);
+  std::string* _internal_mutable_physical_space_name();
+
+  public:
+  // uint32 address_size_bits = 3;
+  void clear_address_size_bits() ;
+  ::uint32_t address_size_bits() const;
+  void set_address_size_bits(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_address_size_bits() const;
+  void _internal_set_address_size_bits(::uint32_t value);
+
+  public:
+  // uint32 addressable_unit_size_bytes = 4;
+  void clear_addressable_unit_size_bytes() ;
+  ::uint32_t addressable_unit_size_bytes() const;
+  void set_addressable_unit_size_bytes(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_addressable_unit_size_bytes() const;
+  void _internal_set_addressable_unit_size_bytes(::uint32_t value);
+
+  public:
+  // uint64 min_offset = 5;
+  void clear_min_offset() ;
+  ::uint64_t min_offset() const;
+  void set_min_offset(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_min_offset() const;
+  void _internal_set_min_offset(::uint64_t value);
+
+  public:
+  // uint64 max_offset = 6;
+  void clear_max_offset() ;
+  ::uint64_t max_offset() const;
+  void set_max_offset(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_max_offset() const;
+  void _internal_set_max_offset(::uint64_t value);
+
+  public:
+  // bool is_overlay = 7;
+  void clear_is_overlay() ;
+  bool is_overlay() const;
+  void set_is_overlay(bool value);
+
+  private:
+  bool _internal_is_overlay() const;
+  void _internal_set_is_overlay(bool value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:libghidra.AddressSpaceDescriptor)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      3, 8, 0,
+      76, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const AddressSpaceDescriptor& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr name_;
+    ::google::protobuf::internal::ArenaStringPtr kind_;
+    ::google::protobuf::internal::ArenaStringPtr physical_space_name_;
+    ::uint32_t address_size_bits_;
+    ::uint32_t addressable_unit_size_bytes_;
+    ::uint64_t min_offset_;
+    ::uint64_t max_offset_;
+    bool is_overlay_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_libghidra_2fcommon_2eproto;
+};
+// -------------------------------------------------------------------
+
 class AddressRange final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:libghidra.AddressRange) */ {
  public:
@@ -603,7 +1113,7 @@ class AddressRange final : public ::google::protobuf::Message
     return reinterpret_cast<const AddressRange*>(
         &_AddressRange_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 2;
+  static constexpr int kIndexInFileMessages = 4;
   friend void swap(AddressRange& a, AddressRange& b) { a.Swap(&b); }
   inline void Swap(AddressRange* other) {
     if (other == this) return;
@@ -907,6 +1417,86 @@ inline void ErrorDetail::set_allocated_source(std::string* value) {
 
 // -------------------------------------------------------------------
 
+// ExpectedProgramContext
+
+// string binding_id = 1;
+inline void ExpectedProgramContext::clear_binding_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.binding_id_.ClearToEmpty();
+}
+inline const std::string& ExpectedProgramContext::binding_id() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:libghidra.ExpectedProgramContext.binding_id)
+  return _internal_binding_id();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void ExpectedProgramContext::set_binding_id(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.binding_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:libghidra.ExpectedProgramContext.binding_id)
+}
+inline std::string* ExpectedProgramContext::mutable_binding_id() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_binding_id();
+  // @@protoc_insertion_point(field_mutable:libghidra.ExpectedProgramContext.binding_id)
+  return _s;
+}
+inline const std::string& ExpectedProgramContext::_internal_binding_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.binding_id_.Get();
+}
+inline void ExpectedProgramContext::_internal_set_binding_id(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.binding_id_.Set(value, GetArena());
+}
+inline std::string* ExpectedProgramContext::_internal_mutable_binding_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.binding_id_.Mutable( GetArena());
+}
+inline std::string* ExpectedProgramContext::release_binding_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:libghidra.ExpectedProgramContext.binding_id)
+  return _impl_.binding_id_.Release();
+}
+inline void ExpectedProgramContext::set_allocated_binding_id(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.binding_id_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.binding_id_.IsDefault()) {
+    _impl_.binding_id_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:libghidra.ExpectedProgramContext.binding_id)
+}
+
+// optional uint64 modification_number = 2;
+inline bool ExpectedProgramContext::has_modification_number() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline void ExpectedProgramContext::clear_modification_number() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.modification_number_ = ::uint64_t{0u};
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline ::uint64_t ExpectedProgramContext::modification_number() const {
+  // @@protoc_insertion_point(field_get:libghidra.ExpectedProgramContext.modification_number)
+  return _internal_modification_number();
+}
+inline void ExpectedProgramContext::set_modification_number(::uint64_t value) {
+  _internal_set_modification_number(value);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  // @@protoc_insertion_point(field_set:libghidra.ExpectedProgramContext.modification_number)
+}
+inline ::uint64_t ExpectedProgramContext::_internal_modification_number() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.modification_number_;
+}
+inline void ExpectedProgramContext::_internal_set_modification_number(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.modification_number_ = value;
+}
+
+// -------------------------------------------------------------------
+
 // Pagination
 
 // uint32 limit = 1;
@@ -951,6 +1541,285 @@ inline ::uint32_t Pagination::_internal_offset() const {
 inline void Pagination::_internal_set_offset(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.offset_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// AddressSpaceDescriptor
+
+// string name = 1;
+inline void AddressSpaceDescriptor::clear_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.name_.ClearToEmpty();
+}
+inline const std::string& AddressSpaceDescriptor::name() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:libghidra.AddressSpaceDescriptor.name)
+  return _internal_name();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void AddressSpaceDescriptor::set_name(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:libghidra.AddressSpaceDescriptor.name)
+}
+inline std::string* AddressSpaceDescriptor::mutable_name() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_name();
+  // @@protoc_insertion_point(field_mutable:libghidra.AddressSpaceDescriptor.name)
+  return _s;
+}
+inline const std::string& AddressSpaceDescriptor::_internal_name() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.name_.Get();
+}
+inline void AddressSpaceDescriptor::_internal_set_name(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.name_.Set(value, GetArena());
+}
+inline std::string* AddressSpaceDescriptor::_internal_mutable_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.name_.Mutable( GetArena());
+}
+inline std::string* AddressSpaceDescriptor::release_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:libghidra.AddressSpaceDescriptor.name)
+  return _impl_.name_.Release();
+}
+inline void AddressSpaceDescriptor::set_allocated_name(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
+    _impl_.name_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:libghidra.AddressSpaceDescriptor.name)
+}
+
+// string kind = 2;
+inline void AddressSpaceDescriptor::clear_kind() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.kind_.ClearToEmpty();
+}
+inline const std::string& AddressSpaceDescriptor::kind() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:libghidra.AddressSpaceDescriptor.kind)
+  return _internal_kind();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void AddressSpaceDescriptor::set_kind(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.kind_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:libghidra.AddressSpaceDescriptor.kind)
+}
+inline std::string* AddressSpaceDescriptor::mutable_kind() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_kind();
+  // @@protoc_insertion_point(field_mutable:libghidra.AddressSpaceDescriptor.kind)
+  return _s;
+}
+inline const std::string& AddressSpaceDescriptor::_internal_kind() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.kind_.Get();
+}
+inline void AddressSpaceDescriptor::_internal_set_kind(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.kind_.Set(value, GetArena());
+}
+inline std::string* AddressSpaceDescriptor::_internal_mutable_kind() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.kind_.Mutable( GetArena());
+}
+inline std::string* AddressSpaceDescriptor::release_kind() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:libghidra.AddressSpaceDescriptor.kind)
+  return _impl_.kind_.Release();
+}
+inline void AddressSpaceDescriptor::set_allocated_kind(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.kind_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.kind_.IsDefault()) {
+    _impl_.kind_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:libghidra.AddressSpaceDescriptor.kind)
+}
+
+// uint32 address_size_bits = 3;
+inline void AddressSpaceDescriptor::clear_address_size_bits() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.address_size_bits_ = 0u;
+}
+inline ::uint32_t AddressSpaceDescriptor::address_size_bits() const {
+  // @@protoc_insertion_point(field_get:libghidra.AddressSpaceDescriptor.address_size_bits)
+  return _internal_address_size_bits();
+}
+inline void AddressSpaceDescriptor::set_address_size_bits(::uint32_t value) {
+  _internal_set_address_size_bits(value);
+  // @@protoc_insertion_point(field_set:libghidra.AddressSpaceDescriptor.address_size_bits)
+}
+inline ::uint32_t AddressSpaceDescriptor::_internal_address_size_bits() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.address_size_bits_;
+}
+inline void AddressSpaceDescriptor::_internal_set_address_size_bits(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.address_size_bits_ = value;
+}
+
+// uint32 addressable_unit_size_bytes = 4;
+inline void AddressSpaceDescriptor::clear_addressable_unit_size_bytes() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.addressable_unit_size_bytes_ = 0u;
+}
+inline ::uint32_t AddressSpaceDescriptor::addressable_unit_size_bytes() const {
+  // @@protoc_insertion_point(field_get:libghidra.AddressSpaceDescriptor.addressable_unit_size_bytes)
+  return _internal_addressable_unit_size_bytes();
+}
+inline void AddressSpaceDescriptor::set_addressable_unit_size_bytes(::uint32_t value) {
+  _internal_set_addressable_unit_size_bytes(value);
+  // @@protoc_insertion_point(field_set:libghidra.AddressSpaceDescriptor.addressable_unit_size_bytes)
+}
+inline ::uint32_t AddressSpaceDescriptor::_internal_addressable_unit_size_bytes() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.addressable_unit_size_bytes_;
+}
+inline void AddressSpaceDescriptor::_internal_set_addressable_unit_size_bytes(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.addressable_unit_size_bytes_ = value;
+}
+
+// uint64 min_offset = 5;
+inline void AddressSpaceDescriptor::clear_min_offset() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.min_offset_ = ::uint64_t{0u};
+}
+inline ::uint64_t AddressSpaceDescriptor::min_offset() const {
+  // @@protoc_insertion_point(field_get:libghidra.AddressSpaceDescriptor.min_offset)
+  return _internal_min_offset();
+}
+inline void AddressSpaceDescriptor::set_min_offset(::uint64_t value) {
+  _internal_set_min_offset(value);
+  // @@protoc_insertion_point(field_set:libghidra.AddressSpaceDescriptor.min_offset)
+}
+inline ::uint64_t AddressSpaceDescriptor::_internal_min_offset() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.min_offset_;
+}
+inline void AddressSpaceDescriptor::_internal_set_min_offset(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.min_offset_ = value;
+}
+
+// uint64 max_offset = 6;
+inline void AddressSpaceDescriptor::clear_max_offset() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_offset_ = ::uint64_t{0u};
+}
+inline ::uint64_t AddressSpaceDescriptor::max_offset() const {
+  // @@protoc_insertion_point(field_get:libghidra.AddressSpaceDescriptor.max_offset)
+  return _internal_max_offset();
+}
+inline void AddressSpaceDescriptor::set_max_offset(::uint64_t value) {
+  _internal_set_max_offset(value);
+  // @@protoc_insertion_point(field_set:libghidra.AddressSpaceDescriptor.max_offset)
+}
+inline ::uint64_t AddressSpaceDescriptor::_internal_max_offset() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.max_offset_;
+}
+inline void AddressSpaceDescriptor::_internal_set_max_offset(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.max_offset_ = value;
+}
+
+// bool is_overlay = 7;
+inline void AddressSpaceDescriptor::clear_is_overlay() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.is_overlay_ = false;
+}
+inline bool AddressSpaceDescriptor::is_overlay() const {
+  // @@protoc_insertion_point(field_get:libghidra.AddressSpaceDescriptor.is_overlay)
+  return _internal_is_overlay();
+}
+inline void AddressSpaceDescriptor::set_is_overlay(bool value) {
+  _internal_set_is_overlay(value);
+  // @@protoc_insertion_point(field_set:libghidra.AddressSpaceDescriptor.is_overlay)
+}
+inline bool AddressSpaceDescriptor::_internal_is_overlay() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.is_overlay_;
+}
+inline void AddressSpaceDescriptor::_internal_set_is_overlay(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.is_overlay_ = value;
+}
+
+// optional string physical_space_name = 8;
+inline bool AddressSpaceDescriptor::has_physical_space_name() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline void AddressSpaceDescriptor::clear_physical_space_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.physical_space_name_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const std::string& AddressSpaceDescriptor::physical_space_name() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:libghidra.AddressSpaceDescriptor.physical_space_name)
+  return _internal_physical_space_name();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void AddressSpaceDescriptor::set_physical_space_name(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.physical_space_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:libghidra.AddressSpaceDescriptor.physical_space_name)
+}
+inline std::string* AddressSpaceDescriptor::mutable_physical_space_name() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_physical_space_name();
+  // @@protoc_insertion_point(field_mutable:libghidra.AddressSpaceDescriptor.physical_space_name)
+  return _s;
+}
+inline const std::string& AddressSpaceDescriptor::_internal_physical_space_name() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.physical_space_name_.Get();
+}
+inline void AddressSpaceDescriptor::_internal_set_physical_space_name(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.physical_space_name_.Set(value, GetArena());
+}
+inline std::string* AddressSpaceDescriptor::_internal_mutable_physical_space_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  return _impl_.physical_space_name_.Mutable( GetArena());
+}
+inline std::string* AddressSpaceDescriptor::release_physical_space_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:libghidra.AddressSpaceDescriptor.physical_space_name)
+  if ((_impl_._has_bits_[0] & 0x00000001u) == 0) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  auto* released = _impl_.physical_space_name_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.physical_space_name_.Set("", GetArena());
+  }
+  return released;
+}
+inline void AddressSpaceDescriptor::set_allocated_physical_space_name(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  _impl_.physical_space_name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.physical_space_name_.IsDefault()) {
+    _impl_.physical_space_name_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:libghidra.AddressSpaceDescriptor.physical_space_name)
 }
 
 // -------------------------------------------------------------------

@@ -19,6 +19,7 @@ public final class RuntimeBundle {
 	private final DecompilerRuntime decompiler;
 	private final ListingRuntime listing;
 	private final AnalysisRuntime analysis;
+	private final JavaRuntime java;
 
 	public RuntimeBundle(String initialHostMode) {
 		this(createState(initialHostMode), initialHostMode);
@@ -31,6 +32,7 @@ public final class RuntimeBundle {
 	public RuntimeBundle(HostState state, SessionRuntime session) {
 		this.state = state;
 		this.session = session;
+		java = new JavaRuntime(state, session);
 		health = new HealthRuntime(state);
 		memory = new MemoryRuntime(state);
 		functions = new FunctionsRuntime(state);
@@ -44,6 +46,8 @@ public final class RuntimeBundle {
 		// start analysis over RPC.
 		analysis = new AnalysisRuntime(state, !"gui".equals(state.getHostMode()));
 	}
+
+	public JavaRuntime java() { return java; }
 
 	public HostState state() {
 		return state;

@@ -169,6 +169,28 @@ public final class MemoryRuntime extends RuntimeSupport implements MemoryOperati
 				int limit = request != null && request.limit() > 0 ? request.limit() : 256;
 
 				Memory memory = program.getMemory();
+				if (request != null && request.addressSpace() != null && request.containsAddress() == null) {
+					throw new SessionRpcException(SessionRpcException.INVALID_ARGUMENT,
+						"address_space requires contains_address");
+				}
+				if (request != null && request.containsAddress() != null) {
+					checkCancelled();
+					var space = request.addressSpace() == null
+						? program.getAddressFactory().getDefaultAddressSpace()
+						: program.getAddressFactory().getAddressSpace(request.addressSpace());
+					if (request.addressSpace() != null && request.addressSpace().isEmpty() || space == null) {
+						throw new SessionRpcException(SessionRpcException.INVALID_ARGUMENT,
+							"unknown or empty address_space");
+					}
+					ghidra.program.model.address.Address address;
+					try { address = space.getAddress(request.containsAddress()); }
+					catch (IllegalArgumentException | ghidra.program.model.address.AddressOutOfBoundsException e) {
+						throw new SessionRpcException(SessionRpcException.INVALID_ARGUMENT, "offset outside address_space");
+					}
+					MemoryBlock block = offset == 0 ? memory.getBlock(address) : null;
+					return new MemoryContract.ListMemoryBlocksResponse(block == null ? List.of() : List.of(toRecord(block)));
+				}
+
 				MemoryBlock[] blocks = memory.getBlocks();
 				List<MemoryContract.MemoryBlockRecord> rows = new ArrayList<>();
 				int seen = 0;
@@ -176,18 +198,7 @@ public final class MemoryRuntime extends RuntimeSupport implements MemoryOperati
 					if (seen++ < offset) {
 						continue;
 					}
-					rows.add(new MemoryContract.MemoryBlockRecord(
-						nullableString(block.getName()),
-						block.getStart().getOffset(),
-						block.getEnd().getOffset(),
-						block.getSize(),
-						block.isRead(),
-						block.isWrite(),
-						block.isExecute(),
-						block.isVolatile(),
-						block.isInitialized(),
-						nullableString(block.getSourceName()),
-						nullableString(block.getComment())));
+					rows.add(toRecord(block));
 					if (rows.size() >= limit) {
 						break;
 					}
@@ -195,7 +206,7 @@ public final class MemoryRuntime extends RuntimeSupport implements MemoryOperati
 				return new MemoryContract.ListMemoryBlocksResponse(rows);
 			}
 			catch (IllegalArgumentException e) {
-				return new MemoryContract.ListMemoryBlocksResponse(List.of());
+				throw SessionRpcException.from("list memory blocks", e);
 			}
 		}
 	}
@@ -212,7 +223,8 @@ public final class MemoryRuntime extends RuntimeSupport implements MemoryOperati
 			block.isVolatile(),
 			block.isInitialized(),
 			nullableString(block.getSourceName()),
-			nullableString(block.getComment()));
+			nullableString(block.getComment()),
+			RuntimeMappers.toAddressSpaceDescriptor(block.getStart().getAddressSpace()));
 	}
 
 	/** Creates a block. Overlapping an existing block is {@code invalid_argument}. */

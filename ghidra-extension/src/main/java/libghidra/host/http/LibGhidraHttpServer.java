@@ -47,6 +47,24 @@ public final class LibGhidraHttpServer {
 	private static final String CLIENT_ID_HEADER = "X-LibGhidra-Client";
 
 	public interface Callbacks {
+		default libghidra.host.contract.FunctionAnnotationContract.FactsReport getFunctionFacts(libghidra.host.contract.FunctionAnnotationContract.FactsRequest request) {
+			throw new libghidra.host.runtime.SessionRpcException(libghidra.host.runtime.SessionRpcException.NOT_SUPPORTED, "qualified annotation profile unsupported");
+		}
+
+		default libghidra.host.contract.FunctionAnnotationContract.NoReturnReport setFunctionNoReturn(libghidra.host.contract.FunctionAnnotationContract.NoReturnRequest request) {
+			throw new libghidra.host.runtime.SessionRpcException(libghidra.host.runtime.SessionRpcException.NOT_SUPPORTED, "qualified annotation profile unsupported");
+		}
+
+		default FunctionsContract.FunctionDeletionReport deleteFunctionDefinition(
+				FunctionsContract.DeleteFunctionDefinitionRequest request) {
+			throw new libghidra.host.runtime.SessionRpcException(
+				libghidra.host.runtime.SessionRpcException.NOT_SUPPORTED, "single definition deletion is not supported");
+		}
+		default libghidra.host.runtime.JavaOperations javaOperations() {
+			throw new libghidra.host.runtime.SessionRpcException(
+				libghidra.host.runtime.SessionRpcException.NOT_SUPPORTED, "Java operations not configured");
+		}
+
 		HealthContract.HealthStatusResponse healthStatus(HealthContract.HealthStatusRequest request);
 		HealthContract.CapabilityResponse capabilities(HealthContract.CapabilityRequest request);
 		SessionContract.OpenProjectResponse openProject(SessionContract.OpenProjectRequest request);
@@ -390,6 +408,7 @@ public final class LibGhidraHttpServer {
 			"- libghidra.XrefsService/*\n" +
 			"- libghidra.DecompilerService/*\n" +
 			"- libghidra.ListingService/*\n" +
+			"- libghidra.JavaService/* (Java snippets, source, and sessions)\n" +
 			"- libghidra.TypesService/* (full types surface)\n";
 		respond(exchange, 200, "text/plain", text);
 	}

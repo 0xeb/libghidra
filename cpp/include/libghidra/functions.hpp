@@ -19,6 +19,18 @@ class IFunctionsClient {
  public:
   virtual ~IFunctionsClient() = default;
 
+  virtual StatusOr<FunctionFactsReport> GetFunctionFacts(const GetFunctionFactsRequest&) {
+    return StatusOr<FunctionFactsReport>::FromError(error_codes::kNotSupported, "qualified annotation profile unsupported by this backend");
+  }
+  virtual StatusOr<NoReturnMutationReport> SetFunctionNoReturn(const SetFunctionNoReturnRequest&) {
+    return StatusOr<NoReturnMutationReport>::FromError(error_codes::kNotSupported, "qualified annotation profile unsupported by this backend");
+  }
+  virtual StatusOr<FunctionDeletionReport> DeleteFunctionDefinition(
+      const DeleteFunctionDefinitionRequest&) {
+    return StatusOr<FunctionDeletionReport>::FromError(
+        error_codes::kNotSupported, "guarded definition deletion is not supported by this backend");
+  }
+
   virtual StatusOr<GetFunctionResponse> GetFunction(std::uint64_t address) = 0;
   virtual StatusOr<ListFunctionsResponse> ListFunctions(std::uint64_t range_start,
                                                         std::uint64_t range_end,
@@ -35,7 +47,8 @@ class IFunctionsClient {
   virtual StatusOr<CreateFunctionResponse> CreateFunction(
       std::uint64_t address, const std::optional<std::string>& name) = 0;
   virtual StatusOr<RenameFunctionResponse> RenameFunction(std::uint64_t address,
-                                                          const std::string& new_name) = 0;
+                                                          const std::string& new_name,
+      const std::optional<ExpectedProgramContext>& expected_context = std::nullopt) = 0;
   virtual StatusOr<ListBasicBlocksResponse> ListBasicBlocks(std::uint64_t range_start,
                                                              std::uint64_t range_end,
                                                              int limit,

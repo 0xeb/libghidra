@@ -113,4 +113,87 @@ public interface OpenProgramResponseOrBuilder extends
    * @return The hasEntryPoint.
    */
   boolean getHasEntryPoint();
+
+  /**
+   * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+   * @return Whether the defaultAddressSpace field is set.
+   */
+  boolean hasDefaultAddressSpace();
+  /**
+   * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+   * @return The defaultAddressSpace.
+   */
+  libghidra.AddressSpaceDescriptor getDefaultAddressSpace();
+  /**
+   * <code>.libghidra.AddressSpaceDescriptor default_address_space = 11;</code>
+   */
+  libghidra.AddressSpaceDescriptorOrBuilder getDefaultAddressSpaceOrBuilder();
+
+  /**
+   * <code>optional uint32 pointer_size_bytes = 12;</code>
+   * @return Whether the pointerSizeBytes field is set.
+   */
+  boolean hasPointerSizeBytes();
+  /**
+   * <code>optional uint32 pointer_size_bytes = 12;</code>
+   * @return The pointerSizeBytes.
+   */
+  int getPointerSizeBytes();
+
+  /**
+   * <code>optional uint32 language_size_bits = 13;</code>
+   * @return Whether the languageSizeBits field is set.
+   */
+  boolean hasLanguageSizeBits();
+  /**
+   * <code>optional uint32 language_size_bits = 13;</code>
+   * @return The languageSizeBits.
+   */
+  int getLanguageSizeBits();
+
+  /**
+   * <code>optional string processor = 14;</code>
+   * @return Whether the processor field is set.
+   */
+  boolean hasProcessor();
+  /**
+   * <code>optional string processor = 14;</code>
+   * @return The processor.
+   */
+  java.lang.String getProcessor();
+  /**
+   * <code>optional string processor = 14;</code>
+   * @return The bytes for processor.
+   */
+  com.google.protobuf.ByteString
+      getProcessorBytes();
+
+  /**
+   * <pre>
+   * "little" or "big", directly from the native language description.
+   * </pre>
+   *
+   * <code>optional string endianness = 15;</code>
+   * @return Whether the endianness field is set.
+   */
+  boolean hasEndianness();
+  /**
+   * <pre>
+   * "little" or "big", directly from the native language description.
+   * </pre>
+   *
+   * <code>optional string endianness = 15;</code>
+   * @return The endianness.
+   */
+  java.lang.String getEndianness();
+  /**
+   * <pre>
+   * "little" or "big", directly from the native language description.
+   * </pre>
+   *
+   * <code>optional string endianness = 15;</code>
+   * @return The bytes for endianness.
+   */
+  com.google.protobuf.ByteString
+      getEndiannessBytes();
 }

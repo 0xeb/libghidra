@@ -266,47 +266,6 @@ struct MoveMemoryBlockRequestDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 MoveMemoryBlockRequestDefaultTypeInternal _MoveMemoryBlockRequest_default_instance_;
 
-inline constexpr MemoryBlockRecord::Impl_::Impl_(
-    ::_pbi::ConstantInitialized) noexcept
-      : name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        source_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        comment_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        start_address_{::uint64_t{0u}},
-        end_address_{::uint64_t{0u}},
-        size_{::uint64_t{0u}},
-        is_read_{false},
-        is_write_{false},
-        is_execute_{false},
-        is_volatile_{false},
-        is_initialized_{false},
-        _cached_size_{0} {}
-
-template <typename>
-PROTOBUF_CONSTEXPR MemoryBlockRecord::MemoryBlockRecord(::_pbi::ConstantInitialized)
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(_class_data_.base()),
-#else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(),
-#endif  // PROTOBUF_CUSTOM_VTABLE
-      _impl_(::_pbi::ConstantInitialized()) {
-}
-struct MemoryBlockRecordDefaultTypeInternal {
-  PROTOBUF_CONSTEXPR MemoryBlockRecordDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
-  ~MemoryBlockRecordDefaultTypeInternal() {}
-  union {
-    MemoryBlockRecord _instance;
-  };
-};
-
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
-    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 MemoryBlockRecordDefaultTypeInternal _MemoryBlockRecord_default_instance_;
-
 inline constexpr CreateMemoryBlockRequest::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : name_(
@@ -369,6 +328,102 @@ struct BytePatchDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 BytePatchDefaultTypeInternal _BytePatch_default_instance_;
 
+inline constexpr PatchBytesBatchRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : patches_{},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR PatchBytesBatchRequest::PatchBytesBatchRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct PatchBytesBatchRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR PatchBytesBatchRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~PatchBytesBatchRequestDefaultTypeInternal() {}
+  union {
+    PatchBytesBatchRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PatchBytesBatchRequestDefaultTypeInternal _PatchBytesBatchRequest_default_instance_;
+
+inline constexpr MemoryBlockRecord::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        source_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        comment_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        address_space_{nullptr},
+        start_address_{::uint64_t{0u}},
+        end_address_{::uint64_t{0u}},
+        size_{::uint64_t{0u}},
+        is_read_{false},
+        is_write_{false},
+        is_execute_{false},
+        is_volatile_{false},
+        is_initialized_{false} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR MemoryBlockRecord::MemoryBlockRecord(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct MemoryBlockRecordDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR MemoryBlockRecordDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~MemoryBlockRecordDefaultTypeInternal() {}
+  union {
+    MemoryBlockRecord _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 MemoryBlockRecordDefaultTypeInternal _MemoryBlockRecord_default_instance_;
+
+inline constexpr ListMemoryBlocksRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        address_space_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        page_{nullptr},
+        contains_address_{::uint64_t{0u}} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR ListMemoryBlocksRequest::ListMemoryBlocksRequest(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct ListMemoryBlocksRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR ListMemoryBlocksRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~ListMemoryBlocksRequestDefaultTypeInternal() {}
+  union {
+    ListMemoryBlocksRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ListMemoryBlocksRequestDefaultTypeInternal _ListMemoryBlocksRequest_default_instance_;
+
 inline constexpr SetMemoryBlockAttributesResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
@@ -394,31 +449,6 @@ struct SetMemoryBlockAttributesResponseDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 SetMemoryBlockAttributesResponseDefaultTypeInternal _SetMemoryBlockAttributesResponse_default_instance_;
-
-inline constexpr PatchBytesBatchRequest::Impl_::Impl_(
-    ::_pbi::ConstantInitialized) noexcept
-      : patches_{},
-        _cached_size_{0} {}
-
-template <typename>
-PROTOBUF_CONSTEXPR PatchBytesBatchRequest::PatchBytesBatchRequest(::_pbi::ConstantInitialized)
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(_class_data_.base()),
-#else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(),
-#endif  // PROTOBUF_CUSTOM_VTABLE
-      _impl_(::_pbi::ConstantInitialized()) {
-}
-struct PatchBytesBatchRequestDefaultTypeInternal {
-  PROTOBUF_CONSTEXPR PatchBytesBatchRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
-  ~PatchBytesBatchRequestDefaultTypeInternal() {}
-  union {
-    PatchBytesBatchRequest _instance;
-  };
-};
-
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
-    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PatchBytesBatchRequestDefaultTypeInternal _PatchBytesBatchRequest_default_instance_;
 
 inline constexpr MoveMemoryBlockResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -470,31 +500,6 @@ struct ListMemoryBlocksResponseDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ListMemoryBlocksResponseDefaultTypeInternal _ListMemoryBlocksResponse_default_instance_;
-
-inline constexpr ListMemoryBlocksRequest::Impl_::Impl_(
-    ::_pbi::ConstantInitialized) noexcept
-      : _cached_size_{0},
-        page_{nullptr} {}
-
-template <typename>
-PROTOBUF_CONSTEXPR ListMemoryBlocksRequest::ListMemoryBlocksRequest(::_pbi::ConstantInitialized)
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(_class_data_.base()),
-#else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(),
-#endif  // PROTOBUF_CUSTOM_VTABLE
-      _impl_(::_pbi::ConstantInitialized()) {
-}
-struct ListMemoryBlocksRequestDefaultTypeInternal {
-  PROTOBUF_CONSTEXPR ListMemoryBlocksRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
-  ~ListMemoryBlocksRequestDefaultTypeInternal() {}
-  union {
-    ListMemoryBlocksRequest _instance;
-  };
-};
-
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
-    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ListMemoryBlocksRequestDefaultTypeInternal _ListMemoryBlocksRequest_default_instance_;
 
 inline constexpr CreateMemoryBlockResponse::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -596,7 +601,7 @@ const ::uint32_t
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::libghidra::PatchBytesBatchResponse, _impl_.patch_count_),
         PROTOBUF_FIELD_OFFSET(::libghidra::PatchBytesBatchResponse, _impl_.bytes_written_),
-        ~0u,  // no _has_bits_
+        PROTOBUF_FIELD_OFFSET(::libghidra::MemoryBlockRecord, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::libghidra::MemoryBlockRecord, _internal_metadata_),
         ~0u,  // no _extensions_
         ~0u,  // no _oneof_case_
@@ -615,6 +620,19 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::libghidra::MemoryBlockRecord, _impl_.is_initialized_),
         PROTOBUF_FIELD_OFFSET(::libghidra::MemoryBlockRecord, _impl_.source_name_),
         PROTOBUF_FIELD_OFFSET(::libghidra::MemoryBlockRecord, _impl_.comment_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::MemoryBlockRecord, _impl_.address_space_),
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        0,
         PROTOBUF_FIELD_OFFSET(::libghidra::ListMemoryBlocksRequest, _impl_._has_bits_),
         PROTOBUF_FIELD_OFFSET(::libghidra::ListMemoryBlocksRequest, _internal_metadata_),
         ~0u,  // no _extensions_
@@ -624,6 +642,10 @@ const ::uint32_t
         ~0u,  // no _split_
         ~0u,  // no sizeof(Split)
         PROTOBUF_FIELD_OFFSET(::libghidra::ListMemoryBlocksRequest, _impl_.page_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::ListMemoryBlocksRequest, _impl_.contains_address_),
+        PROTOBUF_FIELD_OFFSET(::libghidra::ListMemoryBlocksRequest, _impl_.address_space_),
+        1,
+        2,
         0,
         ~0u,  // no _has_bits_
         PROTOBUF_FIELD_OFFSET(::libghidra::ListMemoryBlocksResponse, _internal_metadata_),
@@ -745,17 +767,17 @@ static const ::_pbi::MigrationSchema
         {38, -1, -1, sizeof(::libghidra::BytePatch)},
         {48, -1, -1, sizeof(::libghidra::PatchBytesBatchRequest)},
         {57, -1, -1, sizeof(::libghidra::PatchBytesBatchResponse)},
-        {67, -1, -1, sizeof(::libghidra::MemoryBlockRecord)},
-        {86, 95, -1, sizeof(::libghidra::ListMemoryBlocksRequest)},
-        {96, -1, -1, sizeof(::libghidra::ListMemoryBlocksResponse)},
-        {105, -1, -1, sizeof(::libghidra::CreateMemoryBlockRequest)},
-        {121, 131, -1, sizeof(::libghidra::CreateMemoryBlockResponse)},
-        {133, -1, -1, sizeof(::libghidra::RemoveMemoryBlockRequest)},
-        {142, -1, -1, sizeof(::libghidra::RemoveMemoryBlockResponse)},
-        {151, -1, -1, sizeof(::libghidra::MoveMemoryBlockRequest)},
-        {161, 171, -1, sizeof(::libghidra::MoveMemoryBlockResponse)},
-        {173, 187, -1, sizeof(::libghidra::SetMemoryBlockAttributesRequest)},
-        {193, 203, -1, sizeof(::libghidra::SetMemoryBlockAttributesResponse)},
+        {67, 87, -1, sizeof(::libghidra::MemoryBlockRecord)},
+        {99, 110, -1, sizeof(::libghidra::ListMemoryBlocksRequest)},
+        {113, -1, -1, sizeof(::libghidra::ListMemoryBlocksResponse)},
+        {122, -1, -1, sizeof(::libghidra::CreateMemoryBlockRequest)},
+        {138, 148, -1, sizeof(::libghidra::CreateMemoryBlockResponse)},
+        {150, -1, -1, sizeof(::libghidra::RemoveMemoryBlockRequest)},
+        {159, -1, -1, sizeof(::libghidra::RemoveMemoryBlockResponse)},
+        {168, -1, -1, sizeof(::libghidra::MoveMemoryBlockRequest)},
+        {178, 188, -1, sizeof(::libghidra::MoveMemoryBlockResponse)},
+        {190, 204, -1, sizeof(::libghidra::SetMemoryBlockAttributesRequest)},
+        {210, 220, -1, sizeof(::libghidra::SetMemoryBlockAttributesResponse)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::libghidra::_ReadBytesRequest_default_instance_._instance,
@@ -789,57 +811,61 @@ const char descriptor_table_protodef_libghidra_2fmemory_2eproto[] ABSL_ATTRIBUTE
     "ta\030\002 \001(\014\"\?\n\026PatchBytesBatchRequest\022%\n\007pa"
     "tches\030\002 \003(\0132\024.libghidra.BytePatch\"E\n\027Pat"
     "chBytesBatchResponse\022\023\n\013patch_count\030\001 \001("
-    "\r\022\025\n\rbytes_written\030\002 \001(\r\"\345\001\n\021MemoryBlock"
+    "\r\022\025\n\rbytes_written\030\002 \001(\r\"\237\002\n\021MemoryBlock"
     "Record\022\014\n\004name\030\001 \001(\t\022\025\n\rstart_address\030\002 "
     "\001(\004\022\023\n\013end_address\030\003 \001(\004\022\014\n\004size\030\004 \001(\004\022\017"
     "\n\007is_read\030\005 \001(\010\022\020\n\010is_write\030\006 \001(\010\022\022\n\nis_"
     "execute\030\007 \001(\010\022\023\n\013is_volatile\030\010 \001(\010\022\026\n\016is"
     "_initialized\030\t \001(\010\022\023\n\013source_name\030\n \001(\t\022"
-    "\017\n\007comment\030\013 \001(\t\">\n\027ListMemoryBlocksRequ"
-    "est\022#\n\004page\030\002 \001(\0132\025.libghidra.Pagination"
-    "\"H\n\030ListMemoryBlocksResponse\022,\n\006blocks\030\001"
-    " \003(\0132\034.libghidra.MemoryBlockRecord\"\252\001\n\030C"
-    "reateMemoryBlockRequest\022\014\n\004name\030\002 \001(\t\022\025\n"
-    "\rstart_address\030\003 \001(\004\022\014\n\004size\030\004 \001(\004\022\017\n\007is"
-    "_read\030\005 \001(\010\022\020\n\010is_write\030\006 \001(\010\022\022\n\nis_exec"
-    "ute\030\007 \001(\010\022\023\n\013initialized\030\010 \001(\010\022\017\n\007overla"
-    "y\030\t \001(\010\"Y\n\031CreateMemoryBlockResponse\022\017\n\007"
-    "created\030\001 \001(\010\022+\n\005block\030\002 \001(\0132\034.libghidra"
-    ".MemoryBlockRecord\"+\n\030RemoveMemoryBlockR"
-    "equest\022\017\n\007address\030\002 \001(\004\",\n\031RemoveMemoryB"
-    "lockResponse\022\017\n\007removed\030\001 \001(\010\"D\n\026MoveMem"
-    "oryBlockRequest\022\017\n\007address\030\002 \001(\004\022\031\n\021new_"
-    "start_address\030\003 \001(\004\"U\n\027MoveMemoryBlockRe"
-    "sponse\022\r\n\005moved\030\001 \001(\010\022+\n\005block\030\002 \001(\0132\034.l"
-    "ibghidra.MemoryBlockRecord\"\346\001\n\037SetMemory"
-    "BlockAttributesRequest\022\017\n\007address\030\002 \001(\004\022"
-    "\021\n\004name\030\003 \001(\tH\000\210\001\001\022\024\n\007is_read\030\004 \001(\010H\001\210\001\001"
-    "\022\025\n\010is_write\030\005 \001(\010H\002\210\001\001\022\027\n\nis_execute\030\006 "
-    "\001(\010H\003\210\001\001\022\030\n\013end_address\030\007 \001(\004H\004\210\001\001B\007\n\005_n"
-    "ameB\n\n\010_is_readB\013\n\t_is_writeB\r\n\013_is_exec"
-    "uteB\016\n\014_end_address\"`\n SetMemoryBlockAtt"
-    "ributesResponse\022\017\n\007updated\030\001 \001(\010\022+\n\005bloc"
-    "k\030\002 \001(\0132\034.libghidra.MemoryBlockRecord2\350\005"
-    "\n\rMemoryService\022F\n\tReadBytes\022\033.libghidra"
-    ".ReadBytesRequest\032\034.libghidra.ReadBytesR"
-    "esponse\022I\n\nWriteBytes\022\034.libghidra.WriteB"
-    "ytesRequest\032\035.libghidra.WriteBytesRespon"
-    "se\022X\n\017PatchBytesBatch\022!.libghidra.PatchB"
-    "ytesBatchRequest\032\".libghidra.PatchBytesB"
-    "atchResponse\022[\n\020ListMemoryBlocks\022\".libgh"
-    "idra.ListMemoryBlocksRequest\032#.libghidra"
-    ".ListMemoryBlocksResponse\022^\n\021CreateMemor"
-    "yBlock\022#.libghidra.CreateMemoryBlockRequ"
-    "est\032$.libghidra.CreateMemoryBlockRespons"
-    "e\022^\n\021RemoveMemoryBlock\022#.libghidra.Remov"
-    "eMemoryBlockRequest\032$.libghidra.RemoveMe"
-    "moryBlockResponse\022X\n\017MoveMemoryBlock\022!.l"
-    "ibghidra.MoveMemoryBlockRequest\032\".libghi"
-    "dra.MoveMemoryBlockResponse\022s\n\030SetMemory"
-    "BlockAttributes\022*.libghidra.SetMemoryBlo"
-    "ckAttributesRequest\032+.libghidra.SetMemor"
-    "yBlockAttributesResponseB\032\n\tlibghidraB\013M"
-    "emoryProtoP\001b\006proto3"
+    "\017\n\007comment\030\013 \001(\t\0228\n\raddress_space\030\014 \001(\0132"
+    "!.libghidra.AddressSpaceDescriptor\"\240\001\n\027L"
+    "istMemoryBlocksRequest\022#\n\004page\030\002 \001(\0132\025.l"
+    "ibghidra.Pagination\022\035\n\020contains_address\030"
+    "\003 \001(\004H\000\210\001\001\022\032\n\raddress_space\030\004 \001(\tH\001\210\001\001B\023"
+    "\n\021_contains_addressB\020\n\016_address_space\"H\n"
+    "\030ListMemoryBlocksResponse\022,\n\006blocks\030\001 \003("
+    "\0132\034.libghidra.MemoryBlockRecord\"\252\001\n\030Crea"
+    "teMemoryBlockRequest\022\014\n\004name\030\002 \001(\t\022\025\n\rst"
+    "art_address\030\003 \001(\004\022\014\n\004size\030\004 \001(\004\022\017\n\007is_re"
+    "ad\030\005 \001(\010\022\020\n\010is_write\030\006 \001(\010\022\022\n\nis_execute"
+    "\030\007 \001(\010\022\023\n\013initialized\030\010 \001(\010\022\017\n\007overlay\030\t"
+    " \001(\010\"Y\n\031CreateMemoryBlockResponse\022\017\n\007cre"
+    "ated\030\001 \001(\010\022+\n\005block\030\002 \001(\0132\034.libghidra.Me"
+    "moryBlockRecord\"+\n\030RemoveMemoryBlockRequ"
+    "est\022\017\n\007address\030\002 \001(\004\",\n\031RemoveMemoryBloc"
+    "kResponse\022\017\n\007removed\030\001 \001(\010\"D\n\026MoveMemory"
+    "BlockRequest\022\017\n\007address\030\002 \001(\004\022\031\n\021new_sta"
+    "rt_address\030\003 \001(\004\"U\n\027MoveMemoryBlockRespo"
+    "nse\022\r\n\005moved\030\001 \001(\010\022+\n\005block\030\002 \001(\0132\034.libg"
+    "hidra.MemoryBlockRecord\"\346\001\n\037SetMemoryBlo"
+    "ckAttributesRequest\022\017\n\007address\030\002 \001(\004\022\021\n\004"
+    "name\030\003 \001(\tH\000\210\001\001\022\024\n\007is_read\030\004 \001(\010H\001\210\001\001\022\025\n"
+    "\010is_write\030\005 \001(\010H\002\210\001\001\022\027\n\nis_execute\030\006 \001(\010"
+    "H\003\210\001\001\022\030\n\013end_address\030\007 \001(\004H\004\210\001\001B\007\n\005_name"
+    "B\n\n\010_is_readB\013\n\t_is_writeB\r\n\013_is_execute"
+    "B\016\n\014_end_address\"`\n SetMemoryBlockAttrib"
+    "utesResponse\022\017\n\007updated\030\001 \001(\010\022+\n\005block\030\002"
+    " \001(\0132\034.libghidra.MemoryBlockRecord2\350\005\n\rM"
+    "emoryService\022F\n\tReadBytes\022\033.libghidra.Re"
+    "adBytesRequest\032\034.libghidra.ReadBytesResp"
+    "onse\022I\n\nWriteBytes\022\034.libghidra.WriteByte"
+    "sRequest\032\035.libghidra.WriteBytesResponse\022"
+    "X\n\017PatchBytesBatch\022!.libghidra.PatchByte"
+    "sBatchRequest\032\".libghidra.PatchBytesBatc"
+    "hResponse\022[\n\020ListMemoryBlocks\022\".libghidr"
+    "a.ListMemoryBlocksRequest\032#.libghidra.Li"
+    "stMemoryBlocksResponse\022^\n\021CreateMemoryBl"
+    "ock\022#.libghidra.CreateMemoryBlockRequest"
+    "\032$.libghidra.CreateMemoryBlockResponse\022^"
+    "\n\021RemoveMemoryBlock\022#.libghidra.RemoveMe"
+    "moryBlockRequest\032$.libghidra.RemoveMemor"
+    "yBlockResponse\022X\n\017MoveMemoryBlock\022!.libg"
+    "hidra.MoveMemoryBlockRequest\032\".libghidra"
+    ".MoveMemoryBlockResponse\022s\n\030SetMemoryBlo"
+    "ckAttributes\022*.libghidra.SetMemoryBlockA"
+    "ttributesRequest\032+.libghidra.SetMemoryBl"
+    "ockAttributesResponseB\032\n\tlibghidraB\013Memo"
+    "ryProtoP\001b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_libghidra_2fmemory_2eproto_deps[1] =
     {
@@ -849,7 +875,7 @@ static ::absl::once_flag descriptor_table_libghidra_2fmemory_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_libghidra_2fmemory_2eproto = {
     false,
     false,
-    2420,
+    2577,
     descriptor_table_protodef_libghidra_2fmemory_2eproto,
     "libghidra/memory.proto",
     &descriptor_table_libghidra_2fmemory_2eproto_once,
@@ -2528,8 +2554,17 @@ void PatchBytesBatchResponse::InternalSwap(PatchBytesBatchResponse* PROTOBUF_RES
 
 class MemoryBlockRecord::_Internal {
  public:
+  using HasBits =
+      decltype(std::declval<MemoryBlockRecord>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_._has_bits_);
 };
 
+void MemoryBlockRecord::clear_address_space() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.address_space_ != nullptr) _impl_.address_space_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
 MemoryBlockRecord::MemoryBlockRecord(::google::protobuf::Arena* arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
     : ::google::protobuf::Message(arena, _class_data_.base()) {
@@ -2542,10 +2577,11 @@ MemoryBlockRecord::MemoryBlockRecord(::google::protobuf::Arena* arena)
 inline PROTOBUF_NDEBUG_INLINE MemoryBlockRecord::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
     const Impl_& from, const ::libghidra::MemoryBlockRecord& from_msg)
-      : name_(arena, from.name_),
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        name_(arena, from.name_),
         source_name_(arena, from.source_name_),
-        comment_(arena, from.comment_),
-        _cached_size_{0} {}
+        comment_(arena, from.comment_) {}
 
 MemoryBlockRecord::MemoryBlockRecord(
     ::google::protobuf::Arena* arena,
@@ -2560,6 +2596,10 @@ MemoryBlockRecord::MemoryBlockRecord(
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.address_space_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::AddressSpaceDescriptor>(
+                              arena, *from._impl_.address_space_)
+                        : nullptr;
   ::memcpy(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, start_address_),
            reinterpret_cast<const char *>(&from._impl_) +
@@ -2573,18 +2613,18 @@ MemoryBlockRecord::MemoryBlockRecord(
 inline PROTOBUF_NDEBUG_INLINE MemoryBlockRecord::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
-      : name_(arena),
+      : _cached_size_{0},
+        name_(arena),
         source_name_(arena),
-        comment_(arena),
-        _cached_size_{0} {}
+        comment_(arena) {}
 
 inline void MemoryBlockRecord::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char *>(&_impl_) +
-               offsetof(Impl_, start_address_),
+               offsetof(Impl_, address_space_),
            0,
            offsetof(Impl_, is_initialized_) -
-               offsetof(Impl_, start_address_) +
+               offsetof(Impl_, address_space_) +
                sizeof(Impl_::is_initialized_));
 }
 MemoryBlockRecord::~MemoryBlockRecord() {
@@ -2598,6 +2638,7 @@ inline void MemoryBlockRecord::SharedDtor(MessageLite& self) {
   this_._impl_.name_.Destroy();
   this_._impl_.source_name_.Destroy();
   this_._impl_.comment_.Destroy();
+  delete this_._impl_.address_space_;
   this_._impl_.~Impl_();
 }
 
@@ -2637,17 +2678,17 @@ const ::google::protobuf::internal::ClassData* MemoryBlockRecord::GetClassData()
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<4, 11, 0, 66, 2> MemoryBlockRecord::_table_ = {
+const ::_pbi::TcParseTable<4, 12, 1, 66, 2> MemoryBlockRecord::_table_ = {
   {
-    0,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_._has_bits_),
     0, // no _extensions_
-    11, 120,  // max_field_number, fast_idx_mask
+    12, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294965248,  // skipmap
+    4294963200,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    11,  // num_field_entries
-    0,  // num_aux_entries
-    offsetof(decltype(_table_), field_names),  // no aux_entries
+    12,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
     nullptr,  // post_loop_handler
     ::_pbi::TcParser::GenericFallback,  // fallback
@@ -2689,7 +2730,9 @@ const ::_pbi::TcParseTable<4, 11, 0, 66, 2> MemoryBlockRecord::_table_ = {
     // string comment = 11;
     {::_pbi::TcParser::FastUS1,
      {90, 63, 0, PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.comment_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // .libghidra.AddressSpaceDescriptor address_space = 12;
+    {::_pbi::TcParser::FastMtS1,
+     {98, 0, 0, PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.address_space_)}},
     {::_pbi::TcParser::MiniParse, {}},
     {::_pbi::TcParser::MiniParse, {}},
     {::_pbi::TcParser::MiniParse, {}},
@@ -2697,41 +2740,44 @@ const ::_pbi::TcParseTable<4, 11, 0, 66, 2> MemoryBlockRecord::_table_ = {
     65535, 65535
   }}, {{
     // string name = 1;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.name_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.name_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // uint64 start_address = 2;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.start_address_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.start_address_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // uint64 end_address = 3;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.end_address_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.end_address_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // uint64 size = 4;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.size_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.size_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUInt64)},
     // bool is_read = 5;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_read_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_read_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
     // bool is_write = 6;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_write_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_write_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
     // bool is_execute = 7;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_execute_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_execute_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
     // bool is_volatile = 8;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_volatile_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_volatile_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
     // bool is_initialized = 9;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_initialized_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_initialized_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kBool)},
     // string source_name = 10;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.source_name_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.source_name_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // string comment = 11;
-    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.comment_), 0, 0,
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.comment_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
-  }},
-  // no aux_entries
-  {{
+    // .libghidra.AddressSpaceDescriptor address_space = 12;
+    {PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.address_space_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::libghidra::AddressSpaceDescriptor>()},
+  }}, {{
     "\33\4\0\0\0\0\0\0\0\0\13\7\0\0\0\0"
     "libghidra.MemoryBlockRecord"
     "name"
@@ -2750,9 +2796,15 @@ PROTOBUF_NOINLINE void MemoryBlockRecord::Clear() {
   _impl_.name_.ClearToEmpty();
   _impl_.source_name_.ClearToEmpty();
   _impl_.comment_.ClearToEmpty();
+  cached_has_bits = _impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(_impl_.address_space_ != nullptr);
+    _impl_.address_space_->Clear();
+  }
   ::memset(&_impl_.start_address_, 0, static_cast<::size_t>(
       reinterpret_cast<char*>(&_impl_.is_initialized_) -
       reinterpret_cast<char*>(&_impl_.start_address_)) + sizeof(_impl_.is_initialized_));
+  _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
@@ -2851,6 +2903,14 @@ PROTOBUF_NOINLINE void MemoryBlockRecord::Clear() {
             target = stream->WriteStringMaybeAliased(11, _s, target);
           }
 
+          cached_has_bits = this_._impl_._has_bits_[0];
+          // .libghidra.AddressSpaceDescriptor address_space = 12;
+          if (cached_has_bits & 0x00000001u) {
+            target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                12, *this_._impl_.address_space_, this_._impl_.address_space_->GetCachedSize(), target,
+                stream);
+          }
+
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
             target =
                 ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -2891,6 +2951,16 @@ PROTOBUF_NOINLINE void MemoryBlockRecord::Clear() {
               total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                               this_._internal_comment());
             }
+          }
+           {
+            // .libghidra.AddressSpaceDescriptor address_space = 12;
+            cached_has_bits = this_._impl_._has_bits_[0];
+            if (cached_has_bits & 0x00000001u) {
+              total_size += 1 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.address_space_);
+            }
+          }
+           {
             // uint64 start_address = 2;
             if (this_._internal_start_address() != 0) {
               total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
@@ -2934,6 +3004,7 @@ PROTOBUF_NOINLINE void MemoryBlockRecord::Clear() {
 void MemoryBlockRecord::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
   auto* const _this = static_cast<MemoryBlockRecord*>(&to_msg);
   auto& from = static_cast<const MemoryBlockRecord&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
   // @@protoc_insertion_point(class_specific_merge_from_start:libghidra.MemoryBlockRecord)
   ABSL_DCHECK_NE(&from, _this);
   ::uint32_t cached_has_bits = 0;
@@ -2947,6 +3018,16 @@ void MemoryBlockRecord::MergeImpl(::google::protobuf::MessageLite& to_msg, const
   }
   if (!from._internal_comment().empty()) {
     _this->_internal_set_comment(from._internal_comment());
+  }
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (cached_has_bits & 0x00000001u) {
+    ABSL_DCHECK(from._impl_.address_space_ != nullptr);
+    if (_this->_impl_.address_space_ == nullptr) {
+      _this->_impl_.address_space_ =
+          ::google::protobuf::Message::CopyConstruct<::libghidra::AddressSpaceDescriptor>(arena, *from._impl_.address_space_);
+    } else {
+      _this->_impl_.address_space_->MergeFrom(*from._impl_.address_space_);
+    }
   }
   if (from._internal_start_address() != 0) {
     _this->_impl_.start_address_ = from._impl_.start_address_;
@@ -2972,6 +3053,7 @@ void MemoryBlockRecord::MergeImpl(::google::protobuf::MessageLite& to_msg, const
   if (from._internal_is_initialized() != 0) {
     _this->_impl_.is_initialized_ = from._impl_.is_initialized_;
   }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -2988,15 +3070,16 @@ void MemoryBlockRecord::InternalSwap(MemoryBlockRecord* PROTOBUF_RESTRICT other)
   auto* arena = GetArena();
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.source_name_, &other->_impl_.source_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.comment_, &other->_impl_.comment_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.is_initialized_)
       + sizeof(MemoryBlockRecord::_impl_.is_initialized_)
-      - PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.start_address_)>(
-          reinterpret_cast<char*>(&_impl_.start_address_),
-          reinterpret_cast<char*>(&other->_impl_.start_address_));
+      - PROTOBUF_FIELD_OFFSET(MemoryBlockRecord, _impl_.address_space_)>(
+          reinterpret_cast<char*>(&_impl_.address_space_),
+          reinterpret_cast<char*>(&other->_impl_.address_space_));
 }
 
 ::google::protobuf::Metadata MemoryBlockRecord::GetMetadata() const {
@@ -3015,7 +3098,7 @@ class ListMemoryBlocksRequest::_Internal {
 void ListMemoryBlocksRequest::clear_page() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.page_ != nullptr) _impl_.page_->Clear();
-  _impl_._has_bits_[0] &= ~0x00000001u;
+  _impl_._has_bits_[0] &= ~0x00000002u;
 }
 ListMemoryBlocksRequest::ListMemoryBlocksRequest(::google::protobuf::Arena* arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
@@ -3030,7 +3113,8 @@ inline PROTOBUF_NDEBUG_INLINE ListMemoryBlocksRequest::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
     const Impl_& from, const ::libghidra::ListMemoryBlocksRequest& from_msg)
       : _has_bits_{from._has_bits_},
-        _cached_size_{0} {}
+        _cached_size_{0},
+        address_space_(arena, from.address_space_) {}
 
 ListMemoryBlocksRequest::ListMemoryBlocksRequest(
     ::google::protobuf::Arena* arena,
@@ -3046,20 +3130,27 @@ ListMemoryBlocksRequest::ListMemoryBlocksRequest(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.page_ = (cached_has_bits & 0x00000001u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::Pagination>(
+  _impl_.page_ = (cached_has_bits & 0x00000002u) ? ::google::protobuf::Message::CopyConstruct<::libghidra::Pagination>(
                               arena, *from._impl_.page_)
                         : nullptr;
+  _impl_.contains_address_ = from._impl_.contains_address_;
 
   // @@protoc_insertion_point(copy_constructor:libghidra.ListMemoryBlocksRequest)
 }
 inline PROTOBUF_NDEBUG_INLINE ListMemoryBlocksRequest::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* arena)
-      : _cached_size_{0} {}
+      : _cached_size_{0},
+        address_space_(arena) {}
 
 inline void ListMemoryBlocksRequest::SharedCtor(::_pb::Arena* arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
-  _impl_.page_ = {};
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, page_),
+           0,
+           offsetof(Impl_, contains_address_) -
+               offsetof(Impl_, page_) +
+               sizeof(Impl_::contains_address_));
 }
 ListMemoryBlocksRequest::~ListMemoryBlocksRequest() {
   // @@protoc_insertion_point(destructor:libghidra.ListMemoryBlocksRequest)
@@ -3069,6 +3160,7 @@ inline void ListMemoryBlocksRequest::SharedDtor(MessageLite& self) {
   ListMemoryBlocksRequest& this_ = static_cast<ListMemoryBlocksRequest&>(self);
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.address_space_.Destroy();
   delete this_._impl_.page_;
   this_._impl_.~Impl_();
 }
@@ -3078,7 +3170,7 @@ inline void* ListMemoryBlocksRequest::PlacementNew_(const void*, void* mem,
   return ::new (mem) ListMemoryBlocksRequest(arena);
 }
 constexpr auto ListMemoryBlocksRequest::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(ListMemoryBlocksRequest),
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(ListMemoryBlocksRequest),
                                             alignof(ListMemoryBlocksRequest));
 }
 PROTOBUF_CONSTINIT
@@ -3109,15 +3201,15 @@ const ::google::protobuf::internal::ClassData* ListMemoryBlocksRequest::GetClass
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<0, 1, 1, 0, 2> ListMemoryBlocksRequest::_table_ = {
+const ::_pbi::TcParseTable<2, 3, 1, 55, 2> ListMemoryBlocksRequest::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_._has_bits_),
     0, // no _extensions_
-    2, 0,  // max_field_number, fast_idx_mask
+    4, 24,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967293,  // skipmap
+    4294967281,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    1,  // num_field_entries
+    3,  // num_field_entries
     1,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
@@ -3127,18 +3219,34 @@ const ::_pbi::TcParseTable<0, 1, 1, 0, 2> ListMemoryBlocksRequest::_table_ = {
     ::_pbi::TcParser::GetTable<::libghidra::ListMemoryBlocksRequest>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
   }, {{
+    // optional string address_space = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 0, 0, PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.address_space_)}},
+    {::_pbi::TcParser::MiniParse, {}},
     // .libghidra.Pagination page = 2;
     {::_pbi::TcParser::FastMtS1,
-     {18, 0, 0, PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.page_)}},
+     {18, 1, 0, PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.page_)}},
+    // optional uint64 contains_address = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ListMemoryBlocksRequest, _impl_.contains_address_), 2>(),
+     {24, 2, 0, PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.contains_address_)}},
   }}, {{
     65535, 65535
   }}, {{
     // .libghidra.Pagination page = 2;
-    {PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.page_), _Internal::kHasBitsOffset + 0, 0,
+    {PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.page_), _Internal::kHasBitsOffset + 1, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // optional uint64 contains_address = 3;
+    {PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.contains_address_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    // optional string address_space = 4;
+    {PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.address_space_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
   }}, {{
     {::_pbi::TcParser::GetTable<::libghidra::Pagination>()},
   }}, {{
+    "\41\0\0\15\0\0\0\0"
+    "libghidra.ListMemoryBlocksRequest"
+    "address_space"
   }},
 };
 
@@ -3150,10 +3258,16 @@ PROTOBUF_NOINLINE void ListMemoryBlocksRequest::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (cached_has_bits & 0x00000001u) {
-    ABSL_DCHECK(_impl_.page_ != nullptr);
-    _impl_.page_->Clear();
+  if (cached_has_bits & 0x00000003u) {
+    if (cached_has_bits & 0x00000001u) {
+      _impl_.address_space_.ClearNonDefaultToEmpty();
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(_impl_.page_ != nullptr);
+      _impl_.page_->Clear();
+    }
   }
+  _impl_.contains_address_ = ::uint64_t{0u};
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -3175,10 +3289,25 @@ PROTOBUF_NOINLINE void ListMemoryBlocksRequest::Clear() {
 
           cached_has_bits = this_._impl_._has_bits_[0];
           // .libghidra.Pagination page = 2;
-          if (cached_has_bits & 0x00000001u) {
+          if (cached_has_bits & 0x00000002u) {
             target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
                 2, *this_._impl_.page_, this_._impl_.page_->GetCachedSize(), target,
                 stream);
+          }
+
+          // optional uint64 contains_address = 3;
+          if (cached_has_bits & 0x00000004u) {
+            target = stream->EnsureSpace(target);
+            target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+                3, this_._internal_contains_address(), target);
+          }
+
+          // optional string address_space = 4;
+          if (cached_has_bits & 0x00000001u) {
+            const std::string& _s = this_._internal_address_space();
+            ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+                _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "libghidra.ListMemoryBlocksRequest.address_space");
+            target = stream->WriteStringMaybeAliased(4, _s, target);
           }
 
           if (PROTOBUF_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
@@ -3204,12 +3333,23 @@ PROTOBUF_NOINLINE void ListMemoryBlocksRequest::Clear() {
           // Prevent compiler warnings about cached_has_bits being unused
           (void)cached_has_bits;
 
-           {
-            // .libghidra.Pagination page = 2;
-            cached_has_bits = this_._impl_._has_bits_[0];
+          ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+          cached_has_bits = this_._impl_._has_bits_[0];
+          if (cached_has_bits & 0x00000007u) {
+            // optional string address_space = 4;
             if (cached_has_bits & 0x00000001u) {
+              total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                              this_._internal_address_space());
+            }
+            // .libghidra.Pagination page = 2;
+            if (cached_has_bits & 0x00000002u) {
               total_size += 1 +
                             ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.page_);
+            }
+            // optional uint64 contains_address = 3;
+            if (cached_has_bits & 0x00000004u) {
+              total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+                  this_._internal_contains_address());
             }
           }
           return this_.MaybeComputeUnknownFieldsSize(total_size,
@@ -3226,13 +3366,21 @@ void ListMemoryBlocksRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void) cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (cached_has_bits & 0x00000001u) {
-    ABSL_DCHECK(from._impl_.page_ != nullptr);
-    if (_this->_impl_.page_ == nullptr) {
-      _this->_impl_.page_ =
-          ::google::protobuf::Message::CopyConstruct<::libghidra::Pagination>(arena, *from._impl_.page_);
-    } else {
-      _this->_impl_.page_->MergeFrom(*from._impl_.page_);
+  if (cached_has_bits & 0x00000007u) {
+    if (cached_has_bits & 0x00000001u) {
+      _this->_internal_set_address_space(from._internal_address_space());
+    }
+    if (cached_has_bits & 0x00000002u) {
+      ABSL_DCHECK(from._impl_.page_ != nullptr);
+      if (_this->_impl_.page_ == nullptr) {
+        _this->_impl_.page_ =
+            ::google::protobuf::Message::CopyConstruct<::libghidra::Pagination>(arena, *from._impl_.page_);
+      } else {
+        _this->_impl_.page_->MergeFrom(*from._impl_.page_);
+      }
+    }
+    if (cached_has_bits & 0x00000004u) {
+      _this->_impl_.contains_address_ = from._impl_.contains_address_;
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -3249,9 +3397,17 @@ void ListMemoryBlocksRequest::CopyFrom(const ListMemoryBlocksRequest& from) {
 
 void ListMemoryBlocksRequest::InternalSwap(ListMemoryBlocksRequest* PROTOBUF_RESTRICT other) {
   using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  swap(_impl_.page_, other->_impl_.page_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.address_space_, &other->_impl_.address_space_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.contains_address_)
+      + sizeof(ListMemoryBlocksRequest::_impl_.contains_address_)
+      - PROTOBUF_FIELD_OFFSET(ListMemoryBlocksRequest, _impl_.page_)>(
+          reinterpret_cast<char*>(&_impl_.page_),
+          reinterpret_cast<char*>(&other->_impl_.page_));
 }
 
 ::google::protobuf::Metadata ListMemoryBlocksRequest::GetMetadata() const {

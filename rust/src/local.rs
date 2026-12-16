@@ -20,14 +20,14 @@ use crate::local_ffi::ffi;
 use crate::models::{
     BasicBlockRecord, CFGEdgeRecord, Capability, CreateFunctionResponse, CreateLabelResponse,
     DecompilationRecord, DecompileLocalKind, DecompileLocalRecord, DecompileTokenKind,
-    DecompileTokenRecord, DefinedStringRecord, FunctionRecord, GetDecompilationResponse,
-    GetFunctionResponse, GetInstructionResponse, GetSymbolResponse, GetTypeResponse, HealthStatus,
-    InstructionRecord, ListBasicBlocksResponse, ListCFGEdgesResponse, ListDecompilationsResponse,
-    ListDefinedStringsResponse, ListFunctionsResponse, ListInstructionsResponse,
-    ListMemoryBlocksResponse, ListSymbolsResponse, ListTypeMembersResponse, ListTypesResponse,
-    ListXrefsResponse, MemoryBlockRecord, OpenProgramRequest, OpenProgramResponse,
-    ReadBytesResponse, RenameFunctionResponse, RenameSymbolResponse, RevisionResponse,
-    SymbolRecord, TypeMemberRecord, TypeRecord, XrefRecord,
+    DecompileTokenRecord, DefinedStringRecord, ExpectedProgramContext, FunctionRecord,
+    GetDecompilationResponse, GetFunctionResponse, GetInstructionResponse, GetSymbolResponse,
+    GetTypeResponse, HealthStatus, InstructionRecord, ListBasicBlocksResponse,
+    ListCFGEdgesResponse, ListDecompilationsResponse, ListDefinedStringsResponse,
+    ListFunctionsResponse, ListInstructionsResponse, ListMemoryBlocksResponse, ListSymbolsResponse,
+    ListTypeMembersResponse, ListTypesResponse, ListXrefsResponse, MemoryBlockRecord,
+    OpenProgramRequest, OpenProgramResponse, ReadBytesResponse, RenameFunctionResponse,
+    RenameSymbolResponse, RevisionResponse, SymbolRecord, TypeMemberRecord, TypeRecord, XrefRecord,
 };
 
 // ===========================================================================
@@ -146,6 +146,11 @@ impl LocalClient {
             executable_format: take_str(&v, "executable_format"),
             entry_point: v["entry_point"].as_u64().unwrap_or(0),
             has_entry_point: v["has_entry_point"].as_bool().unwrap_or(false),
+            default_address_space: None,
+            pointer_size_bytes: None,
+            language_size_bits: None,
+            processor: None,
+            endianness: None,
         })
     }
 
@@ -247,12 +252,56 @@ impl LocalClient {
         })
     }
 
+    pub fn get_function_facts(
+        &self,
+        _request: &crate::models::GetFunctionFactsRequest,
+    ) -> Result<crate::models::FunctionFactsReport> {
+        Err(Error::new(
+            ErrorCode::NotSupported,
+            "qualified function profile unsupported by local backend",
+        ))
+    }
+    pub fn set_function_no_return(
+        &self,
+        _request: &crate::models::SetFunctionNoReturnRequest,
+    ) -> Result<crate::models::NoReturnMutationReport> {
+        Err(Error::new(
+            ErrorCode::NotSupported,
+            "qualified function profile unsupported by local backend",
+        ))
+    }
+    pub fn delete_function_definition(
+        &self,
+        _request: &crate::models::DeleteFunctionDefinitionRequest,
+    ) -> Result<crate::models::FunctionDeletionReport> {
+        Err(Error::new(
+            ErrorCode::NotSupported,
+            "guarded definition deletion is unsupported by the local backend",
+        ))
+    }
+
     pub fn rename_function(&self, address: u64, new_name: &str) -> Result<RenameFunctionResponse> {
         let v = call_json(self.handle.rename_function_json(address, new_name))?;
         Ok(RenameFunctionResponse {
             renamed: v["renamed"].as_bool().unwrap_or(false),
             name: take_str(&v, "name"),
+            receipt: None,
         })
+    }
+
+    pub fn rename_function_with_context(
+        &self,
+        address: u64,
+        new_name: &str,
+        expected_context: Option<&ExpectedProgramContext>,
+    ) -> Result<RenameFunctionResponse> {
+        if expected_context.is_some() {
+            return Err(Error::new(
+                ErrorCode::NotSupported,
+                "conditional rename is not supported by the local backend",
+            ));
+        }
+        self.rename_function(address, new_name)
     }
 
     pub fn list_basic_blocks(
@@ -406,6 +455,21 @@ impl LocalClient {
             .read_bytes(address, length)
             .map_err(map_cxx_err)?;
         Ok(ReadBytesResponse { data })
+    }
+
+    pub fn list_memory_blocks_with_lookup(
+        &self,
+        limit: i32,
+        offset: i32,
+        lookup: Option<&crate::models::MemoryBlockLookup>,
+    ) -> Result<ListMemoryBlocksResponse> {
+        if lookup.is_some() {
+            return Err(Error::new(
+                ErrorCode::NotSupported,
+                "qualified block lookup is unavailable locally",
+            ));
+        }
+        self.list_memory_blocks(limit, offset)
     }
 
     pub fn list_memory_blocks(&self, limit: i32, offset: i32) -> Result<ListMemoryBlocksResponse> {
@@ -605,6 +669,9 @@ fn decode_function(v: &Value) -> FunctionRecord {
         prototype: take_str(v, "prototype"),
         is_thunk: v["is_thunk"].as_bool().unwrap_or(false),
         parameter_count: v["parameter_count"].as_u64().unwrap_or(0) as u32,
+        no_return: None,
+        signature_source: None,
+        entry_address_space_name: None,
     }
 }
 
@@ -648,6 +715,7 @@ fn decode_memory_block(v: &Value) -> MemoryBlockRecord {
         is_initialized: v["is_initialized"].as_bool().unwrap_or(false),
         source_name: take_str(v, "source_name"),
         comment: take_str(v, "comment"),
+        address_space: None,
     }
 }
 

@@ -1962,334 +1962,6 @@ class MoveMemoryBlockRequest final : public ::google::protobuf::Message
 };
 // -------------------------------------------------------------------
 
-class MemoryBlockRecord final : public ::google::protobuf::Message
-/* @@protoc_insertion_point(class_definition:libghidra.MemoryBlockRecord) */ {
- public:
-  inline MemoryBlockRecord() : MemoryBlockRecord(nullptr) {}
-  ~MemoryBlockRecord() PROTOBUF_FINAL;
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-  void operator delete(MemoryBlockRecord* msg, std::destroying_delete_t) {
-    SharedDtor(*msg);
-    ::google::protobuf::internal::SizedDelete(msg, sizeof(MemoryBlockRecord));
-  }
-#endif
-
-  template <typename = void>
-  explicit PROTOBUF_CONSTEXPR MemoryBlockRecord(
-      ::google::protobuf::internal::ConstantInitialized);
-
-  inline MemoryBlockRecord(const MemoryBlockRecord& from) : MemoryBlockRecord(nullptr, from) {}
-  inline MemoryBlockRecord(MemoryBlockRecord&& from) noexcept
-      : MemoryBlockRecord(nullptr, std::move(from)) {}
-  inline MemoryBlockRecord& operator=(const MemoryBlockRecord& from) {
-    CopyFrom(from);
-    return *this;
-  }
-  inline MemoryBlockRecord& operator=(MemoryBlockRecord&& from) noexcept {
-    if (this == &from) return *this;
-    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
-      InternalSwap(&from);
-    } else {
-      CopyFrom(from);
-    }
-    return *this;
-  }
-
-  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
-  }
-  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
-  }
-
-  static const ::google::protobuf::Descriptor* descriptor() {
-    return GetDescriptor();
-  }
-  static const ::google::protobuf::Descriptor* GetDescriptor() {
-    return default_instance().GetMetadata().descriptor;
-  }
-  static const ::google::protobuf::Reflection* GetReflection() {
-    return default_instance().GetMetadata().reflection;
-  }
-  static const MemoryBlockRecord& default_instance() {
-    return *internal_default_instance();
-  }
-  static inline const MemoryBlockRecord* internal_default_instance() {
-    return reinterpret_cast<const MemoryBlockRecord*>(
-        &_MemoryBlockRecord_default_instance_);
-  }
-  static constexpr int kIndexInFileMessages = 7;
-  friend void swap(MemoryBlockRecord& a, MemoryBlockRecord& b) { a.Swap(&b); }
-  inline void Swap(MemoryBlockRecord* other) {
-    if (other == this) return;
-    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
-      InternalSwap(other);
-    } else {
-      ::google::protobuf::internal::GenericSwap(this, other);
-    }
-  }
-  void UnsafeArenaSwap(MemoryBlockRecord* other) {
-    if (other == this) return;
-    ABSL_DCHECK(GetArena() == other->GetArena());
-    InternalSwap(other);
-  }
-
-  // implements Message ----------------------------------------------
-
-  MemoryBlockRecord* New(::google::protobuf::Arena* arena = nullptr) const {
-    return ::google::protobuf::Message::DefaultConstruct<MemoryBlockRecord>(arena);
-  }
-  using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const MemoryBlockRecord& from);
-  using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom(const MemoryBlockRecord& from) { MemoryBlockRecord::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(
-      ::google::protobuf::MessageLite& to_msg,
-      const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  static ::uint8_t* _InternalSerialize(
-      const MessageLite& msg, ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream);
-
-  public:
-  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  ::uint8_t* _InternalSerialize(
-      ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  ::size_t ByteSizeLong() const final;
-  ::uint8_t* _InternalSerialize(
-      ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
-  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
-
-  private:
-  void SharedCtor(::google::protobuf::Arena* arena);
-  static void SharedDtor(MessageLite& self);
-  void InternalSwap(MemoryBlockRecord* other);
- private:
-  template <typename T>
-  friend ::absl::string_view(
-      ::google::protobuf::internal::GetAnyMessageName)();
-  static ::absl::string_view FullMessageName() { return "libghidra.MemoryBlockRecord"; }
-
- protected:
-  explicit MemoryBlockRecord(::google::protobuf::Arena* arena);
-  MemoryBlockRecord(::google::protobuf::Arena* arena, const MemoryBlockRecord& from);
-  MemoryBlockRecord(::google::protobuf::Arena* arena, MemoryBlockRecord&& from) noexcept
-      : MemoryBlockRecord(arena) {
-    *this = ::std::move(from);
-  }
-  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
-  static void* PlacementNew_(const void*, void* mem,
-                             ::google::protobuf::Arena* arena);
-  static constexpr auto InternalNewImpl_();
-  static const ::google::protobuf::internal::ClassDataFull _class_data_;
-
- public:
-  ::google::protobuf::Metadata GetMetadata() const;
-  // nested types ----------------------------------------------------
-
-  // accessors -------------------------------------------------------
-  enum : int {
-    kNameFieldNumber = 1,
-    kSourceNameFieldNumber = 10,
-    kCommentFieldNumber = 11,
-    kStartAddressFieldNumber = 2,
-    kEndAddressFieldNumber = 3,
-    kSizeFieldNumber = 4,
-    kIsReadFieldNumber = 5,
-    kIsWriteFieldNumber = 6,
-    kIsExecuteFieldNumber = 7,
-    kIsVolatileFieldNumber = 8,
-    kIsInitializedFieldNumber = 9,
-  };
-  // string name = 1;
-  void clear_name() ;
-  const std::string& name() const;
-  template <typename Arg_ = const std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  std::string* mutable_name();
-  PROTOBUF_NODISCARD std::string* release_name();
-  void set_allocated_name(std::string* value);
-
-  private:
-  const std::string& _internal_name() const;
-  inline PROTOBUF_ALWAYS_INLINE void _internal_set_name(
-      const std::string& value);
-  std::string* _internal_mutable_name();
-
-  public:
-  // string source_name = 10;
-  void clear_source_name() ;
-  const std::string& source_name() const;
-  template <typename Arg_ = const std::string&, typename... Args_>
-  void set_source_name(Arg_&& arg, Args_... args);
-  std::string* mutable_source_name();
-  PROTOBUF_NODISCARD std::string* release_source_name();
-  void set_allocated_source_name(std::string* value);
-
-  private:
-  const std::string& _internal_source_name() const;
-  inline PROTOBUF_ALWAYS_INLINE void _internal_set_source_name(
-      const std::string& value);
-  std::string* _internal_mutable_source_name();
-
-  public:
-  // string comment = 11;
-  void clear_comment() ;
-  const std::string& comment() const;
-  template <typename Arg_ = const std::string&, typename... Args_>
-  void set_comment(Arg_&& arg, Args_... args);
-  std::string* mutable_comment();
-  PROTOBUF_NODISCARD std::string* release_comment();
-  void set_allocated_comment(std::string* value);
-
-  private:
-  const std::string& _internal_comment() const;
-  inline PROTOBUF_ALWAYS_INLINE void _internal_set_comment(
-      const std::string& value);
-  std::string* _internal_mutable_comment();
-
-  public:
-  // uint64 start_address = 2;
-  void clear_start_address() ;
-  ::uint64_t start_address() const;
-  void set_start_address(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_start_address() const;
-  void _internal_set_start_address(::uint64_t value);
-
-  public:
-  // uint64 end_address = 3;
-  void clear_end_address() ;
-  ::uint64_t end_address() const;
-  void set_end_address(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_end_address() const;
-  void _internal_set_end_address(::uint64_t value);
-
-  public:
-  // uint64 size = 4;
-  void clear_size() ;
-  ::uint64_t size() const;
-  void set_size(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_size() const;
-  void _internal_set_size(::uint64_t value);
-
-  public:
-  // bool is_read = 5;
-  void clear_is_read() ;
-  bool is_read() const;
-  void set_is_read(bool value);
-
-  private:
-  bool _internal_is_read() const;
-  void _internal_set_is_read(bool value);
-
-  public:
-  // bool is_write = 6;
-  void clear_is_write() ;
-  bool is_write() const;
-  void set_is_write(bool value);
-
-  private:
-  bool _internal_is_write() const;
-  void _internal_set_is_write(bool value);
-
-  public:
-  // bool is_execute = 7;
-  void clear_is_execute() ;
-  bool is_execute() const;
-  void set_is_execute(bool value);
-
-  private:
-  bool _internal_is_execute() const;
-  void _internal_set_is_execute(bool value);
-
-  public:
-  // bool is_volatile = 8;
-  void clear_is_volatile() ;
-  bool is_volatile() const;
-  void set_is_volatile(bool value);
-
-  private:
-  bool _internal_is_volatile() const;
-  void _internal_set_is_volatile(bool value);
-
-  public:
-  // bool is_initialized = 9;
-  void clear_is_initialized() ;
-  bool is_initialized() const;
-  void set_is_initialized(bool value);
-
-  private:
-  bool _internal_is_initialized() const;
-  void _internal_set_is_initialized(bool value);
-
-  public:
-  // @@protoc_insertion_point(class_scope:libghidra.MemoryBlockRecord)
- private:
-  class _Internal;
-  friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<
-      4, 11, 0,
-      66, 2>
-      _table_;
-
-  friend class ::google::protobuf::MessageLite;
-  friend class ::google::protobuf::Arena;
-  template <typename T>
-  friend class ::google::protobuf::Arena::InternalHelper;
-  using InternalArenaConstructable_ = void;
-  using DestructorSkippable_ = void;
-  struct Impl_ {
-    inline explicit constexpr Impl_(
-        ::google::protobuf::internal::ConstantInitialized) noexcept;
-    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                          ::google::protobuf::Arena* arena);
-    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                          ::google::protobuf::Arena* arena, const Impl_& from,
-                          const MemoryBlockRecord& from_msg);
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr source_name_;
-    ::google::protobuf::internal::ArenaStringPtr comment_;
-    ::uint64_t start_address_;
-    ::uint64_t end_address_;
-    ::uint64_t size_;
-    bool is_read_;
-    bool is_write_;
-    bool is_execute_;
-    bool is_volatile_;
-    bool is_initialized_;
-    ::google::protobuf::internal::CachedSize _cached_size_;
-    PROTOBUF_TSAN_DECLARE_MEMBER
-  };
-  union { Impl_ _impl_; };
-  friend struct ::TableStruct_libghidra_2fmemory_2eproto;
-};
-// -------------------------------------------------------------------
-
 class CreateMemoryBlockRequest final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:libghidra.CreateMemoryBlockRequest) */ {
  public:
@@ -2778,6 +2450,777 @@ class BytePatch final : public ::google::protobuf::Message
 };
 // -------------------------------------------------------------------
 
+class PatchBytesBatchRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:libghidra.PatchBytesBatchRequest) */ {
+ public:
+  inline PatchBytesBatchRequest() : PatchBytesBatchRequest(nullptr) {}
+  ~PatchBytesBatchRequest() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(PatchBytesBatchRequest* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(PatchBytesBatchRequest));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR PatchBytesBatchRequest(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline PatchBytesBatchRequest(const PatchBytesBatchRequest& from) : PatchBytesBatchRequest(nullptr, from) {}
+  inline PatchBytesBatchRequest(PatchBytesBatchRequest&& from) noexcept
+      : PatchBytesBatchRequest(nullptr, std::move(from)) {}
+  inline PatchBytesBatchRequest& operator=(const PatchBytesBatchRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PatchBytesBatchRequest& operator=(PatchBytesBatchRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const PatchBytesBatchRequest& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const PatchBytesBatchRequest* internal_default_instance() {
+    return reinterpret_cast<const PatchBytesBatchRequest*>(
+        &_PatchBytesBatchRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 5;
+  friend void swap(PatchBytesBatchRequest& a, PatchBytesBatchRequest& b) { a.Swap(&b); }
+  inline void Swap(PatchBytesBatchRequest* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PatchBytesBatchRequest* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  PatchBytesBatchRequest* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<PatchBytesBatchRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const PatchBytesBatchRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const PatchBytesBatchRequest& from) { PatchBytesBatchRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(PatchBytesBatchRequest* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "libghidra.PatchBytesBatchRequest"; }
+
+ protected:
+  explicit PatchBytesBatchRequest(::google::protobuf::Arena* arena);
+  PatchBytesBatchRequest(::google::protobuf::Arena* arena, const PatchBytesBatchRequest& from);
+  PatchBytesBatchRequest(::google::protobuf::Arena* arena, PatchBytesBatchRequest&& from) noexcept
+      : PatchBytesBatchRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kPatchesFieldNumber = 2,
+  };
+  // repeated .libghidra.BytePatch patches = 2;
+  int patches_size() const;
+  private:
+  int _internal_patches_size() const;
+
+  public:
+  void clear_patches() ;
+  ::libghidra::BytePatch* mutable_patches(int index);
+  ::google::protobuf::RepeatedPtrField<::libghidra::BytePatch>* mutable_patches();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<::libghidra::BytePatch>& _internal_patches() const;
+  ::google::protobuf::RepeatedPtrField<::libghidra::BytePatch>* _internal_mutable_patches();
+  public:
+  const ::libghidra::BytePatch& patches(int index) const;
+  ::libghidra::BytePatch* add_patches();
+  const ::google::protobuf::RepeatedPtrField<::libghidra::BytePatch>& patches() const;
+  // @@protoc_insertion_point(class_scope:libghidra.PatchBytesBatchRequest)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 1,
+      0, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const PatchBytesBatchRequest& from_msg);
+    ::google::protobuf::RepeatedPtrField< ::libghidra::BytePatch > patches_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_libghidra_2fmemory_2eproto;
+};
+// -------------------------------------------------------------------
+
+class MemoryBlockRecord final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:libghidra.MemoryBlockRecord) */ {
+ public:
+  inline MemoryBlockRecord() : MemoryBlockRecord(nullptr) {}
+  ~MemoryBlockRecord() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(MemoryBlockRecord* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(MemoryBlockRecord));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR MemoryBlockRecord(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline MemoryBlockRecord(const MemoryBlockRecord& from) : MemoryBlockRecord(nullptr, from) {}
+  inline MemoryBlockRecord(MemoryBlockRecord&& from) noexcept
+      : MemoryBlockRecord(nullptr, std::move(from)) {}
+  inline MemoryBlockRecord& operator=(const MemoryBlockRecord& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline MemoryBlockRecord& operator=(MemoryBlockRecord&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const MemoryBlockRecord& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const MemoryBlockRecord* internal_default_instance() {
+    return reinterpret_cast<const MemoryBlockRecord*>(
+        &_MemoryBlockRecord_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 7;
+  friend void swap(MemoryBlockRecord& a, MemoryBlockRecord& b) { a.Swap(&b); }
+  inline void Swap(MemoryBlockRecord* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(MemoryBlockRecord* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  MemoryBlockRecord* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<MemoryBlockRecord>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const MemoryBlockRecord& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const MemoryBlockRecord& from) { MemoryBlockRecord::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(MemoryBlockRecord* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "libghidra.MemoryBlockRecord"; }
+
+ protected:
+  explicit MemoryBlockRecord(::google::protobuf::Arena* arena);
+  MemoryBlockRecord(::google::protobuf::Arena* arena, const MemoryBlockRecord& from);
+  MemoryBlockRecord(::google::protobuf::Arena* arena, MemoryBlockRecord&& from) noexcept
+      : MemoryBlockRecord(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kNameFieldNumber = 1,
+    kSourceNameFieldNumber = 10,
+    kCommentFieldNumber = 11,
+    kAddressSpaceFieldNumber = 12,
+    kStartAddressFieldNumber = 2,
+    kEndAddressFieldNumber = 3,
+    kSizeFieldNumber = 4,
+    kIsReadFieldNumber = 5,
+    kIsWriteFieldNumber = 6,
+    kIsExecuteFieldNumber = 7,
+    kIsVolatileFieldNumber = 8,
+    kIsInitializedFieldNumber = 9,
+  };
+  // string name = 1;
+  void clear_name() ;
+  const std::string& name() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_name(Arg_&& arg, Args_... args);
+  std::string* mutable_name();
+  PROTOBUF_NODISCARD std::string* release_name();
+  void set_allocated_name(std::string* value);
+
+  private:
+  const std::string& _internal_name() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_name(
+      const std::string& value);
+  std::string* _internal_mutable_name();
+
+  public:
+  // string source_name = 10;
+  void clear_source_name() ;
+  const std::string& source_name() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_source_name(Arg_&& arg, Args_... args);
+  std::string* mutable_source_name();
+  PROTOBUF_NODISCARD std::string* release_source_name();
+  void set_allocated_source_name(std::string* value);
+
+  private:
+  const std::string& _internal_source_name() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_source_name(
+      const std::string& value);
+  std::string* _internal_mutable_source_name();
+
+  public:
+  // string comment = 11;
+  void clear_comment() ;
+  const std::string& comment() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_comment(Arg_&& arg, Args_... args);
+  std::string* mutable_comment();
+  PROTOBUF_NODISCARD std::string* release_comment();
+  void set_allocated_comment(std::string* value);
+
+  private:
+  const std::string& _internal_comment() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_comment(
+      const std::string& value);
+  std::string* _internal_mutable_comment();
+
+  public:
+  // .libghidra.AddressSpaceDescriptor address_space = 12;
+  bool has_address_space() const;
+  void clear_address_space() ;
+  const ::libghidra::AddressSpaceDescriptor& address_space() const;
+  PROTOBUF_NODISCARD ::libghidra::AddressSpaceDescriptor* release_address_space();
+  ::libghidra::AddressSpaceDescriptor* mutable_address_space();
+  void set_allocated_address_space(::libghidra::AddressSpaceDescriptor* value);
+  void unsafe_arena_set_allocated_address_space(::libghidra::AddressSpaceDescriptor* value);
+  ::libghidra::AddressSpaceDescriptor* unsafe_arena_release_address_space();
+
+  private:
+  const ::libghidra::AddressSpaceDescriptor& _internal_address_space() const;
+  ::libghidra::AddressSpaceDescriptor* _internal_mutable_address_space();
+
+  public:
+  // uint64 start_address = 2;
+  void clear_start_address() ;
+  ::uint64_t start_address() const;
+  void set_start_address(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_start_address() const;
+  void _internal_set_start_address(::uint64_t value);
+
+  public:
+  // uint64 end_address = 3;
+  void clear_end_address() ;
+  ::uint64_t end_address() const;
+  void set_end_address(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_end_address() const;
+  void _internal_set_end_address(::uint64_t value);
+
+  public:
+  // uint64 size = 4;
+  void clear_size() ;
+  ::uint64_t size() const;
+  void set_size(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_size() const;
+  void _internal_set_size(::uint64_t value);
+
+  public:
+  // bool is_read = 5;
+  void clear_is_read() ;
+  bool is_read() const;
+  void set_is_read(bool value);
+
+  private:
+  bool _internal_is_read() const;
+  void _internal_set_is_read(bool value);
+
+  public:
+  // bool is_write = 6;
+  void clear_is_write() ;
+  bool is_write() const;
+  void set_is_write(bool value);
+
+  private:
+  bool _internal_is_write() const;
+  void _internal_set_is_write(bool value);
+
+  public:
+  // bool is_execute = 7;
+  void clear_is_execute() ;
+  bool is_execute() const;
+  void set_is_execute(bool value);
+
+  private:
+  bool _internal_is_execute() const;
+  void _internal_set_is_execute(bool value);
+
+  public:
+  // bool is_volatile = 8;
+  void clear_is_volatile() ;
+  bool is_volatile() const;
+  void set_is_volatile(bool value);
+
+  private:
+  bool _internal_is_volatile() const;
+  void _internal_set_is_volatile(bool value);
+
+  public:
+  // bool is_initialized = 9;
+  void clear_is_initialized() ;
+  bool is_initialized() const;
+  void set_is_initialized(bool value);
+
+  private:
+  bool _internal_is_initialized() const;
+  void _internal_set_is_initialized(bool value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:libghidra.MemoryBlockRecord)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      4, 12, 1,
+      66, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const MemoryBlockRecord& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr name_;
+    ::google::protobuf::internal::ArenaStringPtr source_name_;
+    ::google::protobuf::internal::ArenaStringPtr comment_;
+    ::libghidra::AddressSpaceDescriptor* address_space_;
+    ::uint64_t start_address_;
+    ::uint64_t end_address_;
+    ::uint64_t size_;
+    bool is_read_;
+    bool is_write_;
+    bool is_execute_;
+    bool is_volatile_;
+    bool is_initialized_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_libghidra_2fmemory_2eproto;
+};
+// -------------------------------------------------------------------
+
+class ListMemoryBlocksRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:libghidra.ListMemoryBlocksRequest) */ {
+ public:
+  inline ListMemoryBlocksRequest() : ListMemoryBlocksRequest(nullptr) {}
+  ~ListMemoryBlocksRequest() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(ListMemoryBlocksRequest* msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(ListMemoryBlocksRequest));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR ListMemoryBlocksRequest(
+      ::google::protobuf::internal::ConstantInitialized);
+
+  inline ListMemoryBlocksRequest(const ListMemoryBlocksRequest& from) : ListMemoryBlocksRequest(nullptr, from) {}
+  inline ListMemoryBlocksRequest(ListMemoryBlocksRequest&& from) noexcept
+      : ListMemoryBlocksRequest(nullptr, std::move(from)) {}
+  inline ListMemoryBlocksRequest& operator=(const ListMemoryBlocksRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ListMemoryBlocksRequest& operator=(ListMemoryBlocksRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const ListMemoryBlocksRequest& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const ListMemoryBlocksRequest* internal_default_instance() {
+    return reinterpret_cast<const ListMemoryBlocksRequest*>(
+        &_ListMemoryBlocksRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 8;
+  friend void swap(ListMemoryBlocksRequest& a, ListMemoryBlocksRequest& b) { a.Swap(&b); }
+  inline void Swap(ListMemoryBlocksRequest* other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ListMemoryBlocksRequest* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  ListMemoryBlocksRequest* New(::google::protobuf::Arena* arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<ListMemoryBlocksRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const ListMemoryBlocksRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const ListMemoryBlocksRequest& from) { ListMemoryBlocksRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(
+      ::google::protobuf::MessageLite& to_msg,
+      const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* _InternalSerialize(
+      const MessageLite& msg, ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target,
+      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(ListMemoryBlocksRequest* other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(
+      ::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "libghidra.ListMemoryBlocksRequest"; }
+
+ protected:
+  explicit ListMemoryBlocksRequest(::google::protobuf::Arena* arena);
+  ListMemoryBlocksRequest(::google::protobuf::Arena* arena, const ListMemoryBlocksRequest& from);
+  ListMemoryBlocksRequest(::google::protobuf::Arena* arena, ListMemoryBlocksRequest&& from) noexcept
+      : ListMemoryBlocksRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
+  static void* PlacementNew_(const void*, void* mem,
+                             ::google::protobuf::Arena* arena);
+  static constexpr auto InternalNewImpl_();
+  static const ::google::protobuf::internal::ClassDataFull _class_data_;
+
+ public:
+  ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kAddressSpaceFieldNumber = 4,
+    kPageFieldNumber = 2,
+    kContainsAddressFieldNumber = 3,
+  };
+  // optional string address_space = 4;
+  bool has_address_space() const;
+  void clear_address_space() ;
+  const std::string& address_space() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_address_space(Arg_&& arg, Args_... args);
+  std::string* mutable_address_space();
+  PROTOBUF_NODISCARD std::string* release_address_space();
+  void set_allocated_address_space(std::string* value);
+
+  private:
+  const std::string& _internal_address_space() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_address_space(
+      const std::string& value);
+  std::string* _internal_mutable_address_space();
+
+  public:
+  // .libghidra.Pagination page = 2;
+  bool has_page() const;
+  void clear_page() ;
+  const ::libghidra::Pagination& page() const;
+  PROTOBUF_NODISCARD ::libghidra::Pagination* release_page();
+  ::libghidra::Pagination* mutable_page();
+  void set_allocated_page(::libghidra::Pagination* value);
+  void unsafe_arena_set_allocated_page(::libghidra::Pagination* value);
+  ::libghidra::Pagination* unsafe_arena_release_page();
+
+  private:
+  const ::libghidra::Pagination& _internal_page() const;
+  ::libghidra::Pagination* _internal_mutable_page();
+
+  public:
+  // optional uint64 contains_address = 3;
+  bool has_contains_address() const;
+  void clear_contains_address() ;
+  ::uint64_t contains_address() const;
+  void set_contains_address(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_contains_address() const;
+  void _internal_set_contains_address(::uint64_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:libghidra.ListMemoryBlocksRequest)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      2, 3, 1,
+      55, 2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(
+        ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena);
+    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                          ::google::protobuf::Arena* arena, const Impl_& from,
+                          const ListMemoryBlocksRequest& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr address_space_;
+    ::libghidra::Pagination* page_;
+    ::uint64_t contains_address_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_libghidra_2fmemory_2eproto;
+};
+// -------------------------------------------------------------------
+
 class SetMemoryBlockAttributesResponse final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:libghidra.SetMemoryBlockAttributesResponse) */ {
  public:
@@ -2979,203 +3422,6 @@ class SetMemoryBlockAttributesResponse final : public ::google::protobuf::Messag
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::libghidra::MemoryBlockRecord* block_;
     bool updated_;
-    PROTOBUF_TSAN_DECLARE_MEMBER
-  };
-  union { Impl_ _impl_; };
-  friend struct ::TableStruct_libghidra_2fmemory_2eproto;
-};
-// -------------------------------------------------------------------
-
-class PatchBytesBatchRequest final : public ::google::protobuf::Message
-/* @@protoc_insertion_point(class_definition:libghidra.PatchBytesBatchRequest) */ {
- public:
-  inline PatchBytesBatchRequest() : PatchBytesBatchRequest(nullptr) {}
-  ~PatchBytesBatchRequest() PROTOBUF_FINAL;
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-  void operator delete(PatchBytesBatchRequest* msg, std::destroying_delete_t) {
-    SharedDtor(*msg);
-    ::google::protobuf::internal::SizedDelete(msg, sizeof(PatchBytesBatchRequest));
-  }
-#endif
-
-  template <typename = void>
-  explicit PROTOBUF_CONSTEXPR PatchBytesBatchRequest(
-      ::google::protobuf::internal::ConstantInitialized);
-
-  inline PatchBytesBatchRequest(const PatchBytesBatchRequest& from) : PatchBytesBatchRequest(nullptr, from) {}
-  inline PatchBytesBatchRequest(PatchBytesBatchRequest&& from) noexcept
-      : PatchBytesBatchRequest(nullptr, std::move(from)) {}
-  inline PatchBytesBatchRequest& operator=(const PatchBytesBatchRequest& from) {
-    CopyFrom(from);
-    return *this;
-  }
-  inline PatchBytesBatchRequest& operator=(PatchBytesBatchRequest&& from) noexcept {
-    if (this == &from) return *this;
-    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
-      InternalSwap(&from);
-    } else {
-      CopyFrom(from);
-    }
-    return *this;
-  }
-
-  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
-  }
-  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
-  }
-
-  static const ::google::protobuf::Descriptor* descriptor() {
-    return GetDescriptor();
-  }
-  static const ::google::protobuf::Descriptor* GetDescriptor() {
-    return default_instance().GetMetadata().descriptor;
-  }
-  static const ::google::protobuf::Reflection* GetReflection() {
-    return default_instance().GetMetadata().reflection;
-  }
-  static const PatchBytesBatchRequest& default_instance() {
-    return *internal_default_instance();
-  }
-  static inline const PatchBytesBatchRequest* internal_default_instance() {
-    return reinterpret_cast<const PatchBytesBatchRequest*>(
-        &_PatchBytesBatchRequest_default_instance_);
-  }
-  static constexpr int kIndexInFileMessages = 5;
-  friend void swap(PatchBytesBatchRequest& a, PatchBytesBatchRequest& b) { a.Swap(&b); }
-  inline void Swap(PatchBytesBatchRequest* other) {
-    if (other == this) return;
-    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
-      InternalSwap(other);
-    } else {
-      ::google::protobuf::internal::GenericSwap(this, other);
-    }
-  }
-  void UnsafeArenaSwap(PatchBytesBatchRequest* other) {
-    if (other == this) return;
-    ABSL_DCHECK(GetArena() == other->GetArena());
-    InternalSwap(other);
-  }
-
-  // implements Message ----------------------------------------------
-
-  PatchBytesBatchRequest* New(::google::protobuf::Arena* arena = nullptr) const {
-    return ::google::protobuf::Message::DefaultConstruct<PatchBytesBatchRequest>(arena);
-  }
-  using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const PatchBytesBatchRequest& from);
-  using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom(const PatchBytesBatchRequest& from) { PatchBytesBatchRequest::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(
-      ::google::protobuf::MessageLite& to_msg,
-      const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  static ::uint8_t* _InternalSerialize(
-      const MessageLite& msg, ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream);
-
-  public:
-  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  ::uint8_t* _InternalSerialize(
-      ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  ::size_t ByteSizeLong() const final;
-  ::uint8_t* _InternalSerialize(
-      ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
-  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
-
-  private:
-  void SharedCtor(::google::protobuf::Arena* arena);
-  static void SharedDtor(MessageLite& self);
-  void InternalSwap(PatchBytesBatchRequest* other);
- private:
-  template <typename T>
-  friend ::absl::string_view(
-      ::google::protobuf::internal::GetAnyMessageName)();
-  static ::absl::string_view FullMessageName() { return "libghidra.PatchBytesBatchRequest"; }
-
- protected:
-  explicit PatchBytesBatchRequest(::google::protobuf::Arena* arena);
-  PatchBytesBatchRequest(::google::protobuf::Arena* arena, const PatchBytesBatchRequest& from);
-  PatchBytesBatchRequest(::google::protobuf::Arena* arena, PatchBytesBatchRequest&& from) noexcept
-      : PatchBytesBatchRequest(arena) {
-    *this = ::std::move(from);
-  }
-  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
-  static void* PlacementNew_(const void*, void* mem,
-                             ::google::protobuf::Arena* arena);
-  static constexpr auto InternalNewImpl_();
-  static const ::google::protobuf::internal::ClassDataFull _class_data_;
-
- public:
-  ::google::protobuf::Metadata GetMetadata() const;
-  // nested types ----------------------------------------------------
-
-  // accessors -------------------------------------------------------
-  enum : int {
-    kPatchesFieldNumber = 2,
-  };
-  // repeated .libghidra.BytePatch patches = 2;
-  int patches_size() const;
-  private:
-  int _internal_patches_size() const;
-
-  public:
-  void clear_patches() ;
-  ::libghidra::BytePatch* mutable_patches(int index);
-  ::google::protobuf::RepeatedPtrField<::libghidra::BytePatch>* mutable_patches();
-
-  private:
-  const ::google::protobuf::RepeatedPtrField<::libghidra::BytePatch>& _internal_patches() const;
-  ::google::protobuf::RepeatedPtrField<::libghidra::BytePatch>* _internal_mutable_patches();
-  public:
-  const ::libghidra::BytePatch& patches(int index) const;
-  ::libghidra::BytePatch* add_patches();
-  const ::google::protobuf::RepeatedPtrField<::libghidra::BytePatch>& patches() const;
-  // @@protoc_insertion_point(class_scope:libghidra.PatchBytesBatchRequest)
- private:
-  class _Internal;
-  friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<
-      0, 1, 1,
-      0, 2>
-      _table_;
-
-  friend class ::google::protobuf::MessageLite;
-  friend class ::google::protobuf::Arena;
-  template <typename T>
-  friend class ::google::protobuf::Arena::InternalHelper;
-  using InternalArenaConstructable_ = void;
-  using DestructorSkippable_ = void;
-  struct Impl_ {
-    inline explicit constexpr Impl_(
-        ::google::protobuf::internal::ConstantInitialized) noexcept;
-    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                          ::google::protobuf::Arena* arena);
-    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                          ::google::protobuf::Arena* arena, const Impl_& from,
-                          const PatchBytesBatchRequest& from_msg);
-    ::google::protobuf::RepeatedPtrField< ::libghidra::BytePatch > patches_;
-    ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3581,202 +3827,6 @@ class ListMemoryBlocksResponse final : public ::google::protobuf::Message
                           const ListMemoryBlocksResponse& from_msg);
     ::google::protobuf::RepeatedPtrField< ::libghidra::MemoryBlockRecord > blocks_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    PROTOBUF_TSAN_DECLARE_MEMBER
-  };
-  union { Impl_ _impl_; };
-  friend struct ::TableStruct_libghidra_2fmemory_2eproto;
-};
-// -------------------------------------------------------------------
-
-class ListMemoryBlocksRequest final : public ::google::protobuf::Message
-/* @@protoc_insertion_point(class_definition:libghidra.ListMemoryBlocksRequest) */ {
- public:
-  inline ListMemoryBlocksRequest() : ListMemoryBlocksRequest(nullptr) {}
-  ~ListMemoryBlocksRequest() PROTOBUF_FINAL;
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-  void operator delete(ListMemoryBlocksRequest* msg, std::destroying_delete_t) {
-    SharedDtor(*msg);
-    ::google::protobuf::internal::SizedDelete(msg, sizeof(ListMemoryBlocksRequest));
-  }
-#endif
-
-  template <typename = void>
-  explicit PROTOBUF_CONSTEXPR ListMemoryBlocksRequest(
-      ::google::protobuf::internal::ConstantInitialized);
-
-  inline ListMemoryBlocksRequest(const ListMemoryBlocksRequest& from) : ListMemoryBlocksRequest(nullptr, from) {}
-  inline ListMemoryBlocksRequest(ListMemoryBlocksRequest&& from) noexcept
-      : ListMemoryBlocksRequest(nullptr, std::move(from)) {}
-  inline ListMemoryBlocksRequest& operator=(const ListMemoryBlocksRequest& from) {
-    CopyFrom(from);
-    return *this;
-  }
-  inline ListMemoryBlocksRequest& operator=(ListMemoryBlocksRequest&& from) noexcept {
-    if (this == &from) return *this;
-    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
-      InternalSwap(&from);
-    } else {
-      CopyFrom(from);
-    }
-    return *this;
-  }
-
-  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
-  }
-  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
-  }
-
-  static const ::google::protobuf::Descriptor* descriptor() {
-    return GetDescriptor();
-  }
-  static const ::google::protobuf::Descriptor* GetDescriptor() {
-    return default_instance().GetMetadata().descriptor;
-  }
-  static const ::google::protobuf::Reflection* GetReflection() {
-    return default_instance().GetMetadata().reflection;
-  }
-  static const ListMemoryBlocksRequest& default_instance() {
-    return *internal_default_instance();
-  }
-  static inline const ListMemoryBlocksRequest* internal_default_instance() {
-    return reinterpret_cast<const ListMemoryBlocksRequest*>(
-        &_ListMemoryBlocksRequest_default_instance_);
-  }
-  static constexpr int kIndexInFileMessages = 8;
-  friend void swap(ListMemoryBlocksRequest& a, ListMemoryBlocksRequest& b) { a.Swap(&b); }
-  inline void Swap(ListMemoryBlocksRequest* other) {
-    if (other == this) return;
-    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
-      InternalSwap(other);
-    } else {
-      ::google::protobuf::internal::GenericSwap(this, other);
-    }
-  }
-  void UnsafeArenaSwap(ListMemoryBlocksRequest* other) {
-    if (other == this) return;
-    ABSL_DCHECK(GetArena() == other->GetArena());
-    InternalSwap(other);
-  }
-
-  // implements Message ----------------------------------------------
-
-  ListMemoryBlocksRequest* New(::google::protobuf::Arena* arena = nullptr) const {
-    return ::google::protobuf::Message::DefaultConstruct<ListMemoryBlocksRequest>(arena);
-  }
-  using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const ListMemoryBlocksRequest& from);
-  using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom(const ListMemoryBlocksRequest& from) { ListMemoryBlocksRequest::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(
-      ::google::protobuf::MessageLite& to_msg,
-      const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  static ::uint8_t* _InternalSerialize(
-      const MessageLite& msg, ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream);
-
-  public:
-  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  ::uint8_t* _InternalSerialize(
-      ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  ::size_t ByteSizeLong() const final;
-  ::uint8_t* _InternalSerialize(
-      ::uint8_t* target,
-      ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
-  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
-
-  private:
-  void SharedCtor(::google::protobuf::Arena* arena);
-  static void SharedDtor(MessageLite& self);
-  void InternalSwap(ListMemoryBlocksRequest* other);
- private:
-  template <typename T>
-  friend ::absl::string_view(
-      ::google::protobuf::internal::GetAnyMessageName)();
-  static ::absl::string_view FullMessageName() { return "libghidra.ListMemoryBlocksRequest"; }
-
- protected:
-  explicit ListMemoryBlocksRequest(::google::protobuf::Arena* arena);
-  ListMemoryBlocksRequest(::google::protobuf::Arena* arena, const ListMemoryBlocksRequest& from);
-  ListMemoryBlocksRequest(::google::protobuf::Arena* arena, ListMemoryBlocksRequest&& from) noexcept
-      : ListMemoryBlocksRequest(arena) {
-    *this = ::std::move(from);
-  }
-  const ::google::protobuf::internal::ClassData* GetClassData() const PROTOBUF_FINAL;
-  static void* PlacementNew_(const void*, void* mem,
-                             ::google::protobuf::Arena* arena);
-  static constexpr auto InternalNewImpl_();
-  static const ::google::protobuf::internal::ClassDataFull _class_data_;
-
- public:
-  ::google::protobuf::Metadata GetMetadata() const;
-  // nested types ----------------------------------------------------
-
-  // accessors -------------------------------------------------------
-  enum : int {
-    kPageFieldNumber = 2,
-  };
-  // .libghidra.Pagination page = 2;
-  bool has_page() const;
-  void clear_page() ;
-  const ::libghidra::Pagination& page() const;
-  PROTOBUF_NODISCARD ::libghidra::Pagination* release_page();
-  ::libghidra::Pagination* mutable_page();
-  void set_allocated_page(::libghidra::Pagination* value);
-  void unsafe_arena_set_allocated_page(::libghidra::Pagination* value);
-  ::libghidra::Pagination* unsafe_arena_release_page();
-
-  private:
-  const ::libghidra::Pagination& _internal_page() const;
-  ::libghidra::Pagination* _internal_mutable_page();
-
-  public:
-  // @@protoc_insertion_point(class_scope:libghidra.ListMemoryBlocksRequest)
- private:
-  class _Internal;
-  friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<
-      0, 1, 1,
-      0, 2>
-      _table_;
-
-  friend class ::google::protobuf::MessageLite;
-  friend class ::google::protobuf::Arena;
-  template <typename T>
-  friend class ::google::protobuf::Arena::InternalHelper;
-  using InternalArenaConstructable_ = void;
-  using DestructorSkippable_ = void;
-  struct Impl_ {
-    inline explicit constexpr Impl_(
-        ::google::protobuf::internal::ConstantInitialized) noexcept;
-    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                          ::google::protobuf::Arena* arena);
-    inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                          ::google::protobuf::Arena* arena, const Impl_& from,
-                          const ListMemoryBlocksRequest& from_msg);
-    ::google::protobuf::internal::HasBits<1> _has_bits_;
-    ::google::protobuf::internal::CachedSize _cached_size_;
-    ::libghidra::Pagination* page_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -4702,13 +4752,104 @@ inline void MemoryBlockRecord::set_allocated_comment(std::string* value) {
   // @@protoc_insertion_point(field_set_allocated:libghidra.MemoryBlockRecord.comment)
 }
 
+// .libghidra.AddressSpaceDescriptor address_space = 12;
+inline bool MemoryBlockRecord::has_address_space() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.address_space_ != nullptr);
+  return value;
+}
+inline const ::libghidra::AddressSpaceDescriptor& MemoryBlockRecord::_internal_address_space() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::libghidra::AddressSpaceDescriptor* p = _impl_.address_space_;
+  return p != nullptr ? *p : reinterpret_cast<const ::libghidra::AddressSpaceDescriptor&>(::libghidra::_AddressSpaceDescriptor_default_instance_);
+}
+inline const ::libghidra::AddressSpaceDescriptor& MemoryBlockRecord::address_space() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:libghidra.MemoryBlockRecord.address_space)
+  return _internal_address_space();
+}
+inline void MemoryBlockRecord::unsafe_arena_set_allocated_address_space(::libghidra::AddressSpaceDescriptor* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.address_space_);
+  }
+  _impl_.address_space_ = reinterpret_cast<::libghidra::AddressSpaceDescriptor*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:libghidra.MemoryBlockRecord.address_space)
+}
+inline ::libghidra::AddressSpaceDescriptor* MemoryBlockRecord::release_address_space() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::libghidra::AddressSpaceDescriptor* released = _impl_.address_space_;
+  _impl_.address_space_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::libghidra::AddressSpaceDescriptor* MemoryBlockRecord::unsafe_arena_release_address_space() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:libghidra.MemoryBlockRecord.address_space)
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::libghidra::AddressSpaceDescriptor* temp = _impl_.address_space_;
+  _impl_.address_space_ = nullptr;
+  return temp;
+}
+inline ::libghidra::AddressSpaceDescriptor* MemoryBlockRecord::_internal_mutable_address_space() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.address_space_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::libghidra::AddressSpaceDescriptor>(GetArena());
+    _impl_.address_space_ = reinterpret_cast<::libghidra::AddressSpaceDescriptor*>(p);
+  }
+  return _impl_.address_space_;
+}
+inline ::libghidra::AddressSpaceDescriptor* MemoryBlockRecord::mutable_address_space() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  ::libghidra::AddressSpaceDescriptor* _msg = _internal_mutable_address_space();
+  // @@protoc_insertion_point(field_mutable:libghidra.MemoryBlockRecord.address_space)
+  return _msg;
+}
+inline void MemoryBlockRecord::set_allocated_address_space(::libghidra::AddressSpaceDescriptor* value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.address_space_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::MessageLite*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+
+  _impl_.address_space_ = reinterpret_cast<::libghidra::AddressSpaceDescriptor*>(value);
+  // @@protoc_insertion_point(field_set_allocated:libghidra.MemoryBlockRecord.address_space)
+}
+
 // -------------------------------------------------------------------
 
 // ListMemoryBlocksRequest
 
 // .libghidra.Pagination page = 2;
 inline bool ListMemoryBlocksRequest::has_page() const {
-  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  bool value = (_impl_._has_bits_[0] & 0x00000002u) != 0;
   PROTOBUF_ASSUME(!value || _impl_.page_ != nullptr);
   return value;
 }
@@ -4728,16 +4869,16 @@ inline void ListMemoryBlocksRequest::unsafe_arena_set_allocated_page(::libghidra
   }
   _impl_.page_ = reinterpret_cast<::libghidra::Pagination*>(value);
   if (value != nullptr) {
-    _impl_._has_bits_[0] |= 0x00000001u;
+    _impl_._has_bits_[0] |= 0x00000002u;
   } else {
-    _impl_._has_bits_[0] &= ~0x00000001u;
+    _impl_._has_bits_[0] &= ~0x00000002u;
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:libghidra.ListMemoryBlocksRequest.page)
 }
 inline ::libghidra::Pagination* ListMemoryBlocksRequest::release_page() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  _impl_._has_bits_[0] &= ~0x00000001u;
+  _impl_._has_bits_[0] &= ~0x00000002u;
   ::libghidra::Pagination* released = _impl_.page_;
   _impl_.page_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -4757,7 +4898,7 @@ inline ::libghidra::Pagination* ListMemoryBlocksRequest::unsafe_arena_release_pa
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:libghidra.ListMemoryBlocksRequest.page)
 
-  _impl_._has_bits_[0] &= ~0x00000001u;
+  _impl_._has_bits_[0] &= ~0x00000002u;
   ::libghidra::Pagination* temp = _impl_.page_;
   _impl_.page_ = nullptr;
   return temp;
@@ -4771,7 +4912,7 @@ inline ::libghidra::Pagination* ListMemoryBlocksRequest::_internal_mutable_page(
   return _impl_.page_;
 }
 inline ::libghidra::Pagination* ListMemoryBlocksRequest::mutable_page() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_._has_bits_[0] |= 0x00000002u;
   ::libghidra::Pagination* _msg = _internal_mutable_page();
   // @@protoc_insertion_point(field_mutable:libghidra.ListMemoryBlocksRequest.page)
   return _msg;
@@ -4788,13 +4929,110 @@ inline void ListMemoryBlocksRequest::set_allocated_page(::libghidra::Pagination*
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    _impl_._has_bits_[0] |= 0x00000001u;
+    _impl_._has_bits_[0] |= 0x00000002u;
   } else {
-    _impl_._has_bits_[0] &= ~0x00000001u;
+    _impl_._has_bits_[0] &= ~0x00000002u;
   }
 
   _impl_.page_ = reinterpret_cast<::libghidra::Pagination*>(value);
   // @@protoc_insertion_point(field_set_allocated:libghidra.ListMemoryBlocksRequest.page)
+}
+
+// optional uint64 contains_address = 3;
+inline bool ListMemoryBlocksRequest::has_contains_address() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000004u) != 0;
+  return value;
+}
+inline void ListMemoryBlocksRequest::clear_contains_address() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.contains_address_ = ::uint64_t{0u};
+  _impl_._has_bits_[0] &= ~0x00000004u;
+}
+inline ::uint64_t ListMemoryBlocksRequest::contains_address() const {
+  // @@protoc_insertion_point(field_get:libghidra.ListMemoryBlocksRequest.contains_address)
+  return _internal_contains_address();
+}
+inline void ListMemoryBlocksRequest::set_contains_address(::uint64_t value) {
+  _internal_set_contains_address(value);
+  _impl_._has_bits_[0] |= 0x00000004u;
+  // @@protoc_insertion_point(field_set:libghidra.ListMemoryBlocksRequest.contains_address)
+}
+inline ::uint64_t ListMemoryBlocksRequest::_internal_contains_address() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.contains_address_;
+}
+inline void ListMemoryBlocksRequest::_internal_set_contains_address(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.contains_address_ = value;
+}
+
+// optional string address_space = 4;
+inline bool ListMemoryBlocksRequest::has_address_space() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline void ListMemoryBlocksRequest::clear_address_space() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.address_space_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const std::string& ListMemoryBlocksRequest::address_space() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:libghidra.ListMemoryBlocksRequest.address_space)
+  return _internal_address_space();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void ListMemoryBlocksRequest::set_address_space(Arg_&& arg,
+                                                     Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.address_space_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:libghidra.ListMemoryBlocksRequest.address_space)
+}
+inline std::string* ListMemoryBlocksRequest::mutable_address_space() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_address_space();
+  // @@protoc_insertion_point(field_mutable:libghidra.ListMemoryBlocksRequest.address_space)
+  return _s;
+}
+inline const std::string& ListMemoryBlocksRequest::_internal_address_space() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.address_space_.Get();
+}
+inline void ListMemoryBlocksRequest::_internal_set_address_space(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.address_space_.Set(value, GetArena());
+}
+inline std::string* ListMemoryBlocksRequest::_internal_mutable_address_space() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  return _impl_.address_space_.Mutable( GetArena());
+}
+inline std::string* ListMemoryBlocksRequest::release_address_space() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:libghidra.ListMemoryBlocksRequest.address_space)
+  if ((_impl_._has_bits_[0] & 0x00000001u) == 0) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  auto* released = _impl_.address_space_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.address_space_.Set("", GetArena());
+  }
+  return released;
+}
+inline void ListMemoryBlocksRequest::set_allocated_address_space(std::string* value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  _impl_.address_space_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.address_space_.IsDefault()) {
+    _impl_.address_space_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:libghidra.ListMemoryBlocksRequest.address_space)
 }
 
 // -------------------------------------------------------------------

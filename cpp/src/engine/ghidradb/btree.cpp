@@ -71,7 +71,8 @@ static const uint8_t kChainedBufferXorMask[128] = {
     0x32, 0xc1, 0x87, 0x01, 0x2e, 0xe3, 0x7f, 0x40,
 };
 
-bool BTreeReader::readChainedBuffer(int32_t buffer_id, std::vector<uint8_t>& out) {
+bool BTreeReader::readChainedBuffer(int32_t buffer_id, std::vector<uint8_t>& out,
+                                    const std::vector<uint8_t>* source) {
     std::vector<uint8_t> buf;
     if (!bf_.readBuffer(buffer_id, buf)) {
         error_ = "Failed to read chained buffer " + std::to_string(buffer_id);
@@ -125,10 +126,24 @@ bool BTreeReader::readChainedBuffer(int32_t buffer_id, std::vector<uint8_t>& out
         out.clear();
         out.reserve(data_len);
 
+        // Every data node holds one buffer less its node-type byte (dataSpace).
+        const int32_t data_space = static_cast<int32_t>(buf.size()) - 1;
         int32_t remaining = data_len;
         for (int32_t i = 0; i < ids_per_node && remaining > 0; i++) {
             int32_t data_buf_id = readInt(buf.data() + index_base + i * 4);
-            if (data_buf_id < 0) break;
+            if (data_buf_id < 0) {
+                // A layered chain's unwritten piece: its bytes are the source's.
+                if (source == nullptr) break;
+                const size_t from = out.size();
+                const size_t chunk = static_cast<size_t>(std::min(remaining, data_space));
+                if (from + chunk > source->size()) {
+                    error_ = "Layered chain reads past its source buffer";
+                    return false;
+                }
+                out.insert(out.end(), source->begin() + from, source->begin() + from + chunk);
+                remaining -= static_cast<int32_t>(chunk);
+                continue;
+            }
 
             std::vector<uint8_t> data_buf;
             if (!bf_.readBuffer(data_buf_id, data_buf)) {

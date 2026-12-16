@@ -6,6 +6,10 @@
 
 package libghidra.host.runtime;
 
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +36,8 @@ import ghidra.program.model.mem.Memory;
 import ghidra.program.model.symbol.RefType;
 import ghidra.program.model.symbol.Reference;
 import ghidra.program.model.symbol.Symbol;
+import libghidra.host.contract.CommonContract;
+import ghidra.program.model.address.AddressSpace;
 import libghidra.host.contract.FunctionsContract;
 import libghidra.host.contract.ListingContract;
 import libghidra.host.contract.SymbolsContract;
@@ -98,12 +104,37 @@ final class RuntimeMappers {
 		return "unknown";
 	}
 
+	static CommonContract.AddressSpaceDescriptor toAddressSpaceDescriptor(AddressSpace space) {
+		String kind = switch (space.getType()) {
+			case AddressSpace.TYPE_RAM -> "ram";
+			case AddressSpace.TYPE_CODE -> "code";
+			case AddressSpace.TYPE_OTHER -> "other";
+			case AddressSpace.TYPE_EXTERNAL -> "external";
+			case AddressSpace.TYPE_REGISTER -> "register";
+			case AddressSpace.TYPE_STACK -> "stack";
+			case AddressSpace.TYPE_CONSTANT -> "constant";
+			case AddressSpace.TYPE_UNIQUE -> "unique";
+			case AddressSpace.TYPE_JOIN -> "join";
+			case AddressSpace.TYPE_SYMBOL -> "symbol";
+			case AddressSpace.TYPE_VARIABLE -> "variable";
+			case AddressSpace.TYPE_DELETED -> "deleted";
+			case AddressSpace.TYPE_NONE -> "none";
+			default -> "unknown";
+		};
+		return new CommonContract.AddressSpaceDescriptor(space.getName(), kind, space.getSize(),
+			space.getAddressableUnitSize(), space.getMinAddress().getOffset(),
+			space.getMaxAddress().getOffset(), space.isOverlaySpace(),
+			space.isOverlaySpace() ? space.getPhysicalSpace().getName() : null);
+	}
+
 	static FunctionsContract.FunctionRecord toFunctionRecord(Function function) {
 		if (function == null) {
 			return null;
 		}
 
-		long entryAddress = function.getEntryPoint().getOffset();
+		Address entry = function.getEntryPoint();
+		long entryAddress = entry.getOffset();
+		String entrySpace = entryAddressSpaceName(entry);
 		long startAddress = entryAddress;
 		long endAddress = entryAddress;
 		long size = 0L;
@@ -193,7 +224,30 @@ final class RuntimeMappers {
 			namespaceName != null ? namespaceName : "",
 			prototype != null ? prototype : "",
 			isThunk,
-			parameterCount);
+			parameterCount,
+			function.hasNoReturn(),
+			function.getSignatureSource().name(),
+			entrySpace);
+	}
+
+	// Scalar metadata only: resolving an overlay offset can populate its regions.
+	// Never reconstruct an address or infer operation eligibility from this name.
+	static String entryAddressSpaceName(Address entry) {
+		if (entry == null) return null;
+		var space = entry.getAddressSpace();
+		if (space == null) return null;
+		String name = space.getName();
+		if (name == null || name.length() > 256 || name.isBlank()) return null;
+		try {
+			var encoded = StandardCharsets.UTF_8.newEncoder()
+				.onMalformedInput(CodingErrorAction.REPORT)
+				.onUnmappableCharacter(CodingErrorAction.REPORT)
+				.encode(CharBuffer.wrap(name));
+			return encoded.remaining() <= 256 ? name : null;
+		}
+		catch (CharacterCodingException invalidMetadata) {
+			return null;
+		}
 	}
 
 	static SymbolsContract.SymbolRecord toSymbolRecord(Symbol symbol) {
