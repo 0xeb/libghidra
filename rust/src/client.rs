@@ -80,8 +80,9 @@ impl GhidraClient {
         };
         let encoded = rpc_request.encode_to_vec();
 
-        let is_mutation =
-            crate::function_annotations::mutation(method) || crate::java::mutation(method);
+        let is_mutation = crate::function_annotations::mutation(method)
+            || crate::java::mutation(method)
+            || method == "libghidra.UiService/NavigateUi";
         let max_attempts = if is_mutation {
             1
         } else {
@@ -2643,6 +2644,121 @@ impl GhidraClient {
             "libghidra.JavaExecutionRequest",
         )?;
         crate::java::decode_report(resp)
+    }
+
+    // -- UI Context & Navigation ----------------------------------------------
+
+    pub fn get_ui_context(&self) -> Result<UiContextResponse> {
+        let req = pb::GetUiContextRequest {};
+        let resp: pb::GetUiContextResponse = self.call_rpc(
+            "libghidra.UiService/GetUiContext",
+            &req,
+            "libghidra.GetUiContextRequest",
+        )?;
+        Ok(UiContextResponse {
+            available: resp.available,
+            source: resp.source,
+            timestamp_ms: resp.timestamp_ms,
+            sequence: resp.sequence,
+            error: resp.error,
+            focused_view: resp.focused_view.map(ui_view_from_pb),
+            open_views: resp.open_views.into_iter().map(ui_view_from_pb).collect(),
+            code_context: resp
+                .code_context
+                .map(|c| UiCodeContext {
+                    has_address: c.has_address,
+                    addr: c.addr,
+                    address_space: c.address_space,
+                    location_kind: c.location_kind,
+                    source: c.source,
+                    function: c.function.map(|f| UiFunctionRef {
+                        name: f.name,
+                        start: f.start,
+                        end: f.end,
+                        size: f.size,
+                    }),
+                    block: c.block.map(|b| UiBlockRef {
+                        name: b.name,
+                        start: b.start,
+                        end: b.end,
+                    }),
+                    decompiler: c.decompiler.map(|d| UiDecompilerContext {
+                        line_number: d.line_number,
+                        char_pos: d.char_pos,
+                        token_text: d.token_text,
+                        selected_text: d.selected_text,
+                        highlighted_text: d.highlighted_text,
+                        has_function_entry: d.has_function_entry,
+                        function_entry: d.function_entry,
+                    }),
+                })
+                .unwrap_or_default(),
+            selection: resp.selection.map(ui_range_from_pb).unwrap_or_default(),
+            highlight: resp.highlight.map(ui_range_from_pb).unwrap_or_default(),
+            program: resp.program.map(|p| UiProgramContext {
+                project_path: p.project_path,
+                project_name: p.project_name,
+                program_path: p.program_path,
+                program_name: p.program_name,
+                sha256: p.sha256,
+                has_image_base: p.has_image_base,
+                image_base: p.image_base,
+            }),
+        })
+    }
+
+    pub fn navigate_ui(&self, request: &NavigateUiRequest) -> Result<NavigateUiResponse> {
+        let req = pb::NavigateUiRequest {
+            target_kind: request.target_kind.clone(),
+            has_addr: request.has_addr,
+            addr: request.addr,
+            address_space: request.address_space.clone(),
+            name: request.name.clone(),
+            view: request.view.clone(),
+            bring_to_front: request.bring_to_front,
+            has_selection: request.has_selection,
+            selection_start: request.selection_start,
+            selection_end: request.selection_end,
+        };
+        let resp: pb::NavigateUiResponse = self.call_rpc(
+            "libghidra.UiService/NavigateUi",
+            &req,
+            "libghidra.NavigateUiRequest",
+        )?;
+        Ok(NavigateUiResponse {
+            navigated: resp.navigated,
+            resolved_view: resp.resolved_view,
+            has_addr: resp.has_addr,
+            resolved_addr: resp.resolved_addr,
+            diagnostic: resp.diagnostic,
+        })
+    }
+}
+
+fn ui_view_from_pb(v: pb::UiViewInfo) -> UiViewInfo {
+    UiViewInfo {
+        name: v.name,
+        title: v.title,
+        sub_title: v.sub_title,
+        owner: v.owner,
+        category: v.category,
+        is_address: v.is_address,
+        is_decompiler: v.is_decompiler,
+        is_chooser_like: v.is_chooser_like,
+        visible: v.visible,
+        is_focused: v.is_focused,
+    }
+}
+
+fn ui_range_from_pb(r: pb::UiRange) -> UiRange {
+    UiRange {
+        has_range: r.has_range,
+        start: r.start,
+        end: r.end,
+        range_count: r.range_count,
+        byte_count: r.byte_count,
+        preview_lines: r.preview_lines,
+        text: r.text,
     }
 }
 

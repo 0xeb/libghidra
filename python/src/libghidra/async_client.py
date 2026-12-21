@@ -48,6 +48,7 @@ from . import (
     session_pb2,
     symbols_pb2,
     types_pb2,
+    ui_pb2,
     xrefs_pb2,
 )
 from .client import (
@@ -76,6 +77,7 @@ from .errors import ErrorCode, GhidraError
 from . import _function_deletion as _deletion
 from . import _function_annotations as _annotations
 from . import _java
+from . import _ui
 from .models import GetFunctionFactsRequest, SetFunctionNoReturnRequest, FunctionFactsReport, NoReturnMutationReport
 from .models import DeleteFunctionDefinitionRequest, FunctionDeletionReport
 from .models import (
@@ -83,6 +85,9 @@ from .models import (
     JavaExecutionReport,
     JavaExecutionRequest,
     JavaSessionInfo,
+    NavigateUiRequest,
+    NavigateUiResponse,
+    UiContextResponse,
 )
 from .models import (
     AnalysisJobRecord,
@@ -1245,3 +1250,25 @@ class AsyncGhidraClient:
             java_pb2.JavaExecutionReport,
         )
         return _java.decode_report(resp)
+
+    # =========================================================================
+    # UI Context & Navigation
+    # =========================================================================
+
+    async def get_ui_context(self) -> UiContextResponse:
+        req = ui_pb2.GetUiContextRequest()
+        resp = await self._call_rpc(
+            "libghidra.UiService/GetUiContext",
+            req,
+            ui_pb2.GetUiContextResponse,
+        )
+        return _ui.decode_ui_context(resp)
+
+    async def navigate_ui(self, request: NavigateUiRequest) -> NavigateUiResponse:
+        req = _ui.encode_navigate_request(request)
+        resp = await self._call_rpc(
+            "libghidra.UiService/NavigateUi",
+            req,
+            ui_pb2.NavigateUiResponse,
+        )
+        return _ui.decode_navigate_response(resp)

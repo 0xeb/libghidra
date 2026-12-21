@@ -1,0 +1,131 @@
+// Copyright (c) 2024-2026 Elias Bachaalany
+// SPDX-License-Identifier: LicenseRef-Human-Origin-Source-1.0
+//
+// This file is licensed under the Human-Origin Source License v1.0.
+// See LICENSE.
+
+syntax = "proto3";
+
+package libghidra;
+
+option java_multiple_files = true;
+option java_package = "libghidra";
+option java_outer_classname = "UiProto";
+
+message GetUiContextRequest {}
+
+message UiViewInfo {
+  string name = 1;
+  string title = 2;
+  string sub_title = 3;
+  string owner = 4;
+  // Canonical category: disassembly | decompiler | hex_view | graph | type_view |
+  // chooser | script | output | auxiliary | unknown.
+  string category = 5;
+  bool is_address = 6;
+  bool is_decompiler = 7;
+  bool is_chooser_like = 8;
+  bool visible = 9;
+  bool is_focused = 10;
+}
+
+message UiFunctionRef {
+  string name = 1;
+  uint64 start = 2;
+  uint64 end = 3;
+  uint64 size = 4;
+}
+
+message UiBlockRef {
+  string name = 1;
+  uint64 start = 2;
+  uint64 end = 3;
+}
+
+message UiDecompilerContext {
+  int32 line_number = 1;
+  int32 char_pos = 2;
+  string token_text = 3;
+  string selected_text = 4;
+  string highlighted_text = 5;
+  bool has_function_entry = 6;
+  uint64 function_entry = 7;
+}
+
+message UiCodeContext {
+  bool has_address = 1;
+  uint64 addr = 2;
+  string address_space = 3;
+  // ProgramLocation simple class name (e.g. DecompilerLocation, MnemonicFieldLocation).
+  string location_kind = 4;
+  // Where the address anchor came from: focused_view | main_viewer.
+  string source = 5;
+  UiFunctionRef function = 6;
+  UiBlockRef block = 7;
+  UiDecompilerContext decompiler = 8;
+}
+
+message UiRange {
+  bool has_range = 1;
+  uint64 start = 2;
+  uint64 end = 3;
+  uint64 range_count = 4;
+  uint64 byte_count = 5;
+  repeated string preview_lines = 6;
+  string text = 7;
+}
+
+message UiProgramContext {
+  string project_path = 1;
+  string project_name = 2;
+  string program_path = 3;
+  string program_name = 4;
+  string sha256 = 5;
+  bool has_image_base = 6;
+  uint64 image_base = 7;
+}
+
+message GetUiContextResponse {
+  bool available = 1;
+  // Capture source: gui | headless | local | no_tool | no_program.
+  string source = 2;
+  int64 timestamp_ms = 3;
+  uint64 sequence = 4;
+  string error = 5;
+  UiViewInfo focused_view = 6;
+  repeated UiViewInfo open_views = 7;
+  UiCodeContext code_context = 8;
+  UiRange selection = 9;
+  UiRange highlight = 10;
+  UiProgramContext program = 11;
+}
+
+message NavigateUiRequest {
+  // Target kind: address | function | type | symbol | string | bookmark.
+  string target_kind = 1;
+  bool has_addr = 2;
+  uint64 addr = 3;
+  string address_space = 4;
+  // Target name (used for type or symbol lookup).
+  string name = 5;
+  // Requested view: disasm | decompiler | bytes | graph | types | functions |
+  // symbols | strings | bookmarks (empty selects a smart default).
+  string view = 6;
+  bool bring_to_front = 7;
+  bool has_selection = 8;
+  uint64 selection_start = 9;
+  uint64 selection_end = 10;
+}
+
+message NavigateUiResponse {
+  bool navigated = 1;
+  string resolved_view = 2;
+  bool has_addr = 3;
+  uint64 resolved_addr = 4;
+  string diagnostic = 5;
+}
+
+service UiService {
+  rpc GetUiContext(GetUiContextRequest) returns (GetUiContextResponse);
+  rpc NavigateUi(NavigateUiRequest) returns (NavigateUiResponse);
+}

@@ -108,6 +108,16 @@ from .models import (
     JavaTransactionMode,
     JavaValue,
     JavaValueKind,
+    NavigateUiRequest,
+    NavigateUiResponse,
+    UiBlockRef,
+    UiCodeContext,
+    UiContextResponse,
+    UiDecompilerContext,
+    UiFunctionRef,
+    UiProgramContext,
+    UiRange,
+    UiViewInfo,
 )
 
 
@@ -230,4 +240,5 @@ __all__ = [
     "SaveProgramResponse",
     "ShutdownResponse",
     "FunctionFactsGroup", "FunctionFactsCoverage", "FunctionPurgeState", "NoReturnObservation", "NoReturnPostcondition", "NoReturnCompletion", "NoReturnOutcome", "FunctionAnnotationReason", "NoReturnCancellation", "FunctionAnnotationAnalysis", "GetFunctionFactsRequest", "SetFunctionNoReturnRequest", "FunctionAnnotationSubject", "FunctionAnnotationFacts", "FunctionAbiScalars", "FunctionGroupFacts", "FunctionFactsReport", "NoReturnChecks", "NoReturnMutationReport",
+    "UiViewInfo", "UiFunctionRef", "UiBlockRef", "UiDecompilerContext", "UiCodeContext", "UiRange", "UiProgramContext", "UiContextResponse", "NavigateUiRequest", "NavigateUiResponse",
 ]

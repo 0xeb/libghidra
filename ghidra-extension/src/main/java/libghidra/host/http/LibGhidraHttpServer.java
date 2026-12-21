@@ -64,6 +64,10 @@ public final class LibGhidraHttpServer {
 			throw new libghidra.host.runtime.SessionRpcException(
 				libghidra.host.runtime.SessionRpcException.NOT_SUPPORTED, "Java operations not configured");
 		}
+		default libghidra.host.runtime.UiOperations uiOperations() {
+			throw new libghidra.host.runtime.SessionRpcException(
+				libghidra.host.runtime.SessionRpcException.NOT_SUPPORTED, "UI operations not configured");
+		}
 
 		HealthContract.HealthStatusResponse healthStatus(HealthContract.HealthStatusRequest request);
 		HealthContract.CapabilityResponse capabilities(HealthContract.CapabilityRequest request);

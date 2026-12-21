@@ -18,6 +18,7 @@
 #include "libghidra/session.hpp"
 #include "libghidra/symbols.hpp"
 #include "libghidra/types.hpp"
+#include "libghidra/ui.hpp"
 #include "libghidra/xrefs.hpp"
 
 namespace libghidra::client {
@@ -37,7 +38,8 @@ class IClient : public IHealthClient,
                 public IDecompilerClient,
                 public IListingClient,
                 public IAnalysisClient,
-                public IJavaClient {
+                public IJavaClient,
+                public IUiClient {
  public:
   ~IClient() override = default;
 
@@ -636,6 +638,17 @@ class IClient : public IHealthClient,
   StatusOr<ListDefinedStringsResponse> ListDefinedStrings(std::uint64_t, std::uint64_t,
                                                           int, int) override {
     return StatusOr<ListDefinedStringsResponse>::FromError(
+        error_codes::kNotSupported, "not implemented by this backend");
+  }
+
+  // -- IUiClient defaults ----------------------------------------------------
+
+  StatusOr<UiContextResponse> GetUiContext() override {
+    return StatusOr<UiContextResponse>::FromError(
+        error_codes::kNotSupported, "not implemented by this backend");
+  }
+  StatusOr<NavigateUiResponse> NavigateUi(const NavigateUiRequest&) override {
+    return StatusOr<NavigateUiResponse>::FromError(
         error_codes::kNotSupported, "not implemented by this backend");
   }
 };

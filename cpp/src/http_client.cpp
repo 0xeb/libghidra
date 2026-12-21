@@ -43,6 +43,7 @@
 #include "libghidra/memory.pb.h"
 #include "libghidra/rpc.pb.h"
 #include "libghidra/session.pb.h"
+#include "libghidra/ui.pb.h"
 #include "libghidra/symbols.pb.h"
 #include "libghidra/types.pb.h"
 #include "libghidra/xrefs.pb.h"
@@ -771,7 +772,8 @@ class HttpClient::Impl {
     constexpr int kReadRetryDefault = 2;
     const bool java_mutation = method.rfind("libghidra.JavaService/", 0) == 0 &&
                                method != "libghidra.JavaService/ListJavaSessions";
-    const int effective_retries = (java_mutation || method == deletion_wire::kMethod || method == annotation_wire::kWriteMethod) ? 0 :
+    const bool ui_mutation = method == "libghidra.UiService/NavigateUi";
+    const int effective_retries = (java_mutation || ui_mutation || method == deletion_wire::kMethod || method == annotation_wire::kWriteMethod) ? 0 :
         (options_.max_retries == 0 && is_idempotent_method(method))
             ? kReadRetryDefault
             : options_.max_retries;
@@ -1474,6 +1476,137 @@ StatusOr<JavaExecutionReport> HttpClient::ExecuteJava(const JavaExecutionRequest
   } catch (const std::exception& error) {
     return StatusOr<JavaExecutionReport>::FromError(error_codes::kInvalidArgument, error.what());
   }
+}
+
+namespace {
+
+UiViewInfo ui_view_from_proto(const libghidra::UiViewInfo& v) {
+  UiViewInfo out;
+  out.name = v.name();
+  out.title = v.title();
+  out.sub_title = v.sub_title();
+  out.owner = v.owner();
+  out.category = v.category();
+  out.is_address = v.is_address();
+  out.is_decompiler = v.is_decompiler();
+  out.is_chooser_like = v.is_chooser_like();
+  out.visible = v.visible();
+  out.is_focused = v.is_focused();
+  return out;
+}
+
+UiRange ui_range_from_proto(const libghidra::UiRange& r) {
+  UiRange out;
+  out.has_range = r.has_range();
+  out.start = r.start();
+  out.end = r.end();
+  out.range_count = r.range_count();
+  out.byte_count = r.byte_count();
+  out.text = r.text();
+  out.preview_lines.reserve(r.preview_lines_size());
+  for (const auto& line : r.preview_lines()) {
+    out.preview_lines.push_back(line);
+  }
+  return out;
+}
+
+}  // namespace
+
+StatusOr<UiContextResponse> HttpClient::GetUiContext() {
+  libghidra::GetUiContextRequest request;
+  auto rpc = impl_->call_rpc<libghidra::GetUiContextRequest, libghidra::GetUiContextResponse>(
+      "libghidra.UiService/GetUiContext", request);
+  if (!rpc.ok()) return StatusOr<UiContextResponse>::FromError(std::move(rpc.status));
+  const auto& pb = *rpc.value;
+  UiContextResponse out;
+  out.available = pb.available();
+  out.source = pb.source();
+  out.timestamp_ms = pb.timestamp_ms();
+  out.sequence = pb.sequence();
+  out.error = pb.error();
+  if (pb.has_focused_view()) {
+    out.focused_view = ui_view_from_proto(pb.focused_view());
+  }
+  out.open_views.reserve(pb.open_views_size());
+  for (const auto& v : pb.open_views()) {
+    out.open_views.push_back(ui_view_from_proto(v));
+  }
+  if (pb.has_code_context()) {
+    const auto& c = pb.code_context();
+    out.code_context.has_address = c.has_address();
+    out.code_context.addr = c.addr();
+    out.code_context.address_space = c.address_space();
+    out.code_context.location_kind = c.location_kind();
+    out.code_context.source = c.source();
+    if (c.has_function()) {
+      UiFunctionRef fn;
+      fn.name = c.function().name();
+      fn.start = c.function().start();
+      fn.end = c.function().end();
+      fn.size = c.function().size();
+      out.code_context.function = std::move(fn);
+    }
+    if (c.has_block()) {
+      UiBlockRef blk;
+      blk.name = c.block().name();
+      blk.start = c.block().start();
+      blk.end = c.block().end();
+      out.code_context.block = std::move(blk);
+    }
+    if (c.has_decompiler()) {
+      UiDecompilerContext dc;
+      dc.line_number = c.decompiler().line_number();
+      dc.char_pos = c.decompiler().char_pos();
+      dc.token_text = c.decompiler().token_text();
+      dc.selected_text = c.decompiler().selected_text();
+      dc.highlighted_text = c.decompiler().highlighted_text();
+      dc.has_function_entry = c.decompiler().has_function_entry();
+      dc.function_entry = c.decompiler().function_entry();
+      out.code_context.decompiler = std::move(dc);
+    }
+  }
+  if (pb.has_selection()) {
+    out.selection = ui_range_from_proto(pb.selection());
+  }
+  if (pb.has_highlight()) {
+    out.highlight = ui_range_from_proto(pb.highlight());
+  }
+  if (pb.has_program()) {
+    UiProgramContext pc;
+    pc.project_path = pb.program().project_path();
+    pc.project_name = pb.program().project_name();
+    pc.program_path = pb.program().program_path();
+    pc.program_name = pb.program().program_name();
+    pc.sha256 = pb.program().sha256();
+    pc.has_image_base = pb.program().has_image_base();
+    pc.image_base = pb.program().image_base();
+    out.program = std::move(pc);
+  }
+  return StatusOr<UiContextResponse>::FromValue(std::move(out));
+}
+
+StatusOr<NavigateUiResponse> HttpClient::NavigateUi(const NavigateUiRequest& spec) {
+  libghidra::NavigateUiRequest request;
+  request.set_target_kind(spec.target_kind);
+  request.set_has_addr(spec.has_addr);
+  request.set_addr(spec.addr);
+  request.set_address_space(spec.address_space);
+  request.set_name(spec.name);
+  request.set_view(spec.view);
+  request.set_bring_to_front(spec.bring_to_front);
+  request.set_has_selection(spec.has_selection);
+  request.set_selection_start(spec.selection_start);
+  request.set_selection_end(spec.selection_end);
+  auto rpc = impl_->call_rpc<libghidra::NavigateUiRequest, libghidra::NavigateUiResponse>(
+      "libghidra.UiService/NavigateUi", request);
+  if (!rpc.ok()) return StatusOr<NavigateUiResponse>::FromError(std::move(rpc.status));
+  NavigateUiResponse out;
+  out.navigated = rpc.value->navigated();
+  out.resolved_view = rpc.value->resolved_view();
+  out.has_addr = rpc.value->has_addr();
+  out.resolved_addr = rpc.value->resolved_addr();
+  out.diagnostic = rpc.value->diagnostic();
+  return StatusOr<NavigateUiResponse>::FromValue(std::move(out));
 }
 
 StatusOr<StartAnalysisResponse> HttpClient::StartAnalysis(const std::string& mode) {

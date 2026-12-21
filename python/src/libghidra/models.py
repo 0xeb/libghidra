@@ -1583,3 +1583,116 @@ class JavaSessionInfo:
 class CloseJavaSessionResponse:
     closed: bool = False
 
+
+@dataclass
+class UiViewInfo:
+    name: str = ""
+    title: str = ""
+    sub_title: str = ""
+    owner: str = ""
+    category: str = ""
+    is_address: bool = False
+    is_decompiler: bool = False
+    is_chooser_like: bool = False
+    visible: bool = False
+    is_focused: bool = False
+
+
+@dataclass
+class UiFunctionRef:
+    name: str = ""
+    start: int = 0
+    end: int = 0
+    size: int = 0
+
+
+@dataclass
+class UiBlockRef:
+    name: str = ""
+    start: int = 0
+    end: int = 0
+
+
+@dataclass
+class UiDecompilerContext:
+    line_number: int = 0
+    char_pos: int = 0
+    token_text: str = ""
+    selected_text: str = ""
+    highlighted_text: str = ""
+    has_function_entry: bool = False
+    function_entry: int = 0
+
+
+@dataclass
+class UiCodeContext:
+    has_address: bool = False
+    addr: int = 0
+    address_space: str = ""
+    location_kind: str = ""
+    source: str = ""
+    function: UiFunctionRef | None = None
+    block: UiBlockRef | None = None
+    decompiler: UiDecompilerContext | None = None
+
+
+@dataclass
+class UiRange:
+    has_range: bool = False
+    start: int = 0
+    end: int = 0
+    range_count: int = 0
+    byte_count: int = 0
+    preview_lines: list[str] = field(default_factory=list)
+    text: str = ""
+
+
+@dataclass
+class UiProgramContext:
+    project_path: str = ""
+    project_name: str = ""
+    program_path: str = ""
+    program_name: str = ""
+    sha256: str = ""
+    has_image_base: bool = False
+    image_base: int = 0
+
+
+@dataclass
+class UiContextResponse:
+    available: bool = False
+    source: str = ""
+    timestamp_ms: int = 0
+    sequence: int = 0
+    error: str = ""
+    focused_view: UiViewInfo | None = None
+    open_views: list[UiViewInfo] = field(default_factory=list)
+    code_context: UiCodeContext = field(default_factory=UiCodeContext)
+    selection: UiRange = field(default_factory=UiRange)
+    highlight: UiRange = field(default_factory=UiRange)
+    program: UiProgramContext | None = None
+
+
+@dataclass
+class NavigateUiRequest:
+    target_kind: str = ""
+    has_addr: bool = False
+    addr: int = 0
+    address_space: str = ""
+    name: str = ""
+    view: str = ""
+    bring_to_front: bool = False
+    has_selection: bool = False
+    selection_start: int = 0
+    selection_end: int = 0
+
+
+@dataclass
+class NavigateUiResponse:
+    navigated: bool = False
+    resolved_view: str = ""
+    has_addr: bool = False
+    resolved_addr: int = 0
+    diagnostic: str = ""
+
+

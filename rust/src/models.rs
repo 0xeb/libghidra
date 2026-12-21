@@ -1644,3 +1644,116 @@ pub struct JavaSessionInfo {
 pub struct CloseJavaSessionResponse {
     pub closed: bool,
 }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UiViewInfo {
+    pub name: String,
+    pub title: String,
+    pub sub_title: String,
+    pub owner: String,
+    pub category: String,
+    pub is_address: bool,
+    pub is_decompiler: bool,
+    pub is_chooser_like: bool,
+    pub visible: bool,
+    pub is_focused: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UiFunctionRef {
+    pub name: String,
+    pub start: u64,
+    pub end: u64,
+    pub size: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UiBlockRef {
+    pub name: String,
+    pub start: u64,
+    pub end: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UiDecompilerContext {
+    pub line_number: i32,
+    pub char_pos: i32,
+    pub token_text: String,
+    pub selected_text: String,
+    pub highlighted_text: String,
+    pub has_function_entry: bool,
+    pub function_entry: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UiCodeContext {
+    pub has_address: bool,
+    pub addr: u64,
+    pub address_space: String,
+    pub location_kind: String,
+    pub source: String,
+    pub function: Option<UiFunctionRef>,
+    pub block: Option<UiBlockRef>,
+    pub decompiler: Option<UiDecompilerContext>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UiRange {
+    pub has_range: bool,
+    pub start: u64,
+    pub end: u64,
+    pub range_count: u64,
+    pub byte_count: u64,
+    pub preview_lines: Vec<String>,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UiProgramContext {
+    pub project_path: String,
+    pub project_name: String,
+    pub program_path: String,
+    pub program_name: String,
+    pub sha256: String,
+    pub has_image_base: bool,
+    pub image_base: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UiContextResponse {
+    pub available: bool,
+    pub source: String,
+    pub timestamp_ms: i64,
+    pub sequence: u64,
+    pub error: String,
+    pub focused_view: Option<UiViewInfo>,
+    pub open_views: Vec<UiViewInfo>,
+    pub code_context: UiCodeContext,
+    pub selection: UiRange,
+    pub highlight: UiRange,
+    pub program: Option<UiProgramContext>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NavigateUiRequest {
+    pub target_kind: String,
+    pub has_addr: bool,
+    pub addr: u64,
+    pub address_space: String,
+    pub name: String,
+    pub view: String,
+    pub bring_to_front: bool,
+    pub has_selection: bool,
+    pub selection_start: u64,
+    pub selection_end: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NavigateUiResponse {
+    pub navigated: bool,
+    pub resolved_view: String,
+    pub has_addr: bool,
+    pub resolved_addr: u64,
+    pub diagnostic: String,
+}
+

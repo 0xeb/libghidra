@@ -83,6 +83,8 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 		new DecompilerServiceHandler(runtimes.decompiler());
 	private final ListingServiceHandler listingHandler = new ListingServiceHandler(runtimes.listing());
 	private final AnalysisServiceHandler analysisHandler = new AnalysisServiceHandler(runtimes.analysis());
+	private final libghidra.host.runtime.GuiInstanceRegistry instanceRegistry =
+		new libghidra.host.runtime.GuiInstanceRegistry();
 
 	private DockingAction startServerAction;
 	private DockingAction stopServerAction;
@@ -131,6 +133,7 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 		updateGuiBinding(program);
 		publishJavaContext();
 		synchronized (stateLock) {
+			publishInstanceRegistryLocked();
 			updateActionStateLocked();
 		}
 	}
@@ -139,8 +142,11 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 	protected void programDeactivated(Program program) {
 		super.programDeactivated(program);
 		runtimes.java().setGuiContext(null);
+		runtimes.ui().setGuiContext(new libghidra.host.runtime.UiRuntime.GuiContext(
+			tool, null, null, null, null));
 		updateGuiBinding(null);
 		synchronized (stateLock) {
+			publishInstanceRegistryLocked();
 			updateActionStateLocked();
 		}
 	}
@@ -150,15 +156,27 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 		synchronized (stateLock) { disposed = true; automaticSuppressed = true; }
 		runtimes.state().beginGuiProgramChange();
 		stopServerInternal();
+		runtimes.ui().setGuiContext(null);
 		runtimes.java().close();
 		super.dispose();
 	}
 
 	private void publishJavaContext() {
+		ghidra.program.util.ProgramSelection selCopy =
+			currentSelection != null ? new ghidra.program.util.ProgramSelection(currentSelection) : null;
+		ghidra.program.util.ProgramSelection hlCopy =
+			currentHighlight != null ? new ghidra.program.util.ProgramSelection(currentHighlight) : null;
 		runtimes.java().setGuiContext(new libghidra.host.runtime.JavaRuntime.GuiContext(
-			tool, currentProgram, currentLocation,
-			currentSelection != null ? new ghidra.program.util.ProgramSelection(currentSelection) : null,
-			currentHighlight != null ? new ghidra.program.util.ProgramSelection(currentHighlight) : null));
+			tool, currentProgram, currentLocation, selCopy, hlCopy));
+		runtimes.ui().setGuiContext(new libghidra.host.runtime.UiRuntime.GuiContext(
+			tool, currentProgram, currentLocation, selCopy, hlCopy));
+	}
+
+	private void publishInstanceRegistryLocked() {
+		if (server != null && server.isRunning() && boundPort > 0) {
+			boolean hasAuth = authToken != null && !authToken.isEmpty();
+			instanceRegistry.publish(activeBind, boundPort, hasAuth, tool, currentProgram);
+		}
 	}
 	@Override
 	protected void locationChanged(ghidra.program.util.ProgramLocation location) {
@@ -316,6 +334,8 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 				activeBind = bind;
 				boundPort = actual;
 				published = true;
+				publishJavaContext();
+				publishInstanceRegistryLocked();
 				updateActionStateLocked();
 				return runningUrlLocked();
 			}
@@ -367,6 +387,11 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 						@Override
 						public libghidra.host.runtime.JavaOperations javaOperations() {
 							return new libghidra.host.service.JavaServiceHandler(runtimes.java());
+						}
+
+						@Override
+						public libghidra.host.runtime.UiOperations uiOperations() {
+							return new libghidra.host.service.UiServiceHandler(runtimes.ui());
 						}
 
 						@Override
@@ -1077,6 +1102,7 @@ public class LibGhidraHostPlugin extends ProgramPlugin {
 		synchronized (stateLock) {
 			++serverGeneration;
 			startingServer = startingAutomatic = false;
+			instanceRegistry.clear();
 			if (server != null) {
 				try {
 					server.stop();

@@ -238,6 +238,7 @@ add_library(libghidra_client
     generated/libghidra/session.pb.cc
     generated/libghidra/symbols.pb.cc
     generated/libghidra/types.pb.cc
+    generated/libghidra/ui.pb.cc
     generated/libghidra/xrefs.pb.cc
     generated/libghidra/rpc.pb.cc
 )

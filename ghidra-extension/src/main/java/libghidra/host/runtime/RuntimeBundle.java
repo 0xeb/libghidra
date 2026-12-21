@@ -20,6 +20,7 @@ public final class RuntimeBundle {
 	private final ListingRuntime listing;
 	private final AnalysisRuntime analysis;
 	private final JavaRuntime java;
+	private final UiRuntime ui;
 
 	public RuntimeBundle(String initialHostMode) {
 		this(createState(initialHostMode), initialHostMode);
@@ -33,6 +34,7 @@ public final class RuntimeBundle {
 		this.state = state;
 		this.session = session;
 		java = new JavaRuntime(state, session);
+		ui = new UiRuntime(state);
 		health = new HealthRuntime(state);
 		memory = new MemoryRuntime(state);
 		functions = new FunctionsRuntime(state);
@@ -48,6 +50,8 @@ public final class RuntimeBundle {
 	}
 
 	public JavaRuntime java() { return java; }
+
+	public UiRuntime ui() { return ui; }
 
 	public HostState state() {
 		return state;

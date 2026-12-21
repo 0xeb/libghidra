@@ -260,6 +260,13 @@ public final class HealthRuntime extends RuntimeSupport implements HealthOperati
 			capabilities.add(new HealthContract.Capability("java.sessions",
 				JavaRuntime.available() ? programState : "unsupported",
 				"Persistent Java variables and shared objects, invalidated on program changes"));
+			String uiState = "gui".equalsIgnoreCase(hostMode()) ? "ready" : "unsupported";
+			capabilities.add(new HealthContract.Capability("ui.context.v1",
+				uiState,
+				"Live Ghidra GUI context snapshot (focused view, open panes, cursor, selection, highlight)"));
+			capabilities.add(new HealthContract.Capability("ui.navigate.v1",
+				"gui".equalsIgnoreCase(hostMode()) ? programState : "unsupported",
+				"Steers the live Ghidra GUI to a target address, function, symbol, or type and view"));
 			return new HealthContract.CapabilityResponse(capabilities);
 		}
 	}

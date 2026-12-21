@@ -215,6 +215,13 @@ class LocalClient final : public IClient {
     return StatusOr<HealthStatus>::FromValue(std::move(hs));
   }
 
+  StatusOr<UiContextResponse> GetUiContext() override {
+    UiContextResponse out;
+    out.available = false;
+    out.source = "local";
+    return StatusOr<UiContextResponse>::FromValue(std::move(out));
+  }
+
   StatusOr<std::vector<Capability>> GetCapabilities() override {
     std::lock_guard<std::mutex> req_lock(req_mu_);
     std::string decompiler_note =

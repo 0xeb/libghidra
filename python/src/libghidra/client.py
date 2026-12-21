@@ -30,12 +30,14 @@ from . import (
     session_pb2,
     symbols_pb2,
     types_pb2,
+    ui_pb2,
     xrefs_pb2,
 )
 from .errors import ErrorCode, GhidraError
 from . import _function_deletion as _deletion
 from . import _function_annotations as _annotations
 from . import _java
+from . import _ui
 from .models import GetFunctionFactsRequest, SetFunctionNoReturnRequest, FunctionFactsReport, NoReturnMutationReport
 from .models import DeleteFunctionDefinitionRequest, FunctionDeletionReport
 from .models import (
@@ -43,6 +45,9 @@ from .models import (
     JavaExecutionReport,
     JavaExecutionRequest,
     JavaSessionInfo,
+    NavigateUiRequest,
+    NavigateUiResponse,
+    UiContextResponse,
 )
 from .models import (
     AnalysisJobRecord,
@@ -272,7 +277,11 @@ class GhidraClient:
         rpc_req = rpc_pb2.RpcRequest(method=method, payload=payload_any)
         encoded = rpc_req.SerializeToString()
 
-        is_mutation = _annotations.mutation(method) or _java.mutation(method)
+        is_mutation = (
+            _annotations.mutation(method)
+            or _java.mutation(method)
+            or method == "libghidra.UiService/NavigateUi"
+        )
         max_attempts = 1 if is_mutation else self._options.max_retries + 1
         last_err: GhidraError | None = None
 
@@ -2231,6 +2240,28 @@ class GhidraClient:
             java_pb2.JavaExecutionReport,
         )
         return _java.decode_report(resp)
+
+    # =========================================================================
+    # UI Context & Navigation
+    # =========================================================================
+
+    def get_ui_context(self) -> UiContextResponse:
+        req = ui_pb2.GetUiContextRequest()
+        resp = self._call_rpc(
+            "libghidra.UiService/GetUiContext",
+            req,
+            ui_pb2.GetUiContextResponse,
+        )
+        return _ui.decode_ui_context(resp)
+
+    def navigate_ui(self, request: NavigateUiRequest) -> NavigateUiResponse:
+        req = _ui.encode_navigate_request(request)
+        resp = self._call_rpc(
+            "libghidra.UiService/NavigateUi",
+            req,
+            ui_pb2.NavigateUiResponse,
+        )
+        return _ui.decode_navigate_response(resp)
 
 
 # ---------------------------------------------------------------------------

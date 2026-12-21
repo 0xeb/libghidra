@@ -19,10 +19,11 @@ transport RPC.
 | `decompiler.proto` | DecompilerService | 3 | `DecompileFunction`, `ListDecompilations`, `GetPcode` |
 | `listing.proto` | ListingService | 21 | Instructions and per-operand decoding, comments, data items, bookmarks, breakpoints, defined strings |
 | `java.proto` | JavaService | 5 | Execute snippets or full source; create, list, reset, and close persistent Java sessions (C++ live SDK) |
+| `ui.proto` | UiService | 2 | Live Ghidra GUI context snapshot (`GetUiContext`) and GUI view/target navigation (`NavigateUi`) |
 | `common.proto` | — | 0 | Shared types: `ErrorDetail`, `Pagination`, `AddressRange`, `ShutdownPolicy` |
 | `rpc.proto` | RpcService | 1 | Generic `Call` — `RpcRequest`/`RpcResponse` envelope |
 
-**Total: 118 domain service RPCs + 1 transport RPC = 119 RPCs**
+**Total: 120 domain service RPCs + 1 transport RPC = 121 RPCs**
 
 Client SDKs may expose convenience names that differ from the wire RPC name. For
 example, the wire RPC is `DecompilerService/DecompileFunction`, while SDKs expose

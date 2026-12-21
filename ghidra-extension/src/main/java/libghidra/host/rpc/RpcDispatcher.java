@@ -50,6 +50,9 @@ public final class RpcDispatcher {
 				case "libghidra.JavaService/CloseJavaSession":
 				case "libghidra.JavaService/ExecuteJava":
 					return JavaRpcCodec.dispatch(request, callbacks.javaOperations());
+				case "libghidra.UiService/GetUiContext":
+				case "libghidra.UiService/NavigateUi":
+					return UiRpcCodec.dispatch(request, callbacks.uiOperations());
 				case "libghidra.HealthService/GetStatus":
 					return healthGetStatus(request);
 				case "libghidra.HealthService/GetCapabilities":

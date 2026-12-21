@@ -3703,6 +3703,191 @@ pub struct ParseDeclarationsResponse {
     #[prost(string, repeated, tag = "3")]
     pub errors: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct GetUiContextRequest {}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UiViewInfo {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub sub_title: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub owner: ::prost::alloc::string::String,
+    /// Canonical category: disassembly | decompiler | hex_view | graph | type_view |
+    /// chooser | script | output | auxiliary | unknown.
+    #[prost(string, tag = "5")]
+    pub category: ::prost::alloc::string::String,
+    #[prost(bool, tag = "6")]
+    pub is_address: bool,
+    #[prost(bool, tag = "7")]
+    pub is_decompiler: bool,
+    #[prost(bool, tag = "8")]
+    pub is_chooser_like: bool,
+    #[prost(bool, tag = "9")]
+    pub visible: bool,
+    #[prost(bool, tag = "10")]
+    pub is_focused: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UiFunctionRef {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub start: u64,
+    #[prost(uint64, tag = "3")]
+    pub end: u64,
+    #[prost(uint64, tag = "4")]
+    pub size: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UiBlockRef {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub start: u64,
+    #[prost(uint64, tag = "3")]
+    pub end: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UiDecompilerContext {
+    #[prost(int32, tag = "1")]
+    pub line_number: i32,
+    #[prost(int32, tag = "2")]
+    pub char_pos: i32,
+    #[prost(string, tag = "3")]
+    pub token_text: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub selected_text: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub highlighted_text: ::prost::alloc::string::String,
+    #[prost(bool, tag = "6")]
+    pub has_function_entry: bool,
+    #[prost(uint64, tag = "7")]
+    pub function_entry: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UiCodeContext {
+    #[prost(bool, tag = "1")]
+    pub has_address: bool,
+    #[prost(uint64, tag = "2")]
+    pub addr: u64,
+    #[prost(string, tag = "3")]
+    pub address_space: ::prost::alloc::string::String,
+    /// ProgramLocation simple class name (e.g. DecompilerLocation, MnemonicFieldLocation).
+    #[prost(string, tag = "4")]
+    pub location_kind: ::prost::alloc::string::String,
+    /// Where the address anchor came from: focused_view | main_viewer.
+    #[prost(string, tag = "5")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub function: ::core::option::Option<UiFunctionRef>,
+    #[prost(message, optional, tag = "7")]
+    pub block: ::core::option::Option<UiBlockRef>,
+    #[prost(message, optional, tag = "8")]
+    pub decompiler: ::core::option::Option<UiDecompilerContext>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UiRange {
+    #[prost(bool, tag = "1")]
+    pub has_range: bool,
+    #[prost(uint64, tag = "2")]
+    pub start: u64,
+    #[prost(uint64, tag = "3")]
+    pub end: u64,
+    #[prost(uint64, tag = "4")]
+    pub range_count: u64,
+    #[prost(uint64, tag = "5")]
+    pub byte_count: u64,
+    #[prost(string, repeated, tag = "6")]
+    pub preview_lines: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag = "7")]
+    pub text: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UiProgramContext {
+    #[prost(string, tag = "1")]
+    pub project_path: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub project_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub program_path: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub program_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub sha256: ::prost::alloc::string::String,
+    #[prost(bool, tag = "6")]
+    pub has_image_base: bool,
+    #[prost(uint64, tag = "7")]
+    pub image_base: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetUiContextResponse {
+    #[prost(bool, tag = "1")]
+    pub available: bool,
+    /// Capture source: gui | headless | local | no_tool | no_program.
+    #[prost(string, tag = "2")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(int64, tag = "3")]
+    pub timestamp_ms: i64,
+    #[prost(uint64, tag = "4")]
+    pub sequence: u64,
+    #[prost(string, tag = "5")]
+    pub error: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub focused_view: ::core::option::Option<UiViewInfo>,
+    #[prost(message, repeated, tag = "7")]
+    pub open_views: ::prost::alloc::vec::Vec<UiViewInfo>,
+    #[prost(message, optional, tag = "8")]
+    pub code_context: ::core::option::Option<UiCodeContext>,
+    #[prost(message, optional, tag = "9")]
+    pub selection: ::core::option::Option<UiRange>,
+    #[prost(message, optional, tag = "10")]
+    pub highlight: ::core::option::Option<UiRange>,
+    #[prost(message, optional, tag = "11")]
+    pub program: ::core::option::Option<UiProgramContext>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NavigateUiRequest {
+    /// Target kind: address | function | type | symbol | string | bookmark.
+    #[prost(string, tag = "1")]
+    pub target_kind: ::prost::alloc::string::String,
+    #[prost(bool, tag = "2")]
+    pub has_addr: bool,
+    #[prost(uint64, tag = "3")]
+    pub addr: u64,
+    #[prost(string, tag = "4")]
+    pub address_space: ::prost::alloc::string::String,
+    /// Target name (used for type or symbol lookup).
+    #[prost(string, tag = "5")]
+    pub name: ::prost::alloc::string::String,
+    /// Requested view: disasm | decompiler | bytes | graph | types | functions |
+    /// symbols | strings | bookmarks (empty selects a smart default).
+    #[prost(string, tag = "6")]
+    pub view: ::prost::alloc::string::String,
+    #[prost(bool, tag = "7")]
+    pub bring_to_front: bool,
+    #[prost(bool, tag = "8")]
+    pub has_selection: bool,
+    #[prost(uint64, tag = "9")]
+    pub selection_start: u64,
+    #[prost(uint64, tag = "10")]
+    pub selection_end: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NavigateUiResponse {
+    #[prost(bool, tag = "1")]
+    pub navigated: bool,
+    #[prost(string, tag = "2")]
+    pub resolved_view: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub has_addr: bool,
+    #[prost(uint64, tag = "4")]
+    pub resolved_addr: u64,
+    #[prost(string, tag = "5")]
+    pub diagnostic: ::prost::alloc::string::String,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct XrefRecord {
     #[prost(uint64, tag = "1")]

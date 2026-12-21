@@ -361,6 +361,9 @@ class HttpClient final : public IClient {
                                                            int limit,
                                                            int offset) override;
 
+  StatusOr<UiContextResponse> GetUiContext() override;
+  StatusOr<NavigateUiResponse> NavigateUi(const NavigateUiRequest& request) override;
+
  private:
   class Impl;
   std::unique_ptr<Impl> impl_;

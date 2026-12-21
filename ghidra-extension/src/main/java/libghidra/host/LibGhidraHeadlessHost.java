@@ -268,6 +268,9 @@ public final class LibGhidraHeadlessHost implements AutoCloseable {
 			@Override public libghidra.host.runtime.JavaOperations javaOperations() {
 				return new libghidra.host.service.JavaServiceHandler(runtimes.java());
 			}
+			@Override public libghidra.host.runtime.UiOperations uiOperations() {
+				return new libghidra.host.service.UiServiceHandler(runtimes.ui());
+			}
 
 			@Override
 			public libghidra.host.contract.HealthContract.HealthStatusResponse healthStatus(
